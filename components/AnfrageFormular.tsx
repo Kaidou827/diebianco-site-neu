@@ -31,6 +31,8 @@ import { leseAttribution, erfasseFirstTouch } from "@/lib/attribution"
 import { PREIS_KLAUSEL_TEXT } from "@/lib/preistexte"
 import { waSalonFrageLink } from "@/lib/whatsapp"
 import { salonTelefon, salonTelefonHref } from "@/lib/site-info"
+import { hatMarketingZustimmung } from "@/lib/consent"
+import { hasheNutzerdaten, type GehashteNutzerdaten } from "@/lib/nutzerdaten"
 
 // ── Cloudflare Turnstile (explizites Rendering) ──────────────────────────────
 interface TurnstileRenderOptions {
@@ -319,6 +321,8 @@ export default function AnfrageFormular({
     })
   }
 
+  const nutzerHashes = useRef<GehashteNutzerdaten>({})
+
   const zumAbschluss = () => {
     // Lead-Erfolgs-Event vorbereiten – LeadErfolgTracking feuert es einmalig
     // (auf /kontakt/danke nach Redirect bzw. inline in der Fertig-Phase).
@@ -330,6 +334,8 @@ export default function AnfrageFormular({
         quelle_seite: typeof window !== "undefined" ? window.location.pathname : "",
         utm_source: attr.utm_source || "",
         utm_campaign: attr.utm_campaign || "",
+        // Nur Hashes (SHA-256) und nur mit Marketing-Einwilligung – für Googles Erweiterte Conversions.
+        user_data: nutzerHashes.current,
       }
       sessionStorage.setItem("db_lead_event", JSON.stringify(payload))
     } catch {}
@@ -430,6 +436,11 @@ export default function AnfrageFormular({
         return
       }
       setContactId(json.contactId || "")
+      if (hatMarketingZustimmung()) {
+        try {
+          nutzerHashes.current = await hasheNutzerdaten(daten.email, daten.phone)
+        } catch {}
+      }
       setZeitBeleg(new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }))
       // Phase B nur, wenn ein Kontakt existiert (sonst könnten die PATCHes nicht
       // zugeordnet werden) – bei HubSpot-Ausfall direkt sauber abschliessen.
