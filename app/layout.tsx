@@ -5,6 +5,7 @@ import Script from "next/script"
 import GlobalFloatingCtas from "@/components/GlobalFloatingCtas"
 import ExitIntentHint from "@/components/ExitIntentHint"
 import KlickTracking from "@/components/KlickTracking"
+import Messung from "@/components/Messung"
 import AttributionTracker from "@/components/AttributionTracker"
 import CookieBanner from "@/components/CookieBanner"
 import { CONSENT_VERSION } from "@/lib/consent"
@@ -90,6 +91,7 @@ export default function RootLayout({
         <GlobalFloatingCtas />
         <ExitIntentHint />
         <KlickTracking />
+        <Messung />
         <AttributionTracker />
 
         <CookieBanner />

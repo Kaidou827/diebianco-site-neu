@@ -353,6 +353,28 @@ export default function DatenschutzPage() {
             </p>
           </div>
 
+          {/* Abschnitt zur anonymen Zählung (lib/messung.ts). Vor dem Livegang vom Datenschutz gegenlesen lassen. */}
+          <div className="mb-6">
+            <h3 className="text-xl font-semibold mb-3 text-[#333]">Anonyme Reichweitenmessung ohne Cookies</h3>
+            <p className="text-gray-700 mb-4">
+              Wir zählen, wie oft unsere Seiten aufgerufen werden, wie weit sie gelesen werden, wie oft Anruf- und
+              Anfrage-Schaltflächen angeklickt werden und wie viele Besuche das Anfrageformular beginnen und
+              abschicken. Dafür setzen wir keine Cookies ein und speichern oder lesen keine Informationen auf Ihrem
+              Endgerät. Es wird keine Kennung für Sie oder Ihr Gerät gebildet. Ihre IP-Adresse und Ihre Eingaben im
+              Formular werden für diese Zählung nicht gespeichert.
+            </p>
+            <p className="text-gray-700 mb-4">
+              Gespeichert werden ausschließlich Tagessummen je Seite, grober Herkunft (zum Beispiel Suchmaschine oder
+              Anzeige) und Geräteart (Handy oder Computer). Ein Rückschluss auf einzelne Personen ist damit nicht
+              möglich. Die Tagessummen liegen bei unserem Hosting-Dienstleister und werden nach 400 Tagen gelöscht.
+            </p>
+            <p className="text-gray-700">
+              Soweit bei der Übertragung technisch bedingt Ihre IP-Adresse verarbeitet wird, erfolgt dies auf
+              Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse besteht darin, die Website und
+              das Anfrageformular zu verbessern.
+            </p>
+          </div>
+
           <div className="mb-6">
             <h3 className="text-xl font-semibold mb-3 text-[#333]">Anfrage per E-Mail, Telefon oder Telefax</h3>
             <p className="text-gray-700 mb-4">
