@@ -16,6 +16,17 @@
  *
  *   chrome=false         ohne eigenen Kartenrahmen (zum Einbetten)
  *   dankeUrl             nach Abschluss dorthin weiterleiten (Conversion-Tag)
+ *   vorauswahlModus      "direkt" (Schritt 1 entfällt) oder "markiert" (Schritt 1
+ *                        bleibt, Behandlung ist vorgemerkt)
+ *   kopf="schlank"       ohne die Zeile „In unter 1 Minute · unverbindlich" und
+ *                        Bewertung, wenn beides direkt über dem Formular steht
+ *
+ * Messpunkte, nie mit Eingaben, nur mit Schritt-, Feld- und Behandlungsnamen:
+ *  - anonym ohne Cookies (lib/messung.ts): gesehen, Start, Schritt 2, je Feld,
+ *    Absenden, Fehler, Erfolg. Daraus ergeben sich die Abbrüche je Schritt.
+ *  - dataLayer für GTM (nur mit Einwilligung ausgewertet): `lead_form_start`,
+ *    `lead_form_step2`; der Abschluss `lead_form_success` kommt aus
+ *    components/LeadErfolgTracking.
  *
  * Vollständig gekapselt unter `.db-formular`.
  * ─────────────────────────────────────────────────────────────────────────
@@ -30,7 +41,9 @@ import LeadErfolgTracking from "@/components/LeadErfolgTracking"
 import { leseAttribution, erfasseFirstTouch } from "@/lib/attribution"
 import { PREIS_KLAUSEL_TEXT } from "@/lib/preistexte"
 import { waSalonFrageLink } from "@/lib/whatsapp"
-import { salonTelefon, salonTelefonHref } from "@/lib/site-info"
+import { salonTelefon, salonTelefonHref, googleBewertung } from "@/lib/site-info"
+import { pushDataLayer } from "@/lib/tracking"
+import { zaehle, FORMULAR_FELDER_REIHENFOLGE, type MessEreignis } from "@/lib/messung"
 import { hatMarketingZustimmung } from "@/lib/consent"
 import { hasheNutzerdaten, type GehashteNutzerdaten } from "@/lib/nutzerdaten"
 
@@ -113,6 +126,18 @@ interface AnfrageFormularProps {
   dankeUrl?: string
   /** Behandlung vorauswählen (z. B. "Grey Blending") → Schritt 1 wird übersprungen. */
   vorauswahlBehandlung?: string
+  /**
+   * Nur mit vorauswahlBehandlung. "direkt" (Standard): Schritt 1 entfällt, das
+   * Formular startet bei den Kontaktdaten. "markiert": Schritt 1 bleibt sichtbar,
+   * die Behandlung ist vorgemerkt und wird mit „Weiter" übernommen.
+   */
+  vorauswahlModus?: "direkt" | "markiert"
+  /**
+   * "voll" (Standard): Kopfzeile mit „In unter 1 Minute · unverbindlich" und Bewertung.
+   * "schlank": ohne diese Zeile – für Seiten, die beides direkt über dem Formular
+   * zeigen. Spart auf dem Handy Platz, damit alle Antworten ins Bild passen.
+   */
+  kopf?: "voll" | "schlank"
 }
 
 // Foto-Upload ist noch nicht an die HubSpot Files API angebunden (Roadmap-Schritt).
@@ -129,10 +154,16 @@ const BEHANDLUNG_FELD = FORMULAR_FELDER.find((f) => f.hubspotName === "wunsch_be
 const ZEITRAUM_FELD = FORMULAR_FELDER.find((f) => f.hubspotName === "wunschzeitraum")
 const WHATSAPP_FELD = FORMULAR_FELDER.find((f) => f.hubspotName === "whatsapp_ok")
 const FARB_WERTE = new Set(FARB_BEHANDLUNGEN.map(optionWert))
+/**
+ * Nur für die Anzeige: weiche Trennstelle in langen Wörtern, damit sie in den
+ * schmalen Knöpfen (Handy, zwei Spalten) an der richtigen Stelle umbrechen.
+ * Der gespeicherte Wert wird weiter aus dem unveränderten Label gebildet.
+ */
+const anzeigeLabel = (label: string) => label.replace("Beratungsgespräch", "Beratungs\u00ADgespräch")
 const WHATSAPP_JA = optionWert("Ja, gerne")
 const UNSICHER = optionWert("Weiß ich noch nicht")
 
-// B4 (hinter NEXT_PUBLIC_FORM_PREISRAHMEN): Behandlung aus ?behandlung=<slug> vorwählen.
+// Behandlung aus ?behandlung=<slug> vorwählen (z. B. von den Knöpfen der Preisseite).
 const BEHANDLUNG_AUS_SLUG: Record<string, string> = {
   "grey-blending": "Grey Blending",
   balayage: "Balayage",
@@ -176,14 +207,20 @@ const KURZ: Record<string, string> = {
   anmerkung_kundin: "Anmerkung",
 }
 
-function Sterne({ className = "" }: { className?: string }) {
+/** Fünf Sterne, anteilig gefüllt nach der Google-Bewertung (4,7 → letzter Stern zu 70 %). */
+function Sterne() {
+  const anteil = Math.max(0, Math.min(1, googleBewertung.wert / 5)) * 100
+  const reihe = [0, 1, 2, 3, 4].map((i) => (
+    <svg key={i} viewBox="0 0 20 20">
+      <path d="M10 1.6l2.47 5.006 5.526.803-4 3.9.944 5.503L10 14.2l-4.94 2.612.944-5.503-4-3.9 5.526-.803L10 1.6z" />
+    </svg>
+  ))
   return (
-    <span className={`db-sterne ${className}`} aria-hidden="true">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <svg key={i} viewBox="0 0 20 20">
-          <path d="M10 1.6l2.47 5.006 5.526.803-4 3.9.944 5.503L10 14.2l-4.94 2.612.944-5.503-4-3.9 5.526-.803L10 1.6z" />
-        </svg>
-      ))}
+    <span className="db-sterne" aria-hidden="true">
+      <span className="db-sterne-leer">{reihe}</span>
+      <span className="db-sterne-voll" style={{ width: `${anteil}%` }}>
+        {reihe}
+      </span>
     </span>
   )
 }
@@ -194,13 +231,16 @@ export default function AnfrageFormular({
   chrome = true,
   dankeUrl,
   vorauswahlBehandlung,
+  vorauswahlModus = "direkt",
+  kopf = "voll",
 }: AnfrageFormularProps) {
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""
   const isTurnstileEnabled = turnstileSiteKey.length > 0
   const preisrahmenAktiv = process.env.NEXT_PUBLIC_FORM_PREISRAHMEN === "true"
   const istDeep = variante === "deep"
   const vorauswahlWert = vorauswahlBehandlung ? optionWert(vorauswahlBehandlung) : ""
-  const vorausgewaehlt = Boolean(vorauswahlWert)
+  // „vorausgewaehlt" heißt: Schritt 1 entfällt ganz. Im Modus "markiert" bleibt er sichtbar.
+  const vorausgewaehlt = Boolean(vorauswahlWert) && vorauswahlModus === "direkt"
 
   const [phase, setPhase] = useState<Phase>(vorausgewaehlt ? "kontakt" : "behandlung")
   const [bIndex, setBIndex] = useState(0)
@@ -283,6 +323,7 @@ export default function AnfrageFormular({
       (eintraege) => {
         if (eintraege[0]?.isIntersecting) {
           setSichtbar(true)
+          zaehle("formular_gesehen")
           io.disconnect()
         }
       },
@@ -297,9 +338,10 @@ export default function AnfrageFormular({
     erfasseFirstTouch()
   }, [])
 
-  // B4: Behandlung aus ?behandlung=<slug> vorwählen (nur mit Flag, ohne Server-Vorauswahl).
+  // Behandlung aus ?behandlung=<slug> vorwählen (Knöpfe der Preisseite). Gilt nur,
+  // wenn die Seite selbst keine Behandlung vorgibt. Unabhängig vom Preisrahmen-Flag.
   useEffect(() => {
-    if (!preisrahmenAktiv || vorausgewaehlt) return
+    if (vorauswahlWert) return
     if (typeof window === "undefined") return
     const slug = new URLSearchParams(window.location.search).get("behandlung")?.toLowerCase().trim()
     if (!slug) return
@@ -307,9 +349,33 @@ export default function AnfrageFormular({
     if (!label) return
     setDaten((d) => ({ ...d, wunsch_behandlung: optionWert(label) }))
     setPhase("kontakt")
-  }, [preisrahmenAktiv, vorausgewaehlt])
+  }, [vorauswahlWert])
 
-  const set = (name: string, value: string) => setDaten((d) => ({ ...d, [name]: value }))
+  // Messpunkte für den Formular-Trichter. Jeder Punkt zählt je geladenem Formular
+  // höchstens einmal – so lassen sich die Schritte direkt voneinander abziehen.
+  const gemeldet = useRef(new Set<string>())
+  const melde = (ereignis: MessEreignis, detail = "") => {
+    const merker = `${ereignis}|${detail}`
+    if (gemeldet.current.has(merker)) return
+    gemeldet.current.add(merker)
+    zaehle(ereignis, detail)
+  }
+  const aktuelleSeite = () => (typeof window !== "undefined" ? window.location.pathname : "")
+  const meldeStart = (ausloeser: "behandlung" | "kontaktfeld") => {
+    if (gemeldet.current.has("start")) return
+    gemeldet.current.add("start")
+    zaehle("formular_start", ausloeser)
+    pushDataLayer("lead_form_start", { variante, ausloeser, quelle_seite: aktuelleSeite() })
+  }
+  const meldeFeld = (name: string | undefined) => {
+    if (name && (FORMULAR_FELDER_REIHENFOLGE as readonly string[]).includes(name)) melde("formular_feld", name)
+  }
+
+  const set = (name: string, value: string) => {
+    setDaten((d) => ({ ...d, [name]: value }))
+    // Auch ohne Klick ins Feld (automatisches Ausfüllen des Browsers) gilt es als begonnen.
+    meldeFeld(name)
+  }
 
   const sanftInSicht = () => {
     requestAnimationFrame(() => {
@@ -354,6 +420,12 @@ export default function AnfrageFormular({
     setFehler("")
     setPhase("kontakt")
     sanftInSicht()
+    meldeStart("behandlung")
+    if (!gemeldet.current.has("schritt2")) {
+      gemeldet.current.add("schritt2")
+      zaehle("formular_schritt2", optionWert(label))
+      pushDataLayer("lead_form_step2", { variante, behandlung: optionWert(label), quelle_seite: aktuelleSeite() })
+    }
   }
 
   // Wartet bis zu maxMs auf ein Turnstile-Token (Invisible-Modus liefert es
@@ -377,10 +449,12 @@ export default function AnfrageFormular({
     const ziffern = daten.phone.replace(/\D/g, "")
     if (!daten.firstname.trim() || !daten.lastname.trim() || !daten.phone.trim() || !daten.email.trim()) {
       setFehler("Vor- und Nachname, Telefon und E-Mail sind erforderlich.")
+      melde("formular_fehler", "pflichtfeld")
       return
     }
     if (ziffern.length < 9) {
       setFehler("Bitte eine gültige Telefonnummer angeben.")
+      melde("formular_fehler", "telefon")
       return
     }
 
@@ -433,8 +507,10 @@ export default function AnfrageFormular({
       const json = (await res.json()) as { ok: boolean; contactId?: string; message?: string }
       if (!json.ok) {
         setFehler(json.message || "Konnte nicht gespeichert werden.")
+        melde("formular_fehler", "server")
         return
       }
+      melde("formular_erfolg", daten.wunsch_behandlung || "")
       setContactId(json.contactId || "")
       if (hatMarketingZustimmung()) {
         try {
@@ -454,6 +530,7 @@ export default function AnfrageFormular({
     } catch (err) {
       console.error(err)
       setFehler("Fehler beim Senden. Bitte erneut versuchen.")
+      melde("formular_fehler", "netz")
     } finally {
       setIsSubmitting(false)
     }
@@ -513,15 +590,17 @@ export default function AnfrageFormular({
       <div className={`db-karte${chrome ? "" : " db-bare"}`}>
         {/* Kopf: Fortschritt + Rating */}
         <div className="db-kopf">
-          <div className="db-kopf-zeile">
-            <span className="db-eyebrow">
-              {istDeep ? "✦ Unverbindlich · Antwort in naher Zukunft" : "✦ In unter 1 Minute · unverbindlich"}
-            </span>
-            <span className="db-rating">
-              <Sterne />
-              <strong>5,0</strong> · 37 bei Google
-            </span>
-          </div>
+          {kopf === "voll" && (
+            <div className="db-kopf-zeile">
+              <span className="db-eyebrow">
+                {istDeep ? "✦ Unverbindlich · Antwort in naher Zukunft" : "✦ In unter 1 Minute · unverbindlich"}
+              </span>
+              <span className="db-rating">
+                <Sterne />
+                <strong>{googleBewertung.wertText}</strong> · {googleBewertung.anzahl} bei Google
+              </span>
+            </div>
+          )}
           {zeigeFortschritt && (
             <div className="db-fortschritt" aria-hidden="true">
               {Array.from({ length: gesamtSchritte }).map((_, i) => {
@@ -573,11 +652,11 @@ export default function AnfrageFormular({
           </div>
         )}
 
-        <div className="db-frage" ref={frageRef}>
+        <div className={`db-frage${phase === "behandlung" ? " db-frage-start" : ""}`} ref={frageRef}>
           {phase === "behandlung" && (
             <fieldset className="db-fieldset">
               <legend className="db-legende">{BEHANDLUNG_FELD.frage}</legend>
-              <div className="db-optionen db-grid-2">
+              <div className="db-optionen db-grid-2 db-grid-immer-2">
                 {BEHANDLUNG_FELD.optionen!.map((label) => {
                   const wert = optionWert(label)
                   const aktiv = daten.wunsch_behandlung === wert
@@ -589,17 +668,33 @@ export default function AnfrageFormular({
                       className={`db-option${aktiv ? " db-aktiv" : ""}${ghost ? " db-ghost" : ""}`}
                       onClick={() => waehleBehandlung(label)}
                     >
-                      <span>{label}</span>
+                      <span>{anzeigeLabel(label)}</span>
                       <span className="db-icon" aria-hidden="true">{aktiv ? "✓" : "›"}</span>
                     </button>
                   )
                 })}
               </div>
+              {gewaehlteBehandlung && (
+                <button
+                  type="button"
+                  className="db-cta db-weiter"
+                  onClick={() => waehleBehandlung(gewaehlteBehandlung)}
+                >
+                  Weiter →
+                </button>
+              )}
             </fieldset>
           )}
 
           {phase === "kontakt" && (
-            <form onSubmit={sendeWelle1} className="db-kontakt">
+            <form
+              onSubmit={sendeWelle1}
+              onFocus={(e) => {
+                meldeStart("kontaktfeld")
+                meldeFeld((e.target as HTMLElement).dataset?.feld)
+              }}
+              className="db-kontakt"
+            >
               <div aria-hidden="true" className="db-honeypot">
                 <label htmlFor="db-website">Website</label>
                 <input id="db-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
@@ -630,6 +725,7 @@ export default function AnfrageFormular({
                     type="text"
                     required
                     autoComplete="given-name"
+                    data-feld="firstname"
                     value={daten.firstname}
                     onChange={(e) => set("firstname", e.target.value)}
                   />
@@ -641,6 +737,7 @@ export default function AnfrageFormular({
                     type="text"
                     required
                     autoComplete="family-name"
+                    data-feld="lastname"
                     value={daten.lastname}
                     onChange={(e) => set("lastname", e.target.value)}
                   />
@@ -653,6 +750,7 @@ export default function AnfrageFormular({
                   type="tel"
                   required
                   autoComplete="tel"
+                  data-feld="phone"
                   placeholder="+49 …"
                   value={daten.phone}
                   onChange={(e) => set("phone", e.target.value)}
@@ -665,6 +763,7 @@ export default function AnfrageFormular({
                   type="email"
                   required
                   autoComplete="email"
+                  data-feld="email"
                   value={daten.email}
                   onChange={(e) => set("email", e.target.value)}
                 />
@@ -675,6 +774,7 @@ export default function AnfrageFormular({
                 <textarea
                   className="db-textarea"
                   rows={3}
+                  data-feld="nachricht"
                   value={daten.nachricht}
                   onChange={(e) => set("nachricht", e.target.value)}
                   placeholder="Was sollen wir wissen? (z. B. Anlass, Wunsch, Fragen)"
@@ -770,7 +870,13 @@ export default function AnfrageFormular({
 
               {info && <div className="db-info">{info}</div>}
 
-              <button type="submit" className="db-cta" disabled={isSubmitting}>
+              {/* onClick zählt auch Versuche, die der Browser wegen leerer Pflichtfelder gar nicht abschickt. */}
+              <button
+                type="submit"
+                className="db-cta"
+                disabled={isSubmitting}
+                onClick={() => melde("formular_absenden")}
+              >
                 {isSubmitting ? "Sende…" : variante === "standard" ? "Wunschtermin unverbindlich anfragen" : "Anfrage absenden →"}
               </button>
               <p className="db-microcopy">Teresa meldet sich in naher Zukunft persönlich bei dir.</p>
@@ -937,8 +1043,10 @@ const stil = `
 .db-eyebrow { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--db-akzent); border: 1px solid var(--db-sand); border-radius: 999px; padding: 4px 12px; }
 .db-rating { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--db-taupe); }
 .db-rating strong { color: var(--db-charcoal); }
-.db-sterne { display: inline-flex; gap: 1px; color: #E4A93C; }
-.db-sterne svg { width: 15px; height: 15px; fill: currentColor; }
+.db-sterne { position: relative; display: inline-flex; }
+.db-sterne-leer { display: inline-flex; color: var(--db-sand); }
+.db-sterne-voll { position: absolute; top: 0; bottom: 0; left: 0; display: inline-flex; overflow: hidden; color: #E4A93C; }
+.db-sterne svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0; }
 .db-fortschritt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .db-kreis { width: 26px; height: 26px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; border: 2px solid var(--db-sand); color: var(--db-taupe); background: transparent; }
 .db-kreis.db-erledigt { background: var(--db-akzent); border-color: var(--db-akzent); color: var(--db-cta-text); }
@@ -955,12 +1063,25 @@ const stil = `
 .db-zeit { font-size: 12px; color: var(--db-taupe); font-style: normal; }
 .db-frage { min-height: 380px; }
 @media (min-width: 640px) { .db-frage { min-height: 320px; } }
+/* Schritt 1 braucht keine Mindesthöhe – sonst bleibt unter den Antworten eine leere Fläche. */
+.db-frage.db-frage-start { min-height: 0; }
 .db-fieldset { border: none; padding: 0; margin: 0; }
 .db-legende { font-size: 20px; font-weight: 600; margin: 0 0 14px; padding: 0; color: var(--db-charcoal); }
 .db-hinweis { font-size: 13px; color: var(--db-taupe); margin: 0 0 12px; }
 .db-optionen { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .db-grid-2 { grid-template-columns: 1fr 1fr; }
 @media (max-width: 460px) { .db-grid-2 { grid-template-columns: 1fr; } }
+/* Schritt 1 bleibt auch auf dem Handy zweispaltig: alle Antworten ohne Scrollen sichtbar. */
+.db-grid-2.db-grid-immer-2 { grid-template-columns: 1fr 1fr; }
+.db-grid-immer-2 > * { min-width: 0; }
+@media (max-width: 460px) {
+  .db-grid-immer-2 { gap: 8px; }
+  .db-grid-immer-2 .db-option { min-height: 48px; padding: 8px 12px; font-size: 15px; line-height: 1.25; overflow-wrap: break-word; }
+  .db-grid-immer-2 .db-icon { display: none; }
+  .db-legende { font-size: 18px; line-height: 1.3; margin-bottom: 12px; }
+  .db-kopf { margin-bottom: 14px; }
+}
+.db-weiter { width: 100%; margin-top: 14px; }
 .db-option { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; background: var(--db-weiss); border: 1.5px solid var(--db-sand); border-radius: 12px; padding: 14px 16px; font-size: 16px; font-weight: 500; text-align: left; cursor: pointer; transition: border-color .15s, background .15s, transform .1s, color .15s; color: var(--db-charcoal); width: 100%; }
 .db-option:hover { border-color: var(--db-akzent); transform: translateY(-1px); }
 .db-option.db-aktiv { border-color: var(--db-akzent); background: var(--db-akzent); color: var(--db-cta-text); }
@@ -971,8 +1092,11 @@ const stil = `
 .db-gewaehlt { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--db-weiss); border: 1px solid var(--db-sand); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
 .db-aendern { background: none; border: none; color: var(--db-akzent); text-decoration: underline; cursor: pointer; font-size: 14px; min-height: 44px; }
 .db-kontakt { display: flex; flex-direction: column; gap: 14px; }
-.db-namen { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-@media (max-width: 460px) { .db-namen { grid-template-columns: 1fr; } }
+/* Vor- und Nachname stehen auch auf dem Handy nebeneinander (kürzerer Schritt 2).
+   Der Nachname bleibt Pflicht: scripts/kundenabgleich.ts ordnet Anfragen nur über
+   Vor- UND Nachname einer zahlenden Kundin zu. */
+.db-namen { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+.db-namen > * { min-width: 0; }
 .db-label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: var(--db-charcoal); }
 .db-optional { color: var(--db-taupe); font-weight: 400; }
 .db-input, .db-textarea { font-size: 16px; min-height: 48px; padding: 12px 14px; border: 1.5px solid var(--db-sand); border-radius: 10px; background: var(--db-weiss); color: var(--db-charcoal); width: 100%; }

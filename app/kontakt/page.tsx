@@ -3,6 +3,7 @@ import { MapPin, Phone, Mail, Clock } from "lucide-react"
 import Navigation from "@/components/Navigation"
 import SiteFooter from "@/components/SiteFooter"
 import AnfrageFormular from "@/components/AnfrageFormular"
+import GoogleBewertung from "@/components/GoogleBewertung"
 import TeresaVideo from "@/components/TeresaVideo"
 import AnrufCta from "@/components/kontakt/AnrufCta"
 import KontaktStickyBar from "@/components/kontakt/KontaktStickyBar"
@@ -62,18 +63,21 @@ export default function Kontakt() {
           <p className="mt-3 text-lg text-white/85">
             In unter einer Minute unverbindlich anfragen – Teresa meldet sich persönlich.
           </p>
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-medium text-[#2C2C2C] shadow-sm">
-            <Sterne />
-            5,0 · 37 Google-Bewertungen
-          </p>
+          <GoogleBewertung className="mt-4" />
         </section>
 
         {/* ── FORMULAR (helle Card = Conversion-Ziel) ─────────────────── */}
         <section id="kontakt-formular" className="scroll-mt-24 pb-14">
-          <div className="mx-auto max-w-2xl rounded-2xl bg-[#F5F1E8] p-6 md:p-8 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)] ring-1 ring-black/5">
-            <h2 className="font-serif text-2xl text-[#2C2C2C]">Termin anfragen</h2>
-            <p className="mt-1 mb-5 text-[#5b5346]">Wähle deine Behandlung – der Rest dauert nur einen Moment.</p>
-            <AnfrageFormular variante="standard" theme="hell" chrome={false} dankeUrl="/kontakt/danke" />
+          <div className="mx-auto max-w-2xl rounded-2xl bg-[#F5F1E8] p-5 md:p-8 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)] ring-1 ring-black/5">
+            {/* Keine eigene Überschrift und keine zweite Bewertungszeile: Die Frage des
+                Formulars ist die Überschrift, die Bewertung steht direkt darüber im Hero. */}
+            <AnfrageFormular
+              variante="standard"
+              theme="hell"
+              chrome={false}
+              kopf="schlank"
+              dankeUrl="/kontakt/danke"
+            />
             <div className="mt-5 border-t border-black/10 pt-4">
               <AnrufCta />
             </div>

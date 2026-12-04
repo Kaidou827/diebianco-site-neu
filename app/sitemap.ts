@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/ueber-uns`, priority: 0.8 },
     { url: `${baseUrl}/gemeinsam-erleben`, priority: 0.8 },
     { url: `${baseUrl}/kontakt`, priority: 0.9 },
+    { url: `${baseUrl}/friseur-krefeld`, priority: 0.9 },
     { url: `${baseUrl}/jobs`, priority: 0.8 },
     { url: `${baseUrl}/jobs/ausbildung-friseur-krefeld`, priority: 0.8 },
     { url: `${baseUrl}/jobs/friseur-krefeld`, priority: 0.8 },
@@ -22,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/mentoring`, priority: 0.6 },
 
     // ===== DIENSTLEISTUNGEN =====
-    { url: `${baseUrl}/dienstleistungen`, priority: 0.9 },
+    // /dienstleistungen selbst gibt es nicht als Seite (404) – nur die Unterseiten.
     { url: `${baseUrl}/dienstleistungen/blond-spezialisten`, priority: 0.8 },
     { url: `${baseUrl}/dienstleistungen/grey-blending`, priority: 0.8 },
     { url: `${baseUrl}/dienstleistungen/farbtypologie`, priority: 0.8 },
