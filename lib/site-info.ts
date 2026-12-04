@@ -7,6 +7,11 @@ export const salonTelefonHref = "tel:+491743091973"
 export const salonEmail = "salon@diebianco.de"
 export const salonAdresse = { strasse: "Siedlung Egelsberg 1", ort: "47802 Krefeld" }
 
+// Google-Bewertungen des Salons. Fest eingetragen (die Seite fragt Google nicht
+// selbst ab) – deshalb NUR hier ändern: alle Seiten und das Anfrage-Formular
+// lesen diesen Wert. Zuletzt bei Google geprüft: 04.12.2026 (4,7 bei 51).
+export const googleBewertung = { wert: 4.7, wertText: "4,7", anzahl: 51 }
+
 export type OpeningHourEntry = {
   day: string
   hours: string

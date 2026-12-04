@@ -25,8 +25,10 @@ export default function HautdiagnostikPage() {
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="max-w-3xl mx-auto">
             <div className="flex flex-col items-center">
+              {/* \u00AD = weiche Trennstelle: Das Wort bricht nur um, wenn es nicht in die Zeile passt (Handy). */}
               <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white leading-tight mb-6 text-center">
-                HAUT<span className="text-[#D4C6A6]">DIAGNOSTIK</span>
+                HAUT{"\u00AD"}
+                <span className="text-[#D4C6A6]">DIAGNOSTIK</span>
               </h1>
 
               <div className="flex items-center gap-3 mb-8">

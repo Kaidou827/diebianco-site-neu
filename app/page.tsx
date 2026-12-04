@@ -6,6 +6,7 @@ import { useState, useEffect, useRef } from "react"
 import Navigation from "@/components/Navigation"
 import { Phone } from "lucide-react"
 import SiteFooter from "@/components/SiteFooter"
+import GoogleBewertung from "@/components/GoogleBewertung"
 function ScrollAnimatedSection() {
   const [visibleCards, setVisibleCards] = useState([])
   const cardRefs = useRef([])
@@ -194,13 +195,18 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-16 items-center">
             {/* Left Content */}
             <div className="max-w-xl">
+              {/* Ort und Zielgruppe stehen im ersten Bildschirm, die Überschrift selbst bleibt. */}
+              <p className="mb-3 text-sm font-medium uppercase tracking-[0.18em] text-white/90">
+                Friseur in Krefeld für Damen
+              </p>
               <h1 className="font-serif text-3xl md:text-4xl lg:text-5xl text-white leading-tight mb-6">
                 Mehr als nur ein <span className="text-[#D4C6A6] italic">Haarschnitt:</span> Dein Verwöhn-Erlebnis.
               </h1>
-              <p className="text-lg md:text-xl text-white/80 mb-8 leading-relaxed">
+              <p className="text-lg md:text-xl text-white/80 mb-6 leading-relaxed">
                 Du suchst mehr als nur einen Friseur? Bei DIE BIANCO erwartet dich ein persönliches Schönheitsritual,
                 das deine Persönlichkeit versteht und sichtbar macht.
               </p>
+              <GoogleBewertung className="mb-6" />
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
                   href="/kontakt"

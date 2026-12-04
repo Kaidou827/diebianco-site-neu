@@ -3,6 +3,7 @@ import { MapPin, Phone, Mail, Clock } from "lucide-react"
 import Navigation from "@/components/Navigation"
 import SiteFooter from "@/components/SiteFooter"
 import AnfrageFormular from "@/components/AnfrageFormular"
+import GoogleBewertung from "@/components/GoogleBewertung"
 import TeresaVideo from "@/components/TeresaVideo"
 import AnrufCta from "@/components/kontakt/AnrufCta"
 import KontaktStickyBar from "@/components/kontakt/KontaktStickyBar"
@@ -74,10 +75,7 @@ export default function GreyBlendingBeratungPage() {
           <p className="mt-3 text-lg text-white/85">
             Unverbindlich anfragen – Teresa berät dich persönlich zu deinem individuellen Grey-Blending-Look.
           </p>
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-medium text-[#2C2C2C] shadow-sm">
-            <Sterne />
-            5,0 · 37 Google-Bewertungen
-          </p>
+          <GoogleBewertung className="mt-4" />
         </section>
 
         {/* FORMULAR (Deep, Grey Blending vorausgewählt) */}

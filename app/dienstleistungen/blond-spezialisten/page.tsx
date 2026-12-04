@@ -3,62 +3,64 @@
 import Image from "next/image"
 import Link from "next/link"
 import Navigation from "@/components/Navigation"
-import { ArrowRight } from "lucide-react"
 import SiteFooter from "@/components/SiteFooter"
-import TerminSektion from "@/components/TerminSektion"
+import AnfrageFormular from "@/components/AnfrageFormular"
+import AnrufCta from "@/components/kontakt/AnrufCta"
+import GoogleBewertung from "@/components/GoogleBewertung"
+import KontaktStickyBar from "@/components/kontakt/KontaktStickyBar"
 
 export default function BlondSpezialistenPage() {
   return (
-    <div className="bg-[#b4b1aa] text-white">
+    <div className="bg-[#b4b1aa] text-white pb-24 md:pb-0">
       {/* Standardized Navigation Component */}
       <Navigation />
 
-      {/* Hero Section - Improved layout and padding */}
-      <section className="pt-20 pb-16 md:pt-24 md:pb-20 relative">
-        {/* Subtle background elements */}
+      {/* Hero: Ort in der Überschrift, Bewertung und Formular im ersten Bildschirm.
+          Das Formular ist zweistufig wie auf /kontakt, „Strähnen / Blondierung" ist vorgemerkt. */}
+      <section className="pt-10 md:pt-16 pb-14 relative">
         <div className="absolute inset-0 bg-gradient-to-b from-black/5 to-transparent opacity-50"></div>
         <div className="absolute left-0 right-0 top-0 h-px bg-white/10"></div>
 
         <div className="container mx-auto px-4 md:px-6 relative z-10">
-          <div className="max-w-3xl mx-auto">
-            <div className="flex flex-col items-center">
-              <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white leading-tight mb-6 text-center">
-                BLOND-<span className="text-[#D4C6A6]">SPEZIALISTEN</span>
-              </h1>
+          <div className="max-w-2xl mx-auto text-center">
+            <h1 className="font-serif text-3xl md:text-5xl tracking-tight leading-tight">
+              Blond-Spezialistin <span className="text-[#D4C6A6]">in Krefeld</span>
+            </h1>
+            <p className="mt-3 text-lg text-white/85">
+              Von kühlem Platin bis warmem Honig. Unverbindlich anfragen, Teresa berät dich persönlich.
+            </p>
+            <GoogleBewertung className="mt-4" />
+          </div>
 
-              <div className="flex items-center gap-3 mb-8">
-                <div className="h-px w-12 bg-white/20"></div>
-                <p className="text-lg text-white/80 font-light">Blond mit Charakter</p>
-                <div className="h-px w-12 bg-white/20"></div>
-              </div>
-
-              <p className="text-xl md:text-2xl text-white mb-4 text-center font-light">Wow, ohne Kompromisse.</p>
-
-              <p className="text-base md:text-lg text-white/70 mb-10 max-w-2xl mx-auto text-center leading-relaxed">
-                Wir sind Experten für alle Blondnuancen – von kühlem Platin bis warmem Honig. Mit viel
-                Fingerspitzengefühl und Expertise schaffen wir deinen perfekten Blondton – typgerecht, strahlend, mit
-                Wow-Effekt.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link
-                  href="#kontakt-formular"
-                  className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
-                >
-                  Jetzt Termin vereinbaren
-                </Link>
-                <button
-                  onClick={() => {
-                    document.getElementById("mehr-erfahren")?.scrollIntoView({ behavior: "smooth" })
-                  }}
-                  className="inline-flex justify-center items-center px-6 py-3 bg-transparent text-white font-medium border border-white/20 rounded-full hover:bg-white/10 hover:scale-[1.02] transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-white/30 focus:ring-offset-2 group relative overflow-hidden"
-                >
-                  <div className="shine-effect bg-gradient-to-br from-transparent via-white/10 to-transparent"></div>
-                  <div className="shine-effect-move"></div>
-                  <span className="relative z-10">Mehr erfahren</span>
-                </button>
-              </div>
+          <div
+            id="kontakt-formular"
+            className="scroll-mt-24 mx-auto mt-6 max-w-2xl rounded-2xl bg-[#F5F1E8] p-5 md:p-8 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)] ring-1 ring-black/5"
+          >
+            <AnfrageFormular
+              variante="standard"
+              theme="hell"
+              chrome={false}
+              vorauswahlBehandlung="Strähnen / Blondierung"
+              vorauswahlModus="markiert"
+              kopf="schlank"
+              dankeUrl="/kontakt/danke"
+            />
+            <div className="mt-5 border-t border-black/10 pt-4">
+              <AnrufCta />
             </div>
+          </div>
+
+          <div className="mt-8 text-center">
+            <button
+              onClick={() => {
+                document.getElementById("mehr-erfahren")?.scrollIntoView({ behavior: "smooth" })
+              }}
+              className="inline-flex justify-center items-center px-6 py-3 bg-transparent text-white font-medium border border-white/20 rounded-full hover:bg-white/10 hover:scale-[1.02] transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-white/30 focus:ring-offset-2 group relative overflow-hidden"
+            >
+              <div className="shine-effect bg-gradient-to-br from-transparent via-white/10 to-transparent"></div>
+              <div className="shine-effect-move"></div>
+              <span className="relative z-10">Mehr über unser Blond erfahren</span>
+            </button>
           </div>
         </div>
       </section>
@@ -70,9 +72,14 @@ export default function BlondSpezialistenPage() {
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-8 text-center">
               Für ein Blond, das <span className="text-[#D4C6A6]">begeistert</span>
             </h2>
-            <p className="text-white/80 text-lg mb-12 text-center">
+            <p className="text-white/80 text-lg mb-6 text-center">
               Bei DIE BIANCO verstehen wir die Kunst des perfekten Blonds. Jede Nuance wird individuell auf deinen Typ
               abgestimmt – für ein Ergebnis, das natürlich strahlt und lange hält.
+            </p>
+            <p className="text-white/70 text-base md:text-lg mb-12 text-center leading-relaxed">
+              Blond mit Charakter, ohne Kompromisse: Wir sind Experten für alle Blondnuancen. Mit viel
+              Fingerspitzengefühl und Expertise schaffen wir deinen perfekten Blondton – typgerecht, strahlend, mit
+              Wow-Effekt.
             </p>
           </div>
 
@@ -222,10 +229,25 @@ export default function BlondSpezialistenPage() {
       </section>
 
 
-      {/* Footer */}
-      <TerminSektion behandlung="Strähnen / Blondierung" titel="Blond-Termin anfragen" />
+      {/* Abschluss: zurück zum Formular oben (nur EIN Formular je Seite). */}
+      <section className="py-14 bg-[#b4b1aa] relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+        <div className="container mx-auto px-4 md:px-6 text-center">
+          <h2 className="font-serif text-2xl md:text-3xl text-white mb-3">Bereit für dein Blond?</h2>
+          <p className="text-white/80 mb-6">Unverbindlich in unter einer Minute – Teresa meldet sich persönlich.</p>
+          <Link
+            href="#kontakt-formular"
+            className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+          >
+            Blond-Termin anfragen
+          </Link>
+        </div>
+      </section>
 
       <SiteFooter />
+
+      {/* Feste Leiste auf dem Handy: springt zum Formular oben auf dieser Seite. */}
+      <KontaktStickyBar />
     </div>
   )
 }

@@ -3,7 +3,28 @@
 import { motion } from "framer-motion"
 import Navigation from "@/components/Navigation"
 import Image from "next/image"
+import Link from "next/link"
 import SiteFooter from "@/components/SiteFooter"
+
+/**
+ * Knopf am Ende eines Preisblocks. Mit `behandlung` (Slug aus dem Anfrage-Formular)
+ * öffnet /kontakt direkt bei den Kontaktdaten, die Behandlung ist vorgewählt.
+ * Ohne Slug (Block passt zu keiner einzelnen Antwort des Formulars) startet das
+ * Formular normal bei der Auswahl.
+ */
+function BlockAnfrage({ thema, behandlung }: { thema: string; behandlung?: string }) {
+  const href = behandlung ? `/kontakt?behandlung=${behandlung}#kontakt-formular` : "/kontakt#kontakt-formular"
+  return (
+    <div className="mt-5">
+      <Link
+        href={href}
+        className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#B8A082] px-5 py-2 text-sm font-semibold text-[#6f5a34] transition-colors hover:bg-[#B8A082] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/60 focus:ring-offset-2"
+      >
+        Termin für {thema} anfragen
+      </Link>
+    </div>
+  )
+}
 
 export default function BehandlungenPreise() {
   return (
@@ -59,6 +80,7 @@ export default function BehandlungenPreise() {
                   <p className="text-[#2C2C2C] font-medium mt-1 sm:mt-0">ab 46,00 €</p>
                 </div>
               </div>
+              <BlockAnfrage thema="Cut & Finish" behandlung="schnitt" />
             </div>
 
             {/* COLORATION */}
@@ -117,6 +139,7 @@ export default function BehandlungenPreise() {
                   </div>
                 </div>
               </div>
+              <BlockAnfrage thema="Coloration" />
             </div>
 
             {/* TREATMENTS */}
@@ -142,6 +165,7 @@ export default function BehandlungenPreise() {
                   <p className="text-[#2C2C2C] font-medium mt-1 sm:mt-0">45,00 €</p>
                 </div>
               </div>
+              <BlockAnfrage thema="Treatments" />
             </div>
 
             {/* SCALP THERAPY */}
@@ -167,6 +191,7 @@ export default function BehandlungenPreise() {
                   <p className="text-[#2C2C2C] font-medium mt-1 sm:mt-0">ab 35,00 €</p>
                 </div>
               </div>
+              <BlockAnfrage thema="Scalp Therapy" />
             </div>
 
             {/* KERATIN SYSTEM */}
@@ -184,6 +209,7 @@ export default function BehandlungenPreise() {
                   <p className="text-[#2C2C2C] font-medium mt-1 sm:mt-0">ab 150,00 €</p>
                 </div>
               </div>
+              <BlockAnfrage thema="Keratin" behandlung="keratin" />
             </div>
 
             {/* UMFORMUNG */}
@@ -201,6 +227,7 @@ export default function BehandlungenPreise() {
                   <p className="text-[#2C2C2C] font-medium mt-1 sm:mt-0">ab 295,00 €</p>
                 </div>
               </div>
+              <BlockAnfrage thema="Umformung" />
             </div>
 
             {/* BERATUNG */}
@@ -228,6 +255,7 @@ export default function BehandlungenPreise() {
                   <p className="text-[#2C2C2C] font-medium mt-1 sm:mt-0">30,00 €</p>
                 </div>
               </div>
+              <BlockAnfrage thema="Beratung" behandlung="beratung" />
             </div>
 
             {/* MAKE UP */}
@@ -241,6 +269,7 @@ export default function BehandlungenPreise() {
                   <p className="text-[#2C2C2C] font-medium mt-1 sm:mt-0">ab 80€</p>
                 </div>
               </div>
+              <BlockAnfrage thema="Make-up" />
             </div>
 
             {/* AUGENBRAUEN & WIMPERN */}
@@ -262,6 +291,7 @@ export default function BehandlungenPreise() {
                   <p className="text-[#2C2C2C] font-medium mt-1 sm:mt-0">25,00 €</p>
                 </div>
               </div>
+              <BlockAnfrage thema="Augenbrauen & Wimpern" />
             </div>
           </div>
         </div>

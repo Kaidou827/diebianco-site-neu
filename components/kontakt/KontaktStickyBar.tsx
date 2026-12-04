@@ -23,6 +23,7 @@ export default function KontaktStickyBar() {
         <button
           type="button"
           onClick={zumFormular}
+          data-messung="klick_termin"
           className="flex min-h-[48px] flex-1 items-center justify-center rounded-full bg-gradient-to-r from-[#C6A15B] to-[#B8863D] px-5 text-base font-semibold text-white shadow-md active:scale-[0.99]"
         >
           Termin anfragen
