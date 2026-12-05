@@ -1,10 +1,11 @@
-import Image from "next/image"
 import Link from "next/link"
 import { MapPin, Phone, Mail, Clock } from "lucide-react"
 import Navigation from "@/components/Navigation"
 import SiteFooter from "@/components/SiteFooter"
 import AnfrageFormular from "@/components/AnfrageFormular"
-import GoogleBewertung, { BewertungsSterne } from "@/components/GoogleBewertung"
+import VorherNachher from "@/components/landing/VorherNachher"
+import KundinnenStimmen from "@/components/landing/KundinnenStimmen"
+import GoogleBewertung from "@/components/GoogleBewertung"
 import AnrufCta from "@/components/kontakt/AnrufCta"
 import KontaktStickyBar from "@/components/kontakt/KontaktStickyBar"
 import AnrufPopup from "@/components/kontakt/AnrufPopup"
@@ -14,7 +15,6 @@ import {
   salonEmail,
   salonAdresse,
   oeffnungszeitenKompakt,
-  googleBewertung,
 } from "@/lib/site-info"
 
 /**
@@ -83,20 +83,6 @@ const vorherNachher = [
   { vorher: "/ergebnisse/grey-blending-1-vorher.jpg", nachher: "/ergebnisse/grey-blending-1-nachher.jpg" },
 ]
 
-const testimonials = [
-  {
-    name: "Katja E.",
-    text: "Absolute Spitzenklasse – ein Salon, den ich von Herzen weiterempfehle. Ich habe ohne Zweifel den schönsten Haarschnitt meines Lebens erhalten.",
-  },
-  {
-    name: "N. Hales",
-    text: "Wer einmal dort war, wird nie wieder zu einem anderen Salon gehen. Absolute Profis, das ganze Team.",
-  },
-  {
-    name: "Sophia K.",
-    text: "Meinen Friseur des Vertrauens hab ich gefunden! Man fühlt sich super wohl und verbringt dort gerne seine Zeit.",
-  },
-]
 
 const faq = [
   {
@@ -117,18 +103,18 @@ const faq = [
 ]
 
 const knopf =
-  "inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full shadow-lg hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2"
+  "inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
 
 export default function FriseurKrefeld() {
   return (
-    <div className="bg-[#b4b1aa] text-white min-h-screen pb-24 md:pb-0">
+    <div className="bg-stone text-white min-h-screen pb-24 md:pb-0">
       <Navigation />
 
       <main className="container mx-auto px-4 md:px-6">
         {/* HERO */}
         <section className="pt-10 md:pt-16 pb-6 text-center max-w-2xl mx-auto">
           <h1 className="font-serif text-3xl md:text-5xl tracking-tight leading-tight">
-            Dein Friseur <span className="text-[#D4C6A6]">in Krefeld</span>
+            Dein Friseur <span className="text-gold">in Krefeld</span>
           </h1>
           <p className="mt-3 text-lg text-white/85">
             Schnitt, Farbe und Grey Blending für Damen. Anfrage in unter einer Minute.
@@ -138,7 +124,7 @@ export default function FriseurKrefeld() {
 
         {/* FORMULAR (zweistufig, ohne eigene Überschrift: die Frage des Formulars ist die Überschrift) */}
         <section id="kontakt-formular" className="scroll-mt-24 pb-14">
-          <div className="mx-auto max-w-2xl rounded-2xl bg-[#F5F1E8] p-5 md:p-8 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)] ring-1 ring-black/5">
+          <div className="mx-auto max-w-2xl rounded-card bg-surface p-5 md:p-8 shadow-card">
             <AnfrageFormular
               variante="standard"
               theme="hell"
@@ -152,6 +138,12 @@ export default function FriseurKrefeld() {
           </div>
         </section>
 
+        {/* ERGEBNISSE: direkt unter dem Formular, damit Ergebnisse früh sichtbar sind */}
+        <VorherNachher titel="Ergebnisse aus dem Salon" paare={vorherNachher} />
+
+        {/* STIMMEN mit Google-Herkunft */}
+        <KundinnenStimmen />
+
         {/* LEISTUNGEN */}
         <section className="pb-14 max-w-5xl mx-auto">
           <h2 className="font-serif text-2xl md:text-3xl mb-3 text-center">Leistungen im Salon</h2>
@@ -161,12 +153,12 @@ export default function FriseurKrefeld() {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {leistungen.map((l) => (
-              <div key={l.titel} className="rounded-xl border border-white/10 bg-black/20 p-5">
-                <h3 className="font-serif text-xl text-[#D4C6A6] mb-2">{l.titel}</h3>
-                <p className="text-white/85 text-sm leading-relaxed">{l.text}</p>
+              <div key={l.titel} className="rounded-card bg-surface p-5 text-ink shadow-card">
+                <h3 className="font-serif text-xl text-ink mb-2">{l.titel}</h3>
+                <p className="text-taupe text-sm leading-relaxed">{l.text}</p>
                 <Link
                   href={l.href}
-                  className="mt-3 inline-flex min-h-[44px] items-center text-sm font-medium text-white underline underline-offset-4 decoration-white/40 hover:decoration-white"
+                  className="mt-3 inline-flex min-h-[44px] items-center text-sm font-medium text-ink underline underline-offset-4 decoration-ink/30 hover:decoration-ink"
                 >
                   {l.link}
                 </Link>
@@ -187,13 +179,13 @@ export default function FriseurKrefeld() {
           <h2 className="font-serif text-2xl md:text-3xl mb-6 text-center">So läuft deine Anfrage ab</h2>
           <ol className="space-y-4">
             {ablauf.map((s, i) => (
-              <li key={s.titel} className="flex items-start gap-4 rounded-xl border border-white/10 bg-black/20 p-5">
-                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-[#D4C6A6]/20 font-semibold text-[#D4C6A6]">
+              <li key={s.titel} className="flex items-start gap-4 rounded-card bg-surface p-5 text-ink shadow-card">
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gold font-semibold text-ink">
                   {i + 1}
                 </span>
                 <div>
                   <h3 className="font-serif text-lg">{s.titel}</h3>
-                  <p className="text-white/85 text-sm leading-relaxed">{s.text}</p>
+                  <p className="text-taupe text-sm leading-relaxed">{s.text}</p>
                 </div>
               </li>
             ))}
@@ -201,50 +193,6 @@ export default function FriseurKrefeld() {
           <p className="mt-6 text-center text-white/85">
             Der Salon arbeitet nur mit Termin, Laufkundschaft gibt es nicht. So bleibt Zeit für die Beratung.
           </p>
-        </section>
-
-        {/* VORHER / NACHHER */}
-        <section className="pb-14 max-w-5xl mx-auto">
-          <h2 className="font-serif text-2xl md:text-3xl mb-6 text-center">Ergebnisse aus dem Salon</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {vorherNachher.map((paar, idx) => (
-              <div key={idx} className="rounded-xl bg-white p-3 shadow-md">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <div className="relative h-56 rounded-lg overflow-hidden">
-                      <Image src={paar.vorher} alt="Vorher" fill className="object-cover" />
-                    </div>
-                    <p className="mt-2 text-center text-sm font-medium text-[#8a6420]">Vorher</p>
-                  </div>
-                  <div>
-                    <div className="relative h-56 rounded-lg overflow-hidden">
-                      <Image src={paar.nachher} alt="Nachher" fill className="object-cover" />
-                    </div>
-                    <p className="mt-2 text-center text-sm font-medium text-[#8a6420]">Nachher</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* STIMMEN */}
-        <section className="pb-14 max-w-5xl mx-auto">
-          <h2 className="font-serif text-2xl md:text-3xl mb-2 text-center">Das sagen Kundinnen</h2>
-          <p className="mb-6 text-center text-white/85">
-            {googleBewertung.wertText} von 5 Sternen bei {googleBewertung.anzahl} Google-Bewertungen.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {testimonials.map((t) => (
-              <div key={t.name} className="rounded-xl bg-white p-5 text-center shadow-md">
-                <div className="flex items-center justify-center gap-2 mb-2">
-                  <BewertungsSterne wert={5} />
-                </div>
-                <p className="text-[#2C2C2C] text-sm leading-relaxed">&quot;{t.text}&quot;</p>
-                <p className="mt-3 text-sm font-semibold text-[#2C2C2C]">{t.name}</p>
-              </div>
-            ))}
-          </div>
         </section>
 
         {/* LAGE */}
@@ -256,7 +204,7 @@ export default function FriseurKrefeld() {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-black/20">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-white/40">
                 <MapPin className="h-5 w-5" />
               </span>
               <div>
@@ -269,7 +217,7 @@ export default function FriseurKrefeld() {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-black/20">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-white/40">
                 <Phone className="h-5 w-5" />
               </span>
               <div>
@@ -280,7 +228,7 @@ export default function FriseurKrefeld() {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-black/20">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-white/40">
                 <Mail className="h-5 w-5" />
               </span>
               <div>
@@ -291,7 +239,7 @@ export default function FriseurKrefeld() {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-black/20">
+              <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-white/40">
                 <Clock className="h-5 w-5" />
               </span>
               <div>
@@ -309,7 +257,7 @@ export default function FriseurKrefeld() {
 
         {/* KARTE */}
         <section className="pb-14 max-w-5xl mx-auto">
-          <div className="h-[300px] md:h-[420px] w-full overflow-hidden rounded-xl border border-white/10 shadow-md">
+          <div className="h-[300px] md:h-[420px] w-full overflow-hidden rounded-card shadow-card">
             <iframe
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2492.2544250563367!2d6.564700!3d51.364700!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47b8a5c3d3a59bfb%3A0x27760c42a68b0214!2sSiedlung%20Egelsberg%201%2C%2047802%20Krefeld!5e0!3m2!1sde!2sde!4v1653389089123!5m2!1sde!2sde"
               width="100%"
@@ -329,9 +277,9 @@ export default function FriseurKrefeld() {
           <h2 className="font-serif text-2xl md:text-3xl mb-6 text-center">Häufige Fragen</h2>
           <div className="space-y-4">
             {faq.map((f) => (
-              <div key={f.frage} className="rounded-xl border border-white/10 bg-black/20 p-5">
-                <h3 className="text-[#D4C6A6] font-semibold mb-1">{f.frage}</h3>
-                <p className="text-white/85 text-sm leading-relaxed">{f.antwort}</p>
+              <div key={f.frage} className="rounded-card bg-surface p-5 text-ink shadow-card">
+                <h3 className="font-serif text-lg text-ink mb-1">{f.frage}</h3>
+                <p className="text-taupe text-sm leading-relaxed">{f.antwort}</p>
               </div>
             ))}
           </div>

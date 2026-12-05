@@ -62,6 +62,13 @@ const config: Config = {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        // Designsystem (Werte in app/globals.css)
+        gold: "rgb(var(--db-gold) / <alpha-value>)",
+        ink: "rgb(var(--db-ink) / <alpha-value>)",
+        stone: "rgb(var(--db-stone) / <alpha-value>)",
+        surface: "rgb(var(--db-surface) / <alpha-value>)",
+        line: "rgb(var(--db-line) / <alpha-value>)",
+        taupe: "rgb(var(--db-taupe) / <alpha-value>)",
         "background-beige": "#FAF9F6",
         magenta: "#99004C",
         "dark-background": "#2c2c2c",
@@ -69,14 +76,19 @@ const config: Config = {
         "header-green": "#3A6B35", // New color for the header background
       },
       borderRadius: {
+        card: "var(--db-radius-card)",
+        control: "var(--db-radius-control)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["Inter", "sans-serif"], // Default sans-serif
+        // Eine Schriftfamilie für die ganze Seite: font-sans und font-serif sind gleich.
+        sans: ["var(--db-font)"],
+        serif: ["var(--db-font)"],
       },
       boxShadow: {
+        card: "var(--db-shadow-card)",
         "custom-light": "0 4px 6px rgba(0, 0, 0, 0.05)",
         "custom-medium": "0 8px 16px rgba(0,0,0,0.1)",
         "magenta-glow": "0 4px 8px rgba(153,0,76,0.4)",

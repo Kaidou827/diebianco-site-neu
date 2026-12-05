@@ -31,7 +31,7 @@ export default function ArticlesPage() {
 
 
       <main className="container mx-auto px-4 py-12">
-        <section id="leistungen-section" className="py-24 md:py-32 bg-[#a09a93] relative overflow-hidden">
+        <section id="leistungen-section" className="py-24 md:py-32 bg-stone relative overflow-hidden">
           {/* Elegant decorative elements */}
           <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
           <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
@@ -41,7 +41,7 @@ export default function ArticlesPage() {
           <div className="container mx-auto px-4 md:px-6 relative z-10">
             <div className="text-center mb-12">
               <h2 className="font-serif text-xl md:text-2xl text-white mb-2">Alle Artikeln </h2>
-              <div className="w-16 h-[2px] bg-gradient-to-r from-transparent via-[#D4C6A6] to-transparent mx-auto"></div>
+              <div className="w-16 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent mx-auto"></div>
             </div>
 
             {/* Service Cards - Redesigned with Icons and Less Text */}
@@ -64,7 +64,7 @@ export default function ArticlesPage() {
         </section>
       </main>
       {/* CTA Section */}
-      <section className="py-16 md:py-24 bg-[#b4b1aa]">
+      <section className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto bg-black/20 backdrop-blur-sm rounded-xl p-8 md:p-12 border border-white/20">
             <div className="text-center">
@@ -74,7 +74,7 @@ export default function ArticlesPage() {
               </p>
               <Link
                 href="/kontakt"
-                className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
               >
                 Jetzt Termin vereinbaren
               </Link>
@@ -93,11 +93,11 @@ function ArticleCard({ title, description, category, date, slug = "", image }) {
   return (
     <Link href={`/Blog/${slug}/`} className="group">
       <div className="space-y-3 py-0">
-        <div className="relative h-48 rounded-lg overflow-hidden border border-gray-800 group-hover:border-[#d4c6a6]/50 transition-colors">
+        <div className="relative h-48 rounded-lg overflow-hidden border border-gray-800 group-hover:border-gold/50 transition-colors">
           <Image src={image || "/placeholder.svg"} alt={`${title} thumbnail`} fill className="object-cover" />
         </div>
         <div className="bg-transparent">
-          <div className="flex items-center gap-2 text-xs text-[#d4c6a6] mb-2">
+          <div className="flex items-center gap-2 text-xs text-gold mb-2">
             <BrainCircuit className="h-4 w-4" />
             <span>{category}</span>
           </div>

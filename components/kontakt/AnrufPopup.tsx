@@ -58,12 +58,12 @@ export default function AnrufPopup() {
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-      <div className="relative w-full max-w-md rounded-xl bg-[#F5F1E8] p-6 text-[#2C2C2C] shadow-2xl">
+      <div className="relative w-full max-w-md rounded-xl bg-surface p-6 text-ink shadow-2xl">
         <button
           type="button"
           onClick={schliessen}
           aria-label="Schließen"
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-[#5b5346] hover:bg-black/5"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-taupe hover:bg-black/5"
         >
           <X className="h-5 w-5" />
         </button>
@@ -72,11 +72,11 @@ export default function AnrufPopup() {
           Jetzt persönlich erreichbar
         </div>
         <h3 className="font-serif text-2xl">Lieber direkt sprechen?</h3>
-        <p className="mt-2 text-[#5b5346]">Ruf uns an – Teresa und ihr Team beraten dich gerne persönlich.</p>
+        <p className="mt-2 text-taupe">Ruf uns an – Teresa und ihr Team beraten dich gerne persönlich.</p>
         <div className="mt-5 flex flex-col gap-3">
           <a
             href={salonTelefonHref}
-            className="flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#C6A15B] to-[#B8863D] px-6 font-semibold text-white shadow-md"
+            className="flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gold px-6 font-semibold text-ink hover:bg-gold/85"
           >
             <Phone className="h-5 w-5" />
             {salonTelefon}
@@ -87,7 +87,7 @@ export default function AnrufPopup() {
               schliessen()
               zumFormular()
             }}
-            className="min-h-[44px] text-sm font-medium text-[#B8863D] underline underline-offset-2"
+            className="min-h-[44px] text-sm font-medium text-ink underline underline-offset-2"
           >
             Lieber online anfragen
           </button>

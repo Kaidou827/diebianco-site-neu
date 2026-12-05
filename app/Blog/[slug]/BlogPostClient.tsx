@@ -127,7 +127,7 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostProps) {
           {/* Desktop Button */}
           <Button
             variant="outline"
-            className="hidden md:inline-flex border-[#d4c6a6] text-[#d4c6a6] hover:bg-[#d4c6a6] hover:text-black"
+            className="hidden md:inline-flex border-gold text-gold hover:bg-gold hover:text-black"
           >
             Abonnieren
           </Button>
@@ -157,7 +157,7 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostProps) {
               </Link>
               <Button
                 variant="outline"
-                className="mt-4 border-[#d4c6a6] text-[#d4c6a6]"
+                className="mt-4 border-gold text-gold"
               >
                 Abonnieren
               </Button>
@@ -176,7 +176,7 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostProps) {
             Zurük zu Artikeln
           </Link>
 
-          <div className="flex items-center gap-2 text-sm text-[#d4c6a6] mb-4">
+          <div className="flex items-center gap-2 text-sm text-gold mb-4">
             <BrainCircuit className="h-5 w-5" />
             <span>{post.category}</span>
           </div>
@@ -254,7 +254,7 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostProps) {
               {relatedPosts.map((relatedPost, index) => (
                 <Link href={`/blog/${relatedPost.slug}/`} className="group" key={index}>
                   <div className="space-y-3">
-                    <div className="relative h-48 rounded-lg overflow-hidden border border-gray-800 group-hover:border-[#d4c6a6]/50 transition-colors">
+                    <div className="relative h-48 rounded-lg overflow-hidden border border-gray-800 group-hover:border-gold/50 transition-colors">
                       <Image
                         src={relatedPost.image || "/placeholder.svg"}
                         alt={`${relatedPost.title} thumbnail`}
@@ -263,11 +263,11 @@ export default function BlogPostClient({ post, relatedPosts }: BlogPostProps) {
                       />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2 text-xs text-[#d4c6a6] mb-2">
+                      <div className="flex items-center gap-2 text-xs text-gold mb-2">
                         <BrainCircuit className="h-4 w-4" />
                         <span>{relatedPost.category}</span>
                       </div>
-                      <h3 className="font-medium group-hover:text-[#d4c6a6] transition-colors">{relatedPost.title}</h3>
+                      <h3 className="font-medium group-hover:text-gold transition-colors">{relatedPost.title}</h3>
                     </div>
                   </div>
                 </Link>

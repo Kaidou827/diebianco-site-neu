@@ -26,7 +26,7 @@ export default function UeberUns() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="bg-[#b4b1aa] text-white min-h-screen">
+      <div className="bg-stone text-white min-h-screen">
         <Navigation />
 
         {/* Hero Section - Team Introduction */}
@@ -38,7 +38,7 @@ export default function UeberUns() {
           <div className="container px-4 md:px-6 relative z-10 mx-auto">
             <div className="max-w-3xl mx-auto text-center">
               <h1 className="font-serif text-3xl md:text-5xl lg:text-6xl tracking-tight mb-6 leading-tight">
-                Expertise, Leidenschaft, <span className="text-[#D4C6A6]">Stil</span>
+                Expertise, Leidenschaft, <span className="text-gold">Stil</span>
               </h1>
               <p className="text-lg md:text-xl text-white/80 leading-relaxed mb-10 max-w-2xl mx-auto">
                 Unser erfahrenes Team vereint jahrzehntelange Expertise mit kreativer Innovation und persönlicher
@@ -55,7 +55,7 @@ export default function UeberUns() {
           <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
 
           {/* Background Accents */}
-          <div className="absolute top-20 right-0 w-96 h-96 bg-[#D4C6A6]/5 rounded-full blur-3xl"></div>
+          <div className="absolute top-20 right-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl"></div>
           <div className="absolute bottom-20 left-0 w-80 h-80 bg-white/5 rounded-full blur-3xl"></div>
 
           <div className="container px-4 md:px-6 max-w-7xl mx-auto">
@@ -64,7 +64,7 @@ export default function UeberUns() {
               <div>
                 <div className="relative">
                   {/* Golden Accent Frame */}
-                  <div className="absolute -inset-3 md:-inset-5 bg-gradient-to-br from-[#D4C6A6]/20 via-transparent to-[#D4C6A6]/10 rounded-lg blur-sm opacity-70"></div>
+                  <div className="absolute -inset-3 md:-inset-5 bg-gradient-to-br from-gold/20 via-transparent to-gold/10 rounded-lg blur-sm opacity-70"></div>
 
                   {/* Main Image */}
                   <div className="relative overflow-hidden rounded-lg shadow-[0_20px_70px_-15px_rgba(0,0,0,0.25)]">
@@ -81,16 +81,16 @@ export default function UeberUns() {
 
                       {/* Elegant Corner Elements */}
                       <div className="absolute top-0 left-0 w-16 h-16">
-                        <div className="absolute top-4 left-4 w-8 h-8 border-t border-l border-[#D4C6A6]/40"></div>
+                        <div className="absolute top-4 left-4 w-8 h-8 border-t border-l border-gold/40"></div>
                       </div>
                       <div className="absolute bottom-0 right-0 w-16 h-16">
-                        <div className="absolute bottom-4 right-4 w-8 h-8 border-b border-r border-[#D4C6A6]/40"></div>
+                        <div className="absolute bottom-4 right-4 w-8 h-8 border-b border-r border-gold/40"></div>
                       </div>
                     </div>
                   </div>
 
                   {/* Decorative Accent */}
-                  <div className="absolute -bottom-3 -left-3 w-20 h-20 border border-[#D4C6A6]/20 rounded-lg z-[-1]"></div>
+                  <div className="absolute -bottom-3 -left-3 w-20 h-20 border border-gold/20 rounded-lg z-[-1]"></div>
                 </div>
               </div>
 
@@ -99,15 +99,15 @@ export default function UeberUns() {
                 {/* Name and Title */}
                 <div className="text-center lg:text-left">
                   <h2 className="font-serif text-4xl md:text-5xl tracking-tight mb-3">Teresa Bianco</h2>
-                  <p className="text-[#D4C6A6] text-xl font-serif italic mb-8">
+                  <p className="text-gold text-xl font-serif italic mb-8">
                     Saloninhaberin – Vision, Herzblut und Stil
                   </p>
 
                   {/* Visual Stats */}
                   <div className="flex flex-wrap gap-6 justify-center lg:justify-start mb-8">
                     <div className="flex items-center gap-3">
-                      <div className="w-16 h-16 bg-[#D4C6A6]/20 rounded-full flex items-center justify-center">
-                        <span className="text-2xl font-serif text-[#D4C6A6]">27+</span>
+                      <div className="w-16 h-16 bg-gold/20 rounded-full flex items-center justify-center">
+                        <span className="text-2xl font-serif text-gold">27+</span>
                       </div>
                       <span className="text-sm text-white/70">
                         Jahre
@@ -116,8 +116,8 @@ export default function UeberUns() {
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="w-16 h-16 bg-[#D4C6A6]/20 rounded-full flex items-center justify-center">
-                        <Sparkles className="w-8 h-8 text-[#D4C6A6]" />
+                      <div className="w-16 h-16 bg-gold/20 rounded-full flex items-center justify-center">
+                        <Sparkles className="w-8 h-8 text-gold" />
                       </div>
                       <span className="text-sm text-white/70">
                         Innovative
@@ -126,8 +126,8 @@ export default function UeberUns() {
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <div className="w-16 h-16 bg-[#D4C6A6]/20 rounded-full flex items-center justify-center">
-                        <Heart className="w-8 h-8 text-[#D4C6A6]" />
+                      <div className="w-16 h-16 bg-gold/20 rounded-full flex items-center justify-center">
+                        <Heart className="w-8 h-8 text-gold" />
                       </div>
                       <span className="text-sm text-white/70">
                         100%
@@ -140,13 +140,13 @@ export default function UeberUns() {
 
                 {/* Quote - Prominent Visual Element */}
                 <div className="relative">
-                  <div className="absolute -top-4 -left-4 text-6xl text-[#D4C6A6]/20 font-serif">&quot;</div>
+                  <div className="absolute -top-4 -left-4 text-6xl text-gold/20 font-serif">&quot;</div>
                   <div className="bg-black/20 backdrop-blur-sm rounded-lg p-8 border border-white/10 relative z-10">
                     <p className="text-lg md:text-xl text-white/90 leading-relaxed italic text-center">
                       Mein Handwerk ist meine Sprache – ich sehe die Persönlichkeit eines Menschen.
                     </p>
                   </div>
-                  <div className="absolute -bottom-4 -right-4 text-6xl text-[#D4C6A6]/20 font-serif rotate-180">
+                  <div className="absolute -bottom-4 -right-4 text-6xl text-gold/20 font-serif rotate-180">
                     &quot;
                   </div>
                 </div>
@@ -154,32 +154,32 @@ export default function UeberUns() {
                 {/* Visual Feature Grid */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-black/20 backdrop-blur-sm rounded-lg p-6 border border-white/10 text-center group hover:bg-black/30 transition-all duration-300">
-                    <div className="w-14 h-14 bg-[#D4C6A6]/20 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                      <Scissors className="w-7 h-7 text-[#D4C6A6]" />
+                    <div className="w-14 h-14 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                      <Scissors className="w-7 h-7 text-gold" />
                     </div>
                     <h4 className="font-serif text-lg mb-1">Schnitttechnik</h4>
                     <p className="text-xs text-white/70">Horizontal, Vertikal, Diagonal</p>
                   </div>
 
                   <div className="bg-black/20 backdrop-blur-sm rounded-lg p-6 border border-white/10 text-center group hover:bg-black/30 transition-all duration-300">
-                    <div className="w-14 h-14 bg-[#D4C6A6]/20 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                      <Palette className="w-7 h-7 text-[#D4C6A6]" />
+                    <div className="w-14 h-14 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                      <Palette className="w-7 h-7 text-gold" />
                     </div>
                     <h4 className="font-serif text-lg mb-1">Italienische Wurzeln</h4>
                     <p className="text-xs text-white/70">Leidenschaft & Präzision</p>
                   </div>
 
                   <div className="bg-black/20 backdrop-blur-sm rounded-lg p-6 border border-white/10 text-center group hover:bg-black/30 transition-all duration-300">
-                    <div className="w-14 h-14 bg-[#D4C6A6]/20 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                      <Award className="w-7 h-7 text-[#D4C6A6]" />
+                    <div className="w-14 h-14 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                      <Award className="w-7 h-7 text-gold" />
                     </div>
                     <h4 className="font-serif text-lg mb-1">Meisterausbildung</h4>
                     <p className="text-xs text-white/70">Mailand & Deutschland</p>
                   </div>
 
                   <div className="bg-black/20 backdrop-blur-sm rounded-lg p-6 border border-white/10 text-center group hover:bg-black/30 transition-all duration-300">
-                    <div className="w-14 h-14 bg-[#D4C6A6]/20 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                      <Gem className="w-7 h-7 text-[#D4C6A6]" />
+                    <div className="w-14 h-14 bg-gold/20 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                      <Gem className="w-7 h-7 text-gold" />
                     </div>
                     <h4 className="font-serif text-lg mb-1">DIE BIANCO</h4>
                     <p className="text-xs text-white/70">Exklusiver Salon</p>
@@ -189,8 +189,8 @@ export default function UeberUns() {
                 {/* Signature */}
                 <div className="text-center lg:text-right">
                   <div className="inline-block">
-                    <div className="w-32 h-px bg-gradient-to-r from-transparent via-[#D4C6A6] to-transparent mb-2"></div>
-                    <p className="text-[#D4C6A6] font-serif italic text-sm">Teresa Bianco</p>
+                    <div className="w-32 h-px bg-gradient-to-r from-transparent via-gold to-transparent mb-2"></div>
+                    <p className="text-gold font-serif italic text-sm">Teresa Bianco</p>
                   </div>
                 </div>
               </div>
@@ -206,7 +206,7 @@ export default function UeberUns() {
           <div className="container px-4 md:px-6 max-w-6xl mx-auto">
             <div className="text-center mb-16">
               <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl tracking-tight mb-6">
-                Der Weg zur <span className="text-[#D4C6A6]">Meisterschaft</span>
+                Der Weg zur <span className="text-gold">Meisterschaft</span>
               </h2>
               <p className="text-lg max-w-2xl mx-auto text-white/80">
                 Die erfahrene Friseurmeisterin blickt auf eine beeindruckende Karriere zurück – ihre Wurzeln reichen von
@@ -220,12 +220,12 @@ export default function UeberUns() {
                 <div className="p-8">
                   <div className="flex items-baseline justify-between mb-6">
                     <h3 className="font-serif text-2xl">Die Anfänge</h3>
-                    <span className="text-[#D4C6A6] text-sm"></span>
+                    <span className="text-gold text-sm"></span>
                   </div>
 
                   <div className="grid grid-cols-1 gap-6">
                     <div className="flex items-start gap-4">
-                      <Award className="w-5 h-5 text-[#D4C6A6] flex-shrink-0 mt-1" />
+                      <Award className="w-5 h-5 text-gold flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-white/80">
                           Ausbildung an der renommierten Intercoiffeur Junge-Michaelis Akademie
@@ -234,14 +234,14 @@ export default function UeberUns() {
                     </div>
 
                     <div className="flex items-start gap-4">
-                      <Scissors className="w-5 h-5 text-[#D4C6A6] flex-shrink-0 mt-1" />
+                      <Scissors className="w-5 h-5 text-gold flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-white/80">Weiterbildung in der Modemetropole Mailand</p>
                       </div>
                     </div>
 
                     <div className="flex items-start gap-4">
-                      <Star className="w-5 h-5 text-[#D4C6A6] flex-shrink-0 mt-1" />
+                      <Star className="w-5 h-5 text-gold flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-white/80">
                           Entwicklung einer einzigartigen Mischung aus italienischer Leidenschaft und deutscher
@@ -251,7 +251,7 @@ export default function UeberUns() {
                     </div>
 
                     <div className="flex items-start gap-4">
-                      <Feather className="w-5 h-5 text-[#D4C6A6] flex-shrink-0 mt-1" />
+                      <Feather className="w-5 h-5 text-gold flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-white/80">Entdeckung eines feinen Gespürs für Ästhetik und Individualität</p>
                       </div>
@@ -273,12 +273,12 @@ export default function UeberUns() {
                 <div className="p-8">
                   <div className="flex items-baseline justify-between mb-6">
                     <h3 className="font-serif text-2xl">Die Innovation</h3>
-                    <span className="text-[#D4C6A6] text-sm"></span>
+                    <span className="text-gold text-sm"></span>
                   </div>
 
                   <div className="grid grid-cols-1 gap-6">
                     <div className="flex items-start gap-4">
-                      <Gem className="w-5 h-5 text-[#D4C6A6] flex-shrink-0 mt-1" />
+                      <Gem className="w-5 h-5 text-gold flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-white/80">
                           Gründung von DIE BIANCO – ein Salon, der ihre Vision von Handwerk, Qualität und persönlicher
@@ -288,14 +288,14 @@ export default function UeberUns() {
                     </div>
 
                     <div className="flex items-start gap-4">
-                      <Scissors className="w-5 h-5 text-[#D4C6A6] flex-shrink-0 mt-1" />
+                      <Scissors className="w-5 h-5 text-gold flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-white/80">Entwicklung einer innovativen Schnitttechnik</p>
                       </div>
                     </div>
 
                     <div className="flex items-start gap-4">
-                      <Palette className="w-5 h-5 text-[#D4C6A6] flex-shrink-0 mt-1" />
+                      <Palette className="w-5 h-5 text-gold flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-white/80">
                           Etablierung einer eigenen Handschrift: intuitiv, hochwertig und stilvoll
@@ -304,7 +304,7 @@ export default function UeberUns() {
                     </div>
 
                     <div className="flex items-start gap-4">
-                      <Users className="w-5 h-5 text-[#D4C6A6] flex-shrink-0 mt-1" />
+                      <Users className="w-5 h-5 text-gold flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-white/80">
                           Aufbau eines exklusiven, privaten Rahmens für individuelle Betreuung
@@ -313,7 +313,7 @@ export default function UeberUns() {
                     </div>
 
                     <div className="flex items-start gap-4">
-                      <Coffee className="w-5 h-5 text-[#D4C6A6] flex-shrink-0 mt-1" />
+                      <Coffee className="w-5 h-5 text-gold flex-shrink-0 mt-1" />
                       <div>
                         <p className="text-white/80">
                           Schaffung eines Erlebnisses aus Vertrauen, Nähe und Gesprächen auf Augenhöhe
@@ -344,7 +344,7 @@ export default function UeberUns() {
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-16">
                 <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl tracking-tight mb-6">
-                  Unser <span className="text-[#D4C6A6]">Team</span>
+                  Unser <span className="text-gold">Team</span>
                 </h2>
                 <p className="text-lg max-w-2xl mx-auto text-white/80">
                   Lernen Sie unser engagiertes Team kennen, das mit Leidenschaft und Können Ihre individuellen Wünsche
@@ -364,16 +364,16 @@ export default function UeberUns() {
                       className="object-cover object-[center_25%]"
                     />
                     <div className="absolute top-4 left-4 w-12 h-12">
-                      <div className="absolute top-0 left-0 w-full h-full border-t-2 border-l-2 border-[#D4C6A6]/40"></div>
+                      <div className="absolute top-0 left-0 w-full h-full border-t-2 border-l-2 border-gold/40"></div>
                     </div>
                     <div className="absolute bottom-4 right-4 w-12 h-12">
-                      <div className="absolute bottom-0 right-0 w-full h-full border-b-2 border-r-2 border-[#D4C6A6]/40"></div>
+                      <div className="absolute bottom-0 right-0 w-full h-full border-b-2 border-r-2 border-gold/40"></div>
                     </div>
                   </div>
                   <div className="p-6">
                     <h3 className="font-serif text-2xl text-white mb-1">Sunny</h3>
-                    <p className="text-[#D4C6A6] text-sm mb-4">Friseurmeisterin</p>
-                    <div className="w-12 h-px bg-[#D4C6A6]/50 mb-4"></div>
+                    <p className="text-gold text-sm mb-4">Friseurmeisterin</p>
+                    <div className="w-12 h-px bg-gold/50 mb-4"></div>
                     <p className="text-white/80 leading-relaxed">
                       Leidenschaftliche Expertin für kreative Blondtöne und exzellente Kurzhaarschnitte. Beeindruckt
                       durch ihre einzigartige Geschwindigkeit und Präzision.
@@ -401,16 +401,16 @@ export default function UeberUns() {
                       className="object-cover object-[center_10%]"
                     />
                     <div className="absolute top-4 left-4 w-12 h-12">
-                      <div className="absolute top-0 left-0 w-full h-full border-t-2 border-l-2 border-[#D4C6A6]/40"></div>
+                      <div className="absolute top-0 left-0 w-full h-full border-t-2 border-l-2 border-gold/40"></div>
                     </div>
                     <div className="absolute bottom-4 right-4 w-12 h-12">
-                      <div className="absolute bottom-0 right-0 w-full h-full border-b-2 border-r-2 border-[#D4C6A6]/40"></div>
+                      <div className="absolute bottom-0 right-0 w-full h-full border-b-2 border-r-2 border-gold/40"></div>
                     </div>
                   </div>
                   <div className="p-6">
                     <h3 className="font-serif text-2xl text-white mb-1">Maik</h3>
-                    <p className="text-[#D4C6A6] text-sm mb-4">Creative Partner</p>
-                    <div className="w-12 h-px bg-[#D4C6A6]/50 mb-4"></div>
+                    <p className="text-gold text-sm mb-4">Creative Partner</p>
+                    <div className="w-12 h-px bg-gold/50 mb-4"></div>
                     <p className="text-white/80 leading-relaxed">
                       Kreativer Partner mit umfassendem Know-how in Mode und Styling. Vertritt namhafte Luxusmarken und
                       bringt internationales Modewissen ein.
@@ -436,13 +436,13 @@ export default function UeberUns() {
           <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
 
           {/* Decorative circles */}
-          <div className="absolute top-20 right-10 w-64 h-64 bg-[#D4C6A6]/5 rounded-full blur-3xl"></div>
+          <div className="absolute top-20 right-10 w-64 h-64 bg-gold/5 rounded-full blur-3xl"></div>
           <div className="absolute bottom-20 left-10 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
 
           <div className="container px-4 md:px-6 relative z-10 mx-auto">
             <div className="max-w-4xl mx-auto text-center">
               <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl tracking-tight mb-6">
-                Erleben Sie unser <span className="text-[#D4C6A6]">Team</span> in Aktion
+                Erleben Sie unser <span className="text-gold">Team</span> in Aktion
               </h2>
               <p className="text-lg md:text-xl mb-12 text-white/80 max-w-2xl mx-auto">
                 Vereinbaren Sie einen persönlichen Termin und entdecken Sie, wie unser erfahrenes Team Ihre
@@ -452,7 +452,7 @@ export default function UeberUns() {
               <div className="flex justify-center">
                 <Link
                   href="/kontakt"
-                  className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                  className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
                 >
                   Jetzt Termin vereinbaren
                 </Link>

@@ -3,6 +3,32 @@
 @tailwind utilities;
 
 @layer base {
+  /* ── Designsystem DIE BIANCO ─────────────────────────────────────────
+     Eine Quelle für Schrift, Farben, Flächen, Rundungen und Schatten.
+     Komponenten nutzen diese Werte über die Tailwind-Namen
+     (gold, ink, stone, surface, line, taupe, font-serif/font-sans,
+     rounded-card, shadow-card). Keine Hex-Werte mehr in Komponenten. */
+  :root {
+    /* Schrift: eine Familie für alles. Georgia zuerst, damit Safari und
+       Chrome dieselbe Schrift zeigen (ui-serif wäre in Safari „New York“). */
+    --db-font: Georgia, Cambria, "Times New Roman", Times, serif;
+
+    /* Farben als RGB-Kanäle, damit Deckkraft-Stufen (z. B. gold/20) gehen */
+    --db-gold: 212 198 166;     /* #D4C6A6, der eine Goldton */
+    --db-ink: 44 44 44;         /* #2C2C2C, Text und dunkle Flächen */
+    --db-stone: 180 177 170;    /* #B4B1AA, Seitenhintergrund */
+    --db-surface: 245 241 232;  /* #F5F1E8, die eine helle Fläche (Karten, Formular, Leisten) */
+    --db-line: 228 220 201;     /* #E4DCC9, Linien auf heller Fläche */
+    --db-taupe: 91 83 70;       /* #5B5346, Nebentext auf heller Fläche */
+
+    --db-radius-card: 1rem;     /* Karten und Boxen */
+    --db-radius-control: 0.75rem; /* Auswahlfelder und Eingaben */
+    --db-shadow-card: 0 12px 32px -18px rgba(0, 0, 0, 0.35);
+  }
+}
+
+
+@layer base {
   :root {
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
@@ -101,7 +127,12 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-stone text-foreground;
+    font-family: var(--db-font);
+  }
+  /* Formularfelder und Knöpfe erben die Seitenschrift, auch auf iOS */
+  button, input, select, textarea {
+    font-family: inherit;
   }
 }
 
