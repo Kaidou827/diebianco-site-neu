@@ -53,7 +53,7 @@ export default function BlogPage() {
 
               <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white leading-tight mb-6">
                 Friseur & Beauty Wissen
-                <span className="block text-[#D4C6A6] italic">
+                <span className="block text-gold italic">
                   von Die Bianco
                 </span>
               </h1>
@@ -72,14 +72,14 @@ export default function BlogPage() {
 
                   <Link
                     href="/kontakt"
-                    className="inline-flex items-center justify-center px-7 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:scale-[1.02] transition-all duration-300 shadow-lg"
+                    className="inline-flex items-center justify-center px-7 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 hover:bg-gold/85"
                   >
                     Jetzt Termin vereinbaren
                   </Link>
 
                   {/* centered text */}
                   <button
-                    className="mt-4 text-sm text-white/60 hover:text-[#D4C6A6] transition-colors duration-300"
+                    className="mt-4 text-sm text-white/60 hover:text-gold transition-colors duration-300"
                   >
                     Leistungen entdecken
                   </button>
@@ -89,11 +89,11 @@ export default function BlogPage() {
                 {/* CALL BUTTON */}
                 <a
                   href="tel:+491743091973"
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#2C2C2C] border border-white/10 rounded-full hover:bg-[#1f1f1f] transition-all duration-300"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-ink border border-white/10 rounded-full hover:bg-[#1f1f1f] transition-all duration-300"
                 >
 
                   <svg
-                    className="w-4 h-4 text-[#D4C6A6]"
+                    className="w-4 h-4 text-gold"
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
                     fill="none"
@@ -140,7 +140,7 @@ export default function BlogPage() {
         </div>
       </section>
       {/* AKTUELLE ARTIKEL */}
-      <section id="leistungen-section" className="py-24 md:py-32 bg-[#a09a93] relative overflow-hidden">
+      <section id="leistungen-section" className="py-24 md:py-32 bg-stone relative overflow-hidden">
         {/* Elegant decorative elements */}
         <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
         <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
@@ -148,7 +148,7 @@ export default function BlogPage() {
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="text-center mb-12">
             <h2 className="font-serif text-xl md:text-2xl text-white mb-2">Aktuelle Artikel</h2>
-            <div className="w-20 h-[2px] bg-gradient-to-r from-transparent via-[#D4C6A6] to-transparent mx-auto mt-4"></div>
+            <div className="w-20 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mt-4"></div>
           </div>
 
           {/* Service Cards */}
@@ -174,13 +174,13 @@ export default function BlogPage() {
         <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
 
         {/* Decorative circles */}
-        <div className="absolute top-20 right-10 w-64 h-64 bg-[#D4C6A6]/5 rounded-full blur-3xl"></div>
+        <div className="absolute top-20 right-10 w-64 h-64 bg-gold/5 rounded-full blur-3xl"></div>
         <div className="absolute bottom-20 left-10 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
 
         <div className="container px-4 md:px-6 relative z-10 mx-auto">
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl tracking-tight mb-6">
-              Erleben Sie unser <span className="text-[#D4C6A6]">Team</span> in Aktion
+              Erleben Sie unser <span className="text-gold">Team</span> in Aktion
             </h2>
             <p className="text-lg md:text-xl mb-12 text-white/80 max-w-2xl mx-auto">
               Vereinbaren Sie einen persönlichen Termin und entdecken Sie, wie unser erfahrenes Team Ihre individuellen Wünsche und Vorstellungen perfekt umsetzt.
@@ -189,7 +189,7 @@ export default function BlogPage() {
             <div className="flex justify-center">
               <Link
                 href="/kontakt"
-                className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
               >
                 Jetzt Termin vereinbaren
               </Link>
@@ -229,7 +229,7 @@ function FeaturedCard({ title, description, image, date, category, slug = "" }) 
             <BrainCircuit className="w-6 h-6 text-white" />
           </div>
 
-          <span className="text-xs uppercase tracking-widest text-[#D4C6A6] mb-2">
+          <span className="text-xs uppercase tracking-widest text-gold mb-2">
             {category}
           </span>
 
@@ -247,7 +247,7 @@ function FeaturedCard({ title, description, image, date, category, slug = "" }) 
               <span>{date}</span>
             </div>
 
-            <span className="text-[#D4C6A6] font-medium group-hover:text-white transition-colors">
+            <span className="text-gold font-medium group-hover:text-white transition-colors">
               Mehr lesen →
             </span>
           </div>
@@ -261,11 +261,11 @@ function ArticleCard({ title, description, category, date, slug = "", image }) {
   return (
     <Link href={`/Blog/${slug}`} className="group">
       <div className="space-y-3 py-0 bg-transparent">
-        <div className="relative h-48 rounded-lg overflow-hidden border border-gray-800 group-hover:border-[#d4c6a6]/50 transition-colors">
+        <div className="relative h-48 rounded-lg overflow-hidden border border-gray-800 group-hover:border-gold/50 transition-colors">
           <Image src={image || "/placeholder.svg"} alt={`${title} thumbnail`} fill className="object-cover" />
         </div>
         <div className="bg-transparent">
-          <div className="flex items-center gap-2 text-xs text-[#d4c6a6] mb-2">
+          <div className="flex items-center gap-2 text-xs text-gold mb-2">
             <BrainCircuit className="h-4 w-4" />
             <span>{category}</span>
           </div>

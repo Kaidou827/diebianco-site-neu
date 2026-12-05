@@ -8,7 +8,7 @@ import TerminSektion from "@/components/TerminSektion"
 
 export default function SchnitttechnikenPage() {
   return (
-    <div className="bg-[#b4b1aa] text-white">
+    <div className="bg-stone text-white">
       {/* Standardized Navigation Component */}
       <Navigation />
 
@@ -24,7 +24,7 @@ export default function SchnitttechnikenPage() {
               {/* \u00AD = weiche Trennstelle: Das Wort bricht nur um, wenn es nicht in die Zeile passt (Handy). */}
               <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white leading-tight mb-6 text-center">
                 SCHNITT{"\u00AD"}
-                <span className="text-[#D4C6A6]">TECHNIKEN</span>
+                <span className="text-gold">TECHNIKEN</span>
               </h1>
 
               <div className="flex items-center gap-3 mb-8">
@@ -46,7 +46,7 @@ export default function SchnitttechnikenPage() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link
                   href="#kontakt-formular"
-                  className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                  className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
                 >
                   Jetzt Termin vereinbaren
                 </Link>
@@ -57,11 +57,11 @@ export default function SchnitttechnikenPage() {
       </section>
 
       {/* Main Content */}
-      <section id="mehr-erfahren" className="py-16 md:py-24 bg-[#b4b1aa]">
+      <section id="mehr-erfahren" className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-8 text-center">
-              Für einen Schnitt, der deine <span className="text-[#D4C6A6]">Persönlichkeit</span> unterstreicht
+              Für einen Schnitt, der deine <span className="text-gold">Persönlichkeit</span> unterstreicht
             </h2>
             <p className="text-white/80 text-lg mb-12 text-center">
               Bei DIE BIANCO ist jeder Haarschnitt ein individuelles Kunstwerk, das deine natürliche Schönheit und
@@ -80,7 +80,7 @@ export default function SchnitttechnikenPage() {
 
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     1
                   </div>
                   <div>
@@ -93,7 +93,7 @@ export default function SchnitttechnikenPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     2
                   </div>
                   <div>
@@ -105,7 +105,7 @@ export default function SchnitttechnikenPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     3
                   </div>
                   <div>
@@ -123,7 +123,7 @@ export default function SchnitttechnikenPage() {
       </section>
 
       {/* Benefits Section */}
-      <section className="py-16 md:py-24 bg-[#a09a93]">
+      <section className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center mb-16">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-6">Die Vorteile unserer Schnitttechniken</h2>
@@ -135,7 +135,7 @@ export default function SchnitttechnikenPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Perfekte Passform</h3>
+              <h3 className="text-xl text-gold mb-4">Perfekte Passform</h3>
               <p className="text-white/80">
                 Unsere Schnitte berücksichtigen deine Gesichtsform, Haarstruktur und deinen persönlichen Stil für ein
                 harmonisches Gesamtbild.
@@ -143,7 +143,7 @@ export default function SchnitttechnikenPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Leichtes Styling</h3>
+              <h3 className="text-xl text-gold mb-4">Leichtes Styling</h3>
               <p className="text-white/80">
                 Mit der richtigen Schnitttechnik lässt sich dein Haar morgens schnell und einfach in Form bringen – für
                 mehr Zeit im Alltag.
@@ -151,7 +151,7 @@ export default function SchnitttechnikenPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Langanhaltende Form</h3>
+              <h3 className="text-xl text-gold mb-4">Langanhaltende Form</h3>
               <p className="text-white/80">
                 Durch präzise Techniken wächst dein Haar gleichmäßig nach und behält auch zwischen den Terminen seine
                 schöne Form.
@@ -159,7 +159,7 @@ export default function SchnitttechnikenPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Haargesundheit</h3>
+              <h3 className="text-xl text-gold mb-4">Haargesundheit</h3>
               <p className="text-white/80">
                 Unsere Schnitttechniken fördern die Gesundheit deines Haares, indem sie Spliss reduzieren und die
                 natürliche Textur unterstützen.

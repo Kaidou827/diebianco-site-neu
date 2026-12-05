@@ -127,7 +127,7 @@ dich persönlich zu beraten.
   </p>
  <a
 href="/kontakt"
-class="inline-flex items-center px-7 py-3 font-semibold text-black bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:scale-[1.05] hover:shadow-2xl transition-all duration-300 border border-[#D4C6A6]/40"
+class="inline-flex items-center px-7 py-3 font-semibold text-black bg-gold rounded-full transition-colors duration-300 border border-gold/40 hover:bg-gold/85"
 >
 ✨ Jetzt Termin sichern
 </a>
@@ -455,7 +455,7 @@ ermöglicht dir die Transformation, die du dir wünschst – natürlich,
 sicher und in höchster Qualität.
 </p>
 
-<section class="py-12 my-10 bg-[#b4b1aa] rounded-xl">
+<section class="py-12 my-10 bg-stone rounded-xl">
 <div class="max-w-3xl mx-auto bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20 text-center">
 
 <h2 class="font-serif text-2xl md:text-3xl text-white mb-4">
@@ -469,7 +469,7 @@ und finden die perfekte Methode für dein Haar.
 
 <a 
 href="/kontakt"
-class="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:scale-[1.02] transition-all duration-300 shadow-lg"
+class="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 hover:bg-gold/85"
 >
 Kostenlose Extensions Beratung sichern
 </a>
@@ -558,7 +558,7 @@ Eine Übersicht unserer Preise findest du unter
 <a href="/behandlungen-preise">Behandlungen & Preise</a>.
 </p>
 
-<section class="py-12 my-12 bg-[#b4b1aa] rounded-xl">
+<section class="py-12 my-12 bg-stone rounded-xl">
 <div class="max-w-3xl mx-auto bg-black/20 backdrop-blur-sm rounded-xl p-10 border border-white/20 text-center">
 
 <h2 class="font-serif text-3xl text-white mb-4">
@@ -574,14 +574,14 @@ welche Extensions perfekt zu deinem Haar passen.
 
 <a
 href="/kontakt"
-class="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:scale-[1.02] transition-all duration-300 shadow-lg"
+class="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 hover:bg-gold/85"
 >
 Jetzt Beratung buchen
 </a>
 
 <a
 href="/behandlungen-preise"
-class="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-[#D4C6A6] border border-[#D4C6A6] rounded-full hover:bg-[#D4C6A6] hover:text-black transition-all duration-300"
+class="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-gold border border-gold rounded-full hover:bg-gold hover:text-black transition-all duration-300"
 >
 Preise ansehen
 </a>
@@ -612,7 +612,7 @@ Als <strong>Blond Spezialist in Krefeld</strong> sorgt <strong><a href="/uber-un
 </p>
 
 <section class="py-10 my-10">
-<div class="max-w-3xl mx-auto bg-gradient-to-r from-[#D4C6A6]/20 to-[#B8A082]/20 backdrop-blur-md rounded-xl p-8 border border-[#D4C6A6]/30 text-center shadow-lg">
+<div class="max-w-3xl mx-auto bg-gold/20 backdrop-blur-md rounded-xl p-8 border border-gold/30 text-center shadow-lg">
 
 <h2 class="font-serif text-2xl text-white mb-4">
 Dein perfektes Blond beginnt mit einer Beratung
@@ -624,7 +624,7 @@ und finden den Blondton, der perfekt zu deinem Stil passt.
 </p>
 
 <a href="/kontakt"
-class="inline-flex justify-center items-center px-7 py-3 text-sm font-semibold text-black bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:scale-[1.05] hover:shadow-xl transition-all duration-300">
+class="inline-flex justify-center items-center px-7 py-3 text-sm font-semibold text-black bg-gold rounded-full transition-colors duration-300 hover:bg-gold/85">
 Kostenlose Blond Beratung sichern
 </a>
 
@@ -674,7 +674,7 @@ Platinblond ist ein besonders heller Blondton und erfordert viel Erfahrung.
 </p>
 
 <section class="py-10 my-12">
-<div class="max-w-3xl mx-auto bg-[#b4b1aa] rounded-xl p-10 text-center shadow-xl">
+<div class="max-w-3xl mx-auto bg-stone rounded-xl p-10 text-center shadow-xl">
 
 <h2 class="font-serif text-3xl text-black mb-4">
 Bereit für deinen neuen Blond Look?
@@ -686,7 +686,7 @@ den perfekten Blondton zu finden.
 </p>
 
 <a href="/kontakt"
-class="inline-flex justify-center items-center px-7 py-3 text-sm font-semibold text-black bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:scale-[1.05] hover:shadow-xl transition-all duration-300">
+class="inline-flex justify-center items-center px-7 py-3 text-sm font-semibold text-black bg-gold rounded-full transition-colors duration-300 hover:bg-gold/85">
 Termin vereinbaren
 </a>
 
@@ -718,7 +718,7 @@ Mehr Infos findest du unter
 <a href="/behandlungen-preise">Behandlungen & Preise</a>.
 </p>
 
-<section class="py-14 my-16 bg-[#b4b1aa] rounded-xl">
+<section class="py-14 my-16 bg-stone rounded-xl">
 <div class="max-w-3xl mx-auto bg-black/20 backdrop-blur-sm rounded-xl p-10 border border-white/20 text-center">
 
 <h2 class="font-serif text-3xl text-white mb-4">
@@ -732,12 +732,12 @@ Buche jetzt deinen Termin bei DIE BIANCO.
 <div class="flex flex-wrap justify-center gap-4">
 
 <a href="/kontakt"
-class="inline-flex justify-center items-center px-7 py-3 text-sm font-semibold text-black bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:scale-[1.05] hover:shadow-xl transition-all duration-300">
+class="inline-flex justify-center items-center px-7 py-3 text-sm font-semibold text-black bg-gold rounded-full transition-colors duration-300 hover:bg-gold/85">
 Jetzt Termin buchen
 </a>
 
 <a href="/behandlungen-preise"
-class="inline-flex justify-center items-center px-7 py-3 text-sm font-semibold text-[#D4C6A6] border border-[#D4C6A6] rounded-full hover:bg-[#D4C6A6] hover:text-black transition">
+class="inline-flex justify-center items-center px-7 py-3 text-sm font-semibold text-gold border border-gold rounded-full hover:bg-gold hover:text-black transition">
 Preise ansehen
 </a>
 
@@ -789,15 +789,15 @@ export default function BlogPost() {
   }
 
   return (
-    <div className="pt-24 pb-0 md:pt-32 md:pb-0 bg-[#b4b1aa] relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
-      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
+    <div className="pt-24 pb-0 md:pt-32 md:pb-0 bg-stone relative overflow-hidden">
+      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
+      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
 
 
 
-      <main className="font-serif text-3xl md:text-4xl lg:text-3xl tracking-tight leading-tight  text-[#2C2C2C]/70 hover:text-[#2C2C2C] mb-8">
+      <main className="font-serif text-3xl md:text-4xl lg:text-3xl tracking-tight leading-tight  text-ink/70 hover:text-ink mb-8">
         <div className="container text-1xl mx-auto px-4 md:px-40">
-          <Link href="/Blog/articles" className="inline-flex items-center text-[#2C2C2C]/70 hover:text-[#2C2C2C] mb-8">
+          <Link href="/Blog/articles" className="inline-flex items-center text-ink/70 hover:text-ink mb-8">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Zurück zum Artikeln
           </Link>
@@ -827,11 +827,11 @@ export default function BlogPost() {
 
 
           <article className="prose max-w-none prose-lg
-    prose-headings:text-[#2C2C2C]
-    prose-p:text-[#2C2C2C]/80
-    prose-li:text-[#2C2C2C]/80
-    prose-strong:text-[#2C2C2C]
-    prose-a:text-[#8A7F6A] hover:prose-a:text-[#D4C6A6]
+    prose-headings:text-ink
+    prose-p:text-ink/80
+    prose-li:text-ink/80
+    prose-strong:text-ink
+    prose-a:text-[#8A7F6A] hover:prose-a:text-gold
 ">
             <div dangerouslySetInnerHTML={{ __html: post.content }} />
           </article>
@@ -868,7 +868,7 @@ export default function BlogPost() {
               {relatedPosts.map((relatedPost, index) => (
                 <Link href={`/Blog/${relatedPost.slug}/`} className="group" key={index}>
                   <div className="space-y-3">
-                    <div className="relative h-48 rounded-lg overflow-hidden border border-[#2C2C2C]/20 group-hover:text-[#D4C6A6] transition-colors">
+                    <div className="relative h-48 rounded-lg overflow-hidden border border-ink/20 group-hover:text-gold transition-colors">
                       <Image
                         src={relatedPost.image || "/placeholder.svg"}
                         alt={`${relatedPost.title} thumbnail`}
@@ -877,10 +877,10 @@ export default function BlogPost() {
                       />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2 text-xs text-[#D4C6A6] mb-2">
+                      <div className="flex items-center gap-2 text-xs text-gold mb-2">
                         <span>{relatedPost.category}</span>
                       </div>
-                      <h3 className="font-medium group-hover:text-[#2C2C2C] transition-colors">{relatedPost.title}</h3>
+                      <h3 className="font-medium group-hover:text-ink transition-colors">{relatedPost.title}</h3>
                     </div>
                   </div>
                 </Link>

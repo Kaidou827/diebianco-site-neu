@@ -51,7 +51,7 @@ export default function ExitIntentHint() {
   }
 
   return (
-    <div className="fixed top-4 left-1/2 z-[75] w-[min(92vw,760px)] -translate-x-1/2 rounded-md border border-white/15 bg-[#2C2C2C]/95 p-4 text-white shadow-2xl backdrop-blur-sm">
+    <div className="fixed top-4 left-1/2 z-[75] w-[min(92vw,760px)] -translate-x-1/2 rounded-md border border-white/15 bg-ink/95 p-4 text-white shadow-2xl backdrop-blur-sm">
       <button
         type="button"
         onClick={dismiss}
@@ -72,7 +72,7 @@ export default function ExitIntentHint() {
         </a>
         <Link
           href="/kontakt#kontakt-formular"
-          className="inline-flex items-center rounded-full bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] px-4 py-2 text-sm font-semibold text-white transition-all hover:from-[#B8A082] hover:to-[#D4C6A6]"
+          className="inline-flex items-center rounded-full bg-gold px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-gold/85"
         >
           Zum Formular
         </Link>

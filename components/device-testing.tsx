@@ -123,7 +123,7 @@ export function DeviceTestingPanel() {
       {/* Toggle Button */}
       <button
         onClick={() => setIsVisible(!isVisible)}
-        className="fixed bottom-4 right-4 z-50 bg-[#2c2c2c] text-white p-3 rounded-full shadow-lg hover:bg-[#3a3a3a] transition-colors"
+        className="fixed bottom-4 right-4 z-50 bg-ink text-white p-3 rounded-full shadow-lg hover:bg-[#3a3a3a] transition-colors"
         title="Device Performance Panel"
       >
         📊
@@ -140,7 +140,7 @@ export function DeviceTestingPanel() {
         className="fixed top-4 right-4 z-40 bg-black/90 backdrop-blur-lg text-white p-6 rounded-xl shadow-2xl max-w-sm w-full border border-white/10"
         style={{ pointerEvents: isVisible ? "auto" : "none" }}
       >
-        <h3 className="text-lg font-bold mb-4 text-[#D4C6A6]">Device Performance</h3>
+        <h3 className="text-lg font-bold mb-4 text-gold">Device Performance</h3>
 
         {/* Device Info */}
         <div className="space-y-3 mb-6">
@@ -176,7 +176,7 @@ export function DeviceTestingPanel() {
 
         {/* Performance Metrics */}
         <div className="space-y-3">
-          <h4 className="font-semibold text-[#D4C6A6]">Performance Metrics</h4>
+          <h4 className="font-semibold text-gold">Performance Metrics</h4>
 
           <div className="flex justify-between">
             <span className="text-gray-300">Load Time:</span>
@@ -209,7 +209,7 @@ export function DeviceTestingPanel() {
 
         {/* Device-specific Recommendations */}
         <div className="mt-4 p-3 bg-white/5 rounded-lg">
-          <h5 className="text-sm font-semibold text-[#D4C6A6] mb-2">Recommendations</h5>
+          <h5 className="text-sm font-semibold text-gold mb-2">Recommendations</h5>
           <div className="text-xs text-gray-300 space-y-1">
             {deviceInfo.width < 480 && <div>• Small screen detected - animations disabled for better performance</div>}
             {deviceInfo.width < 800 && <div>• Mobile optimizations active - zoom disabled</div>}

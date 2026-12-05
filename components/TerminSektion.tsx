@@ -17,12 +17,12 @@ export default function TerminSektion({
   text?: string
 }) {
   return (
-    <section id="kontakt-formular" className="scroll-mt-24 bg-[#b4b1aa] py-14 relative overflow-hidden">
+    <section id="kontakt-formular" className="scroll-mt-24 bg-stone py-14 relative overflow-hidden">
       <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
       <div className="container mx-auto px-4 md:px-6">
-        <div className="mx-auto max-w-2xl rounded-2xl bg-[#F5F1E8] p-6 md:p-8 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)] ring-1 ring-black/5">
-          <h2 className="font-serif text-2xl text-[#2C2C2C]">{titel}</h2>
-          <p className="mt-1 mb-5 text-[#5b5346]">{text}</p>
+        <div className="mx-auto max-w-2xl rounded-2xl bg-surface p-6 md:p-8 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)] ring-1 ring-black/5">
+          <h2 className="font-serif text-2xl text-ink">{titel}</h2>
+          <p className="mt-1 mb-5 text-taupe">{text}</p>
           <AnfrageFormular
             variante="standard"
             theme="hell"

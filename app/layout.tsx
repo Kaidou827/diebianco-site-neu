@@ -1,6 +1,5 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
 import Script from "next/script"
 import GlobalFloatingCtas from "@/components/GlobalFloatingCtas"
 import ExitIntentHint from "@/components/ExitIntentHint"
@@ -10,12 +9,6 @@ import AttributionTracker from "@/components/AttributionTracker"
 import CookieBanner from "@/components/CookieBanner"
 import { CONSENT_VERSION } from "@/lib/consent"
 import "./globals.css"
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-  variable: "--font-inter",
-})
 
 export const metadata: Metadata = {
   title: "Teresa Bianco: Exklusiver Friseur in Krefeld | Stilberatung & Haarkunst",
@@ -45,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="de" className={inter.variable}>
+    <html lang="de">
       <head>
         {/* Tracking nur im Production-Build. Consent Mode v2: Default „denied“ VOR allen Tags.
             Eigene Einwilligung (Cookie db_consent, siehe lib/consent.ts) ersetzt Cookiebot:
@@ -84,7 +77,7 @@ export default function RootLayout({
           />
         )}
       </head>
-      <body className={`${inter.className} m-0 p-0 min-h-screen bg-[rgb(180,177,170)] font-sans antialiased`}>
+      <body className="m-0 p-0 min-h-screen bg-stone font-sans antialiased">
 <meta name="google-site-verification" content="t0BF1OoHWoyvYxz3cXtyV0-n227wC3d2Lc9KTcBh6ak" />
         {/* Main Content */}
         {children}

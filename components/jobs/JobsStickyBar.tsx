@@ -29,7 +29,7 @@ export default function JobsStickyBar() {
       <div className="mx-auto max-w-xl p-3">
         <a
           href="#bewerben"
-          className="flex w-full items-center justify-center rounded-full bg-gradient-to-r from-[#C6A15B] to-[#B8863D] px-6 py-4 text-base font-bold text-white shadow-xl"
+          className="flex w-full items-center justify-center rounded-full bg-gold px-6 py-4 text-base font-bold text-ink hover:bg-gold/85"
         >
           Jetzt bewerben
         </a>

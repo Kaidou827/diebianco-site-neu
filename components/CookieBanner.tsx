@@ -52,7 +52,7 @@ export default function CookieBanner() {
   if (!offen) return null
 
   const knopf =
-    "w-full sm:w-auto px-3 py-2.5 sm:px-5 sm:py-3 text-sm font-medium tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4C6A6]"
+    "w-full sm:w-auto rounded-full px-3 py-2.5 sm:px-5 sm:py-3 text-sm font-medium tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
 
   return (
     <div
@@ -62,15 +62,15 @@ export default function CookieBanner() {
       aria-describedby="db-cookie-text db-cookie-text-kurz"
       className="fixed inset-x-0 bottom-0 z-[2147483000] p-2 sm:p-6"
     >
-      <div className="mx-auto max-w-3xl bg-[#2C2C2C] text-white shadow-2xl border border-[#D4C6A6]/30 p-3 sm:p-7 max-h-[60vh] sm:max-h-[85vh] overflow-y-auto">
-        <h2 id="db-cookie-titel" className="font-serif text-sm sm:text-xl text-[#D4C6A6] mb-1 sm:mb-3">
+      <div className="mx-auto max-w-3xl bg-ink text-white shadow-2xl border border-gold/30 p-3 sm:p-7 max-h-[60vh] sm:max-h-[85vh] overflow-y-auto">
+        <h2 id="db-cookie-titel" className="font-serif text-sm sm:text-xl text-gold mb-1 sm:mb-3">
           Cookies &amp; Datenschutz
         </h2>
         {/* Mobil: Kurzfassung, damit der Banner die Seite nicht verdeckt. Details stehen unter „Einstellungen“. */}
         <p id="db-cookie-text-kurz" className="sm:hidden text-xs leading-snug text-white/80">
           Mit Ihrer Einwilligung nutzen wir Statistik- und Marketing-Dienste (Google, Meta, HubSpot); dabei können Daten
           in die USA gehen. Jederzeit widerrufbar.{" "}
-          <a href="/datenschutz" className="underline hover:text-[#D4C6A6]">
+          <a href="/datenschutz" className="underline hover:text-gold">
             Datenschutz
           </a>
         </p>
@@ -80,7 +80,7 @@ export default function CookieBanner() {
           Ads, Meta-Pixel, HubSpot), um zu verstehen, wie unsere Website genutzt wird, und um unsere Werbung zu messen.
           Dabei können Daten auch in die USA übertragen werden. Ihre Auswahl können Sie jederzeit über
           „Cookie-Einstellungen“ am Seitenende ändern oder widerrufen. Mehr in unserer{" "}
-          <a href="/datenschutz" className="underline hover:text-[#D4C6A6]">
+          <a href="/datenschutz" className="underline hover:text-gold">
             Datenschutzerklärung
           </a>
           .
@@ -113,14 +113,14 @@ export default function CookieBanner() {
           <button
             type="button"
             onClick={() => waehle(true, true)}
-            className={`${knopf} bg-[#D4C6A6] text-[#2C2C2C] hover:bg-[#e2d7bd]`}
+            className={`${knopf} bg-gold text-ink hover:bg-gold/80`}
           >
             Alle akzeptieren
           </button>
           <button
             type="button"
             onClick={() => waehle(false, false)}
-            className={`${knopf} bg-[#D4C6A6] text-[#2C2C2C] hover:bg-[#e2d7bd]`}
+            className={`${knopf} bg-gold text-ink hover:bg-gold/80`}
           >
             Nur notwendige
           </button>
@@ -128,7 +128,7 @@ export default function CookieBanner() {
             <button
               type="button"
               onClick={() => waehle(statistik, marketing)}
-              className={`${knopf} col-span-2 py-1.5 sm:py-3 text-xs sm:text-sm underline sm:no-underline sm:border border-[#D4C6A6] text-[#D4C6A6] hover:bg-[#D4C6A6]/10`}
+              className={`${knopf} col-span-2 py-1.5 sm:py-3 text-xs sm:text-sm underline sm:no-underline sm:border border-gold text-gold hover:bg-gold/10`}
             >
               Auswahl speichern
             </button>
@@ -136,7 +136,7 @@ export default function CookieBanner() {
             <button
               type="button"
               onClick={() => setDetails(true)}
-              className={`${knopf} col-span-2 py-1.5 sm:py-3 text-xs sm:text-sm underline sm:no-underline sm:border border-[#D4C6A6] text-[#D4C6A6] hover:bg-[#D4C6A6]/10`}
+              className={`${knopf} col-span-2 py-1.5 sm:py-3 text-xs sm:text-sm underline sm:no-underline sm:border border-gold text-gold hover:bg-gold/10`}
             >
               Einstellungen
             </button>
@@ -164,7 +164,7 @@ function Kategorie({
     <label className="flex items-start gap-3 border border-white/10 p-3 cursor-pointer">
       <input
         type="checkbox"
-        className="mt-1 h-4 w-4 accent-[#D4C6A6]"
+        className="mt-1 h-4 w-4 accent-gold"
         checked={an}
         disabled={gesperrt}
         onChange={(e) => onChange?.(e.target.checked)}

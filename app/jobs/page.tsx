@@ -47,8 +47,8 @@ export default async function JobsPage({
   return (
     <>
       <Navigation />
-      <main className="bg-white text-[#2C2C2C]">
-        <section className="bg-[#2C2C2C] px-4 pb-12 pt-28 text-white">
+      <main className="bg-white text-ink">
+        <section className="bg-ink px-4 pb-12 pt-28 text-white">
           <div className="mx-auto max-w-2xl text-center">
             <h1 className="font-serif text-3xl md:text-4xl">Werde Teil von DIE BIANCO</h1>
             <p className="mt-4 text-white/85">
@@ -61,12 +61,12 @@ export default async function JobsPage({
         <section className="px-4 py-12">
           <div className="mx-auto grid max-w-3xl gap-5 md:grid-cols-2">
             {KARTEN.map((k) => (
-              <div key={k.href} className="flex flex-col rounded-2xl border border-[#E4DCC9] bg-[#F5F1E8] p-6">
+              <div key={k.href} className="flex flex-col rounded-2xl border border-line bg-surface p-6">
                 <h2 className="font-serif text-xl">{k.titel}</h2>
                 <p className="mt-3 flex-1 text-[#3a3a3a]">{k.text}</p>
                 <Link
                   href={k.href}
-                  className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#C6A15B] to-[#B8863D] px-6 py-3 text-sm font-bold text-white"
+                  className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-bold text-ink hover:bg-gold/85"
                 >
                   Zur Stelle <ArrowRight className="h-4 w-4" />
                 </Link>

@@ -95,7 +95,7 @@ export function ResponsiveTestGrid() {
       {/* Toggle Button */}
       <button
         onClick={() => setIsVisible(!isVisible)}
-        className="fixed bottom-20 right-4 z-50 bg-[#2c2c2c] text-white p-3 rounded-full shadow-lg hover:bg-[#3a3a3a] transition-colors"
+        className="fixed bottom-20 right-4 z-50 bg-ink text-white p-3 rounded-full shadow-lg hover:bg-[#3a3a3a] transition-colors"
         title="Responsive Testing Panel"
       >
         📱
@@ -113,7 +113,7 @@ export function ResponsiveTestGrid() {
         style={{ pointerEvents: isVisible ? "auto" : "none" }}
       >
         <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-bold text-[#D4C6A6]">Device Testing</h3>
+          <h3 className="text-lg font-bold text-gold">Device Testing</h3>
           {selectedDevice && (
             <button
               onClick={resetTest}
@@ -127,7 +127,7 @@ export function ResponsiveTestGrid() {
         {selectedDevice && (
           <div className="mb-4 p-3 bg-white/5 rounded-lg">
             <div className="text-sm">
-              <span className="text-[#D4C6A6]">Testing:</span> {selectedDevice.name}
+              <span className="text-gold">Testing:</span> {selectedDevice.name}
               <span className="ml-2 text-gray-400">
                 ({selectedDevice.width}×{selectedDevice.height})
               </span>
@@ -157,7 +157,7 @@ export function ResponsiveTestGrid() {
 
         <div className="mt-4 text-xs text-gray-400">
           <div className="mb-2">
-            <span className="text-[#D4C6A6]">Legend:</span>
+            <span className="text-gold">Legend:</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>

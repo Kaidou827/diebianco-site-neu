@@ -9,7 +9,7 @@ import TerminSektion from "@/components/TerminSektion"
 
 export default function GreyBlendingPage() {
   return (
-    <div className="bg-[#b4b1aa] text-white">
+    <div className="bg-stone text-white">
       {/* Standardized Navigation Component */}
       <Navigation />
 
@@ -22,7 +22,7 @@ export default function GreyBlendingPage() {
           <div className="max-w-3xl mx-auto">
             <div className="flex flex-col items-center">
               <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white leading-tight mb-6 text-center">
-                GREY <span className="text-[#D4C6A6]">BLENDING</span>
+                GREY <span className="text-gold">BLENDING</span>
               </h1>
 
               <div className="flex items-center gap-3 mb-8">
@@ -43,7 +43,7 @@ export default function GreyBlendingPage() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link
                   href="/grey-blending-beratung"
-                  className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                  className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
                 >
                   Jetzt Beratungstermin anfragen
                 </Link>
@@ -64,11 +64,11 @@ export default function GreyBlendingPage() {
       </section>
 
       {/* Main Content */}
-      <section id="mehr-erfahren" className="py-16 md:py-24 bg-[#b4b1aa]">
+      <section id="mehr-erfahren" className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-8 text-center">
-              Für ein Grau, das <span className="text-[#D4C6A6]">begeistert</span>
+              Für ein Grau, das <span className="text-gold">begeistert</span>
             </h2>
             <p className="text-white/80 text-lg mb-12 text-center">
               Bei DIE BIANCO verstehen wir Grey Blending als Kunst. Jede Nuance wird individuell auf deinen Typ
@@ -87,7 +87,7 @@ export default function GreyBlendingPage() {
 
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     1
                   </div>
                   <div>
@@ -100,7 +100,7 @@ export default function GreyBlendingPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     2
                   </div>
                   <div>
@@ -113,7 +113,7 @@ export default function GreyBlendingPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     3
                   </div>
                   <div>
@@ -131,7 +131,7 @@ export default function GreyBlendingPage() {
       </section>
 
       {/* Benefits Section */}
-      <section className="py-16 md:py-24 bg-[#a09a93]">
+      <section className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center mb-16">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-6">Die Vorteile unseres Grey Blendings</h2>
@@ -143,7 +143,7 @@ export default function GreyBlendingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Natürliche Ausstrahlung</h3>
+              <h3 className="text-xl text-gold mb-4">Natürliche Ausstrahlung</h3>
               <p className="text-white/80">
                 Grau muss nicht alt wirken. Der richtige Look unterstreicht deine Persönlichkeit und lässt dich
                 modern und selbstbewusst aussehen.
@@ -151,7 +151,7 @@ export default function GreyBlendingPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Gesundes Haar</h3>
+              <h3 className="text-xl text-gold mb-4">Gesundes Haar</h3>
               <p className="text-white/80">
                 Durch schonende Techniken und hochwertige Produkte bleibt dein Haar trotz Behandlung gesund und
                 glänzend.
@@ -159,14 +159,14 @@ export default function GreyBlendingPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Zeitloses Ergebnis</h3>
+              <h3 className="text-xl text-gold mb-4">Zeitloses Ergebnis</h3>
               <p className="text-white/80">
                 Grey Blending ist kein Trend - es ist ein individueller Signature-Look der nie aus der Mode kommt.
               </p>
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Individuelle Pflege</h3>
+              <h3 className="text-xl text-gold mb-4">Individuelle Pflege</h3>
               <p className="text-white/80">
                 Du erhältst eine auf dein Grey Blending abgestimmte Pflegeroutine damit deine Farbe lange strahlend
                 bleibt.
@@ -176,25 +176,25 @@ export default function GreyBlendingPage() {
         </div>
       </section>
 
-      <section className="py-16 md:py-24 bg-[#b4b1aa]">
+      <section className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
-          <h2 className="font-serif text-3xl md:text-4xl text-[#D4C6A6] mb-10 text-center">Unsere Ergebnisse</h2>
+          <h2 className="font-serif text-3xl md:text-4xl text-gold mb-10 text-center">Unsere Ergebnisse</h2>
 
           <div className="max-w-6xl mx-auto space-y-6">
             <div className="rounded-md border border-white/10 bg-black/15 p-4">
-              <p className="text-[#D4C6A6] text-sm mb-3">Grey Blending · Vorher / Nachher</p>
+              <p className="text-gold text-sm mb-3">Grey Blending · Vorher / Nachher</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="relative h-60 rounded-md overflow-hidden">
                     <Image src="/ergebnisse/grey-blending-1-vorher.jpg" alt="Grey Blending Vorher" fill className="object-cover" />
                   </div>
-                  <p className="mt-2 text-center text-sm text-[#D4C6A6]">Vorher</p>
+                  <p className="mt-2 text-center text-sm text-gold">Vorher</p>
                 </div>
                 <div>
                   <div className="relative h-60 rounded-md overflow-hidden">
                     <Image src="/ergebnisse/grey-blending-1-nachher.jpg" alt="Grey Blending Nachher" fill className="object-cover" />
                   </div>
-                  <p className="mt-2 text-center text-sm text-[#D4C6A6]">Nachher</p>
+                  <p className="mt-2 text-center text-sm text-gold">Nachher</p>
                 </div>
               </div>
             </div>

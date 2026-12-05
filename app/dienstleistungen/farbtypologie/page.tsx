@@ -8,7 +8,7 @@ import TerminSektion from "@/components/TerminSektion"
 
 export default function FarbtypologiePage() {
   return (
-    <div className="bg-[#b4b1aa] text-white">
+    <div className="bg-stone text-white">
       {/* Standardized Navigation Component */}
       <Navigation />
 
@@ -24,7 +24,7 @@ export default function FarbtypologiePage() {
               {/* \u00AD = weiche Trennstelle: Das Wort bricht nur um, wenn es nicht in die Zeile passt (Handy). */}
               <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white leading-tight mb-6 text-center">
                 FARB{"\u00AD"}
-                <span className="text-[#D4C6A6]">TYPOLOGIE</span>
+                <span className="text-gold">TYPOLOGIE</span>
               </h1>
 
               <div className="flex items-center gap-3 mb-8">
@@ -43,7 +43,7 @@ export default function FarbtypologiePage() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link
                   href="#kontakt-formular"
-                  className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                  className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
                 >
                   Jetzt Termin vereinbaren
                 </Link>
@@ -54,11 +54,11 @@ export default function FarbtypologiePage() {
       </section>
 
       {/* Main Content */}
-      <section id="mehr-erfahren" className="py-16 md:py-24 bg-[#b4b1aa]">
+      <section id="mehr-erfahren" className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-8 text-center">
-              Für ein Farbkonzept, das dich <span className="text-[#D4C6A6]">strahlen</span> lässt
+              Für ein Farbkonzept, das dich <span className="text-gold">strahlen</span> lässt
             </h2>
             <p className="text-white/80 text-lg mb-12 text-center">
               Bei DIE BIANCO verstehen wir, dass die richtige Haarfarbe mehr ist als nur ein Trend – sie ist ein
@@ -77,7 +77,7 @@ export default function FarbtypologiePage() {
 
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     1
                   </div>
                   <div>
@@ -90,7 +90,7 @@ export default function FarbtypologiePage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     2
                   </div>
                   <div>
@@ -103,7 +103,7 @@ export default function FarbtypologiePage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     3
                   </div>
                   <div>
@@ -121,7 +121,7 @@ export default function FarbtypologiePage() {
       </section>
 
       {/* Benefits Section */}
-      <section className="py-16 md:py-24 bg-[#a09a93]">
+      <section className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center mb-16">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-6">
@@ -135,7 +135,7 @@ export default function FarbtypologiePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Natürliche Ausstrahlung</h3>
+              <h3 className="text-xl text-gold mb-4">Natürliche Ausstrahlung</h3>
               <p className="text-white/80">
                 Die richtige Haarfarbe lässt deinen Teint strahlen, mindert Augenringe und betont deine natürlichen
                 Vorzüge.
@@ -143,7 +143,7 @@ export default function FarbtypologiePage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Langanhaltende Freude</h3>
+              <h3 className="text-xl text-gold mb-4">Langanhaltende Freude</h3>
               <p className="text-white/80">
                 Mit einer typgerechten Farbe wirst du auch nach Wochen noch begeistert sein und dich jeden Tag aufs Neue
                 wohlfühlen.
@@ -151,7 +151,7 @@ export default function FarbtypologiePage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Pflegeleichter Look</h3>
+              <h3 className="text-xl text-gold mb-4">Pflegeleichter Look</h3>
               <p className="text-white/80">
                 Wir berücksichtigen auch deinen Lebensstil und entwickeln ein Farbkonzept, das zu deinen Pflegewünschen
                 passt.
@@ -159,7 +159,7 @@ export default function FarbtypologiePage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Persönlichkeitsstärkend</h3>
+              <h3 className="text-xl text-gold mb-4">Persönlichkeitsstärkend</h3>
               <p className="text-white/80">
                 Die perfekte Haarfarbe unterstreicht nicht nur dein Äußeres, sondern stärkt auch dein Selbstbewusstsein.
               </p>

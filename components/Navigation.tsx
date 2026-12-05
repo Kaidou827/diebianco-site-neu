@@ -66,7 +66,7 @@ export default function Navigation() {
   return (
     <>
       {/* Navigation Bar */}
-      <header className="py-4 border-b border-[#2C2C2C]/10 bg-[#2C2C2C] sticky top-0 z-50">
+      <header className="py-4 border-b border-ink/10 bg-ink sticky top-0 z-50">
         <div className="container mx-auto px-4 md:px-6">
           <div className="flex items-center justify-between h-16 md:h-20">
             {/* Logo */}
@@ -154,9 +154,9 @@ export default function Navigation() {
                   {/* Invisible bridge to prevent gap between button and dropdown */}
                   <div className="h-3 -mt-3 w-full absolute"></div>
 
-                  <div className="py-2 bg-[#2C2C2C] rounded-lg border border-white/10 backdrop-blur-lg overflow-hidden">
+                  <div className="py-2 bg-ink rounded-lg border border-white/10 backdrop-blur-lg overflow-hidden">
                     <div className="px-3 py-2 border-b border-white/10">
-                      <div className="text-[#D4C6A6] text-xs font-medium uppercase tracking-wider">
+                      <div className="text-gold text-xs font-medium uppercase tracking-wider">
                         Unsere Leistungen
                       </div>
                     </div>
@@ -167,10 +167,10 @@ export default function Navigation() {
                           href={service.href}
                           className="flex items-center px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors group"
                         >
-                          <span className="mr-3 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 text-[#D4C6A6] group-hover:bg-[#D4C6A6]/20 transition-colors">
+                          <span className="mr-3 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 text-gold group-hover:bg-gold/20 transition-colors">
                             {service.icon}
                           </span>
-                          <span className="group-hover:text-[#D4C6A6] transition-colors">{service.name}</span>
+                          <span className="group-hover:text-gold transition-colors">{service.name}</span>
                         </Link>
                       ))}
                     </div>
@@ -181,7 +181,7 @@ export default function Navigation() {
               <div className="w-px h-6 bg-white/20 mx-2"></div>
               <Link
                 href="/kontakt"
-                className="ml-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                className="ml-2 px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
               >
                 Jetzt Termin vereinbaren
               </Link>
@@ -220,7 +220,7 @@ export default function Navigation() {
 
         {/* Completely Redesigned Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden bg-[#2C2C2C]/95 fixed inset-0 z-40 flex flex-col overflow-y-auto backdrop-blur-sm">
+          <div className="md:hidden bg-ink/95 fixed inset-0 z-40 flex flex-col overflow-y-auto backdrop-blur-sm">
             {/* Mobile Menu Header */}
             <div className="flex items-center justify-between p-4 border-b border-white/10">
               <Image
@@ -320,7 +320,7 @@ export default function Navigation() {
                         className="flex items-center h-14 px-4 text-white hover:bg-white/10 rounded-lg mb-1 transition-colors"
                         onClick={() => setIsMenuOpen(false)}
                       >
-                        <span className="w-10 h-10 flex items-center justify-center rounded-full bg-[#D4C6A6]/20 text-[#D4C6A6] mr-3">
+                        <span className="w-10 h-10 flex items-center justify-center rounded-full bg-gold/20 text-gold mr-3">
                           {service.icon}
                         </span>
                         <span className="text-base">{service.name}</span>
@@ -333,7 +333,7 @@ export default function Navigation() {
               {/* Call to Action Button */}
               <Link
                 href="/kontakt"
-                className="flex items-center justify-center h-14 mt-4 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                className="flex items-center justify-center h-14 mt-4 px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
                 onClick={() => setIsMenuOpen(false)}
               >
                 <span className="relative z-10 text-base font-medium">Jetzt Termin vereinbaren</span>

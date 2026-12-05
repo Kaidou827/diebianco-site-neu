@@ -115,16 +115,16 @@ function ScrollAnimatedSection() {
   ]
 
   return (
-    <section className="py-24 md:py-32 bg-[#b4b1aa] relative overflow-hidden">
+    <section className="py-24 md:py-32 bg-stone relative overflow-hidden">
       {/* Dekorative Elemente */}
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
-      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
+      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
+      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
 
       <div className="container mx-auto px-4 md:px-6 relative z-10">
         {/* Header */}
         <div className="text-center mb-20">
           <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl tracking-tight mb-6 text-white">
-            Das <span className="text-[#D4C6A6]">DIE BIANCO</span> Versprechen
+            Das <span className="text-gold">DIE BIANCO</span> Versprechen
           </h2>
           <p className="text-lg max-w-2xl mx-auto text-white/80">
             Scrollen Sie, um unsere Werte zu entdecken – Details, die den Unterschied machen.
@@ -143,7 +143,7 @@ function ScrollAnimatedSection() {
             >
               <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20 transition-all duration-300 hover:bg-white/15">
                 <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-                  <div className="flex-shrink-0 w-20 h-20 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-white">
+                  <div className="flex-shrink-0 w-20 h-20 rounded-full bg-gold/20 flex items-center justify-center text-white">
                     {usp.icon}
                   </div>
                   <div>
@@ -185,7 +185,7 @@ export default function Home() {
   }
 
   return (
-    <div className="bg-[#b4b1aa] text-white">
+    <div className="bg-stone text-white">
       {/* Standardized Navigation Component */}
       <Navigation />
 
@@ -200,7 +200,7 @@ export default function Home() {
                 Friseur in Krefeld für Damen
               </p>
               <h1 className="font-serif text-3xl md:text-4xl lg:text-5xl text-white leading-tight mb-6">
-                Mehr als nur ein <span className="text-[#D4C6A6] italic">Haarschnitt:</span> Dein Verwöhn-Erlebnis.
+                Mehr als nur ein <span className="text-gold italic">Haarschnitt:</span> Dein Verwöhn-Erlebnis.
               </h1>
               <p className="text-lg md:text-xl text-white/80 mb-6 leading-relaxed">
                 Du suchst mehr als nur einen Friseur? Bei DIE BIANCO erwartet dich ein persönliches Schönheitsritual,
@@ -210,9 +210,9 @@ export default function Home() {
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
                   href="/kontakt"
-                  className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                  className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
                 >
-                  <div className="shine-effect bg-gradient-to-br from-transparent via-[#D4C6A6]/20 to-transparent"></div>
+                  <div className="shine-effect bg-gradient-to-br from-transparent via-gold/20 to-transparent"></div>
                   <div className="shine-effect-move"></div>
                   <span className="relative z-10">Jetzt Termin vereinbaren</span>
                 </Link>
@@ -260,7 +260,7 @@ export default function Home() {
       </section>
 
       {/* Enhanced Partner Section */}
-      <section className="py-16 md:py-20 bg-[#a09a93] relative overflow-hidden">
+      <section className="py-16 md:py-20 bg-stone relative overflow-hidden">
         {/* Elegant decorative elements */}
         <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
         <div className="absolute bottom-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
@@ -271,7 +271,7 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="text-center mb-12">
             <h2 className="font-serif text-xl md:text-2xl text-white mb-2">Unsere Partner</h2>
-            <div className="w-16 h-[2px] bg-gradient-to-r from-transparent via-[#D4C6A6] to-transparent mx-auto"></div>
+            <div className="w-16 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent mx-auto"></div>
           </div>
 
           <div className="max-w-4xl mx-auto bg-white/5 backdrop-blur-sm rounded-2xl p-10 md:p-12">
@@ -302,10 +302,10 @@ export default function Home() {
       </section>
 
       {/* Redesigned Service Section with Visual Improvements */}
-      <section id="leistungen-section" className="py-24 md:py-32 bg-[#b4b1aa] relative overflow-hidden">
+      <section id="leistungen-section" className="py-24 md:py-32 bg-stone relative overflow-hidden">
         {/* Decorative Elements */}
-        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
-        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
+        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
+        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
 
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="text-center mb-16">
@@ -348,7 +348,7 @@ export default function Home() {
                   <h3 className="font-serif text-xl mb-2 text-white uppercase tracking-wider">Farbtypologie</h3>
                   <p className="text-white/90 font-medium mb-6">Typgerechte Farbberatung – einzigartig wie Sie.</p>
                   <div className="mt-auto">
-                    <span className="inline-flex items-center text-[#D4C6A6] font-medium group-hover:text-white transition-colors">
+                    <span className="inline-flex items-center text-gold font-medium group-hover:text-white transition-colors">
                       Erfahre mehr
                       <svg
                         className="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform"
@@ -402,7 +402,7 @@ export default function Home() {
                     Präzision trifft Persönlichkeit – Ihr Schnitt im Rhythmus der Jahreszeiten.
                   </p>
                   <div className="mt-auto">
-                    <span className="inline-flex items-center text-[#D4C6A6] font-medium group-hover:text-white transition-colors">
+                    <span className="inline-flex items-center text-gold font-medium group-hover:text-white transition-colors">
                       Erfahre mehr
                       <svg
                         className="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform"
@@ -452,7 +452,7 @@ export default function Home() {
                   <h3 className="font-serif text-xl mb-2 text-white uppercase tracking-wider">Blond-Spezialisten</h3>
                   <p className="text-white/90 font-medium mb-6">Blond mit Charakter – wow, ohne Kompromisse.</p>
                   <div className="mt-auto">
-                    <span className="inline-flex items-center text-[#D4C6A6] font-medium group-hover:text-white transition-colors">
+                    <span className="inline-flex items-center text-gold font-medium group-hover:text-white transition-colors">
                       Erfahre mehr
                       <svg
                         className="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform"
@@ -504,7 +504,7 @@ export default function Home() {
                     Natürliche Übergänge für einen modernen, typgerechten Look.
                   </p>
                   <div className="mt-auto">
-                    <span className="inline-flex items-center text-[#D4C6A6] font-medium group-hover:text-white transition-colors">
+                    <span className="inline-flex items-center text-gold font-medium group-hover:text-white transition-colors">
                       Erfahre mehr
                       <svg
                         className="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform"
@@ -559,7 +559,7 @@ export default function Home() {
                   <h3 className="font-serif text-xl mb-2 text-white uppercase tracking-wider">Keratinbehandlung</h3>
                   <p className="text-white/90 font-medium mb-6">Seidigkeit, die bleibt – Ihr Haar in Bestform.</p>
                   <div className="mt-auto">
-                    <span className="inline-flex items-center text-[#D4C6A6] font-medium group-hover:text-white transition-colors">
+                    <span className="inline-flex items-center text-gold font-medium group-hover:text-white transition-colors">
                       Erfahre mehr
                       <svg
                         className="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform"
@@ -611,7 +611,7 @@ export default function Home() {
                     Ihr authentischer Ausdruck – perfekt in Szene gesetzt.
                   </p>
                   <div className="mt-auto">
-                    <span className="inline-flex items-center text-[#D4C6A6] font-medium group-hover:text-white transition-colors">
+                    <span className="inline-flex items-center text-gold font-medium group-hover:text-white transition-colors">
                       Erfahre mehr
                       <svg
                         className="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform"
@@ -662,7 +662,7 @@ export default function Home() {
                   <h3 className="font-serif text-xl mb-2 text-white uppercase tracking-wider">Hautdiagnostik</h3>
                   <p className="text-white/90 font-medium mb-6">Pflege beginnt mit Wissen – Ihre Haut im Fokus.</p>
                   <div className="mt-auto">
-                    <span className="inline-flex items-center text-[#D4C6A6] font-medium group-hover:text-white transition-colors">
+                    <span className="inline-flex items-center text-gold font-medium group-hover:text-white transition-colors">
                       Erfahre mehr
                       <svg
                         className="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform"
@@ -688,9 +688,9 @@ export default function Home() {
           <div className="text-center mt-16">
             <Link
               href="/kontakt"
-              className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+              className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
             >
-              <div className="shine-effect bg-gradient-to-br from-transparent via-[#D4C6A6]/20 to-transparent"></div>
+              <div className="shine-effect bg-gradient-to-br from-transparent via-gold/20 to-transparent"></div>
               <div className="shine-effect-move"></div>
               <span className="relative z-10">Jetzt Termin vereinbaren</span>
             </Link>
@@ -701,16 +701,16 @@ export default function Home() {
       {/* NEWSHA ONLINE SHOP Section */}
 
       <section className="hidden">
-        <section className="py-24 md:py-32 bg-[#b4b1aa] relative overflow-hidden">
+        <section className="py-24 md:py-32 bg-stone relative overflow-hidden">
           {/* Decorative Elements */}
-          <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
-          <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
+          <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
+          <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
 
           <div className="container mx-auto px-4 md:px-6 relative z-10">
             <div className="max-w-4xl mx-auto">
               <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 md:p-12 border border-white/10 overflow-hidden relative">
                 {/* Background decorative elements */}
-                <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#D4C6A6]/10 rounded-full blur-3xl"></div>
+                <div className="absolute -top-24 -right-24 w-64 h-64 bg-gold/10 rounded-full blur-3xl"></div>
                 <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
 
                 <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12 relative z-10">
@@ -736,16 +736,16 @@ export default function Home() {
                   {/* Content */}
                   <div className="md:w-2/3 text-center md:text-left">
                     <h2 className="font-serif text-3xl md:text-4xl tracking-tight mb-4 text-white">
-                      NEWSHA <span className="text-[#D4C6A6]">ONLINE SHOP</span>
+                      NEWSHA <span className="text-gold">ONLINE SHOP</span>
                     </h2>
                     <p className="text-lg text-white/80 mb-8">Sichere dir deine NEWSHA Produktfavoriten für Zuhause.</p>
                     <a
                       href="https://www.newsha.de/shoppartner/27442"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                      className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
                     >
-                      <div className="shine-effect bg-gradient-to-br from-transparent via-[#D4C6A6]/20 to-transparent"></div>
+                      <div className="shine-effect bg-gradient-to-br from-transparent via-gold/20 to-transparent"></div>
                       <div className="shine-effect-move"></div>
                       <span className="relative z-10">Jetzt Termin vereinbaren</span>
                     </a>
@@ -762,24 +762,24 @@ export default function Home() {
       <ScrollAnimatedSection />
 
       {/* Einladung zum Erleben - Überarbeiteter Call-to-action */}
-      <section className="py-24 md:py-32 bg-[#b4b1aa] relative overflow-hidden">
+      <section className="py-24 md:py-32 bg-stone relative overflow-hidden">
         {/* Decorative background elements */}
-        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
-        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
+        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
+        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
 
         {/* Decorative circles */}
-        <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-[#D4C6A6]/10 rounded-full blur-3xl"></div>
+        <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-gold/10 rounded-full blur-3xl"></div>
         <div className="absolute bottom-1/4 left-1/4 w-64 h-64 bg-white/5 rounded-full blur-3xl"></div>
 
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="max-w-4xl mx-auto">
             {/* Content wrapper with decorative border */}
-            <div className="relative p-1 rounded-2xl bg-gradient-to-br from-white/20 via-[#D4C6A6]/20 to-white/10">
+            <div className="relative p-1 rounded-2xl bg-gradient-to-br from-white/20 via-gold/20 to-white/10">
               <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 md:p-12 border border-white/10">
                 <div className="text-center">
                   <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl tracking-tight mb-6 text-white">
                     Für alle, die verstanden haben: Ihr Äußeres ist Ihre{" "}
-                    <span className="text-[#D4C6A6]">Frequenz</span>
+                    <span className="text-gold">Frequenz</span>
                   </h2>
                   <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto leading-relaxed">
                     Wenn Sie sich wieder mit Ihrer wahren Ausstrahlung verbinden möchten, wenn Sie genug haben von
@@ -793,9 +793,9 @@ export default function Home() {
                       href="tel:+491743091973"
                       className="flex items-center group hover:scale-[1.02] transition-all duration-300"
                     >
-                      <div className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center mr-4 group-hover:bg-[#D4C6A6]/30 transition-colors duration-300">
+                      <div className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center mr-4 group-hover:bg-gold/30 transition-colors duration-300">
                         <svg
-                          className="w-6 h-6 text-[#D4C6A6]"
+                          className="w-6 h-6 text-gold"
                           xmlns="http://www.w3.org/2000/svg"
                           viewBox="0 0 24 24"
                           fill="none"
@@ -809,7 +809,7 @@ export default function Home() {
                       </div>
                       <div className="text-left">
                         <span className="block text-sm text-white/70">Telefonisch erreichen</span>
-                        <span className="text-xl font-medium text-white group-hover:text-[#D4C6A6] transition-colors">
+                        <span className="text-xl font-medium text-white group-hover:text-gold transition-colors">
                           +49 174 3091973
                         </span>
                       </div>
@@ -821,9 +821,9 @@ export default function Home() {
                       href="mailto:salon@diebianco.de"
                       className="flex items-center group hover:scale-[1.02] transition-all duration-300"
                     >
-                      <div className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center mr-4 group-hover:bg-[#D4C6A6]/30 transition-colors duration-300">
+                      <div className="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center mr-4 group-hover:bg-gold/30 transition-colors duration-300">
                         <svg
-                          className="w-6 h-6 text-[#D4C6A6]"
+                          className="w-6 h-6 text-gold"
                           xmlns="http://www.w3.org/2000/svg"
                           viewBox="0 0 24 24"
                           fill="none"
@@ -838,7 +838,7 @@ export default function Home() {
                       </div>
                       <div className="text-left">
                         <span className="block text-sm text-white/70">Per E-Mail</span>
-                        <span className="text-xl font-medium text-white group-hover:text-[#D4C6A6] transition-colors">
+                        <span className="text-xl font-medium text-white group-hover:text-gold transition-colors">
                           salon@diebianco.de
                         </span>
                       </div>
@@ -848,9 +848,9 @@ export default function Home() {
                   {/* CTA Button */}
                   <Link
                     href="/kontakt"
-                    className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                    className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
                   >
-                    <div className="shine-effect bg-gradient-to-br from-transparent via-[#D4C6A6]/20 to-transparent"></div>
+                    <div className="shine-effect bg-gradient-to-br from-transparent via-gold/20 to-transparent"></div>
                     <div className="shine-effect-move"></div>
                     <span className="relative z-10">Jetzt Termin vereinbaren</span>
                   </Link>
@@ -862,16 +862,16 @@ export default function Home() {
       </section>
 
       {/* Die Visionärin: Teresa Bianco - Neu gestaltet mit visuellen Elementen */}
-      <section className="py-24 md:py-32 bg-[#b4b1aa] relative overflow-hidden">
+      <section className="py-24 md:py-32 bg-stone relative overflow-hidden">
         {/* Dekorative Elemente */}
-        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
-        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
-        <div className="absolute top-0 left-0 w-1/3 h-full bg-[#D4C6A6]/5 skew-x-12 transform origin-top-left"></div>
+        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
+        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
+        <div className="absolute top-0 left-0 w-1/3 h-full bg-gold/5 skew-x-12 transform origin-top-left"></div>
 
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="text-center mb-16">
             <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl tracking-tight mb-6 text-white drop-shadow-sm">
-              Die <span className="text-[#D4C6A6]">Visionärin</span>
+              Die <span className="text-gold">Visionärin</span>
             </h2>
           </div>
 
@@ -881,7 +881,7 @@ export default function Home() {
               <h3 className="font-serif text-2xl text-center lg:text-left text-white">Teresa Bianco</h3>
 
               {/* Quote - simplified */}
-              <div className="relative pl-6 border-l-2 border-[#D4C6A6]">
+              <div className="relative pl-6 border-l-2 border-gold">
                 <p className="italic font-serif text-xl text-white/90 drop-shadow-sm">
                   Mein Handwerk ist mehr als ein Beruf – es ist meine Sprache. Ich höre hin und sehe, was oft im
                   Verborgenen liegt: die Persönlichkeit eines Menschen.
@@ -893,7 +893,7 @@ export default function Home() {
                 <div className="flex items-center gap-4 bg-white/5 p-4 rounded-lg border border-white/10">
                   <div className="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0 shadow-md">
                     <svg
-                      className="w-6 h-6 text-[#D4C6A6]"
+                      className="w-6 h-6 text-gold"
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
                       fill="none"
@@ -917,7 +917,7 @@ export default function Home() {
                 <div className="flex items-center gap-4 bg-white/5 p-4 rounded-lg border border-white/10">
                   <div className="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0 shadow-md">
                     <svg
-                      className="w-6 h-6 text-[#D4C6A6]"
+                      className="w-6 h-6 text-gold"
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
                       fill="none"
@@ -939,7 +939,7 @@ export default function Home() {
                 <div className="flex items-center gap-4 bg-white/5 p-4 rounded-lg border border-white/10">
                   <div className="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0 shadow-md">
                     <svg
-                      className="w-6 h-6 text-[#D4C6A6]"
+                      className="w-6 h-6 text-gold"
                       xmlns="http://www.w3.org/2000/svg"
                       viewBox="0 0 24 24"
                       fill="none"
@@ -962,9 +962,9 @@ export default function Home() {
               <div className="pt-4">
                 <Link
                   href="/ueber-uns"
-                  className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                  className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
                 >
-                  <div className="shine-effect bg-gradient-to-br from-transparent via-[#D4C6A6]/10 to-transparent"></div>
+                  <div className="shine-effect bg-gradient-to-br from-transparent via-gold/10 to-transparent"></div>
                   <div className="shine-effect-move"></div>
                   <span className="relative z-10">Jetzt Termin vereinbaren</span>
                 </Link>
@@ -975,7 +975,7 @@ export default function Home() {
             <div>
               <div className="relative">
                 {/* Goldener Akzentrahmen */}
-                <div className="absolute -inset-3 bg-gradient-to-br from-[#D4C6A6]/20 via-transparent to-[#D4C6A6]/10 rounded-lg blur-sm opacity-70"></div>
+                <div className="absolute -inset-3 bg-gradient-to-br from-gold/20 via-transparent to-gold/10 rounded-lg blur-sm opacity-70"></div>
 
                 {/* Portrait - rectangular */}
                 <div className="relative rounded-lg overflow-hidden shadow-[0_20px_70px_-15px_rgba(0,0,0,0.3)]">
@@ -989,16 +989,16 @@ export default function Home() {
 
                     {/* Elegante Eckelemente */}
                     <div className="absolute top-0 left-0 w-16 h-16">
-                      <div className="absolute top-4 left-4 w-8 h-8 border-t border-l border-[#D4C6A6]/40"></div>
+                      <div className="absolute top-4 left-4 w-8 h-8 border-t border-l border-gold/40"></div>
                     </div>
                     <div className="absolute bottom-0 right-0 w-16 h-16">
-                      <div className="absolute bottom-4 right-4 w-8 h-8 border-b border-r border-[#D4C6A6]/40"></div>
+                      <div className="absolute bottom-4 right-4 w-8 h-8 border-b border-r border-gold/40"></div>
                     </div>
                   </div>
                 </div>
 
                 {/* Dekorativer Akzent */}
-                <div className="absolute -bottom-3 -right-3 w-20 h-20 border border-[#D4C6A6]/20 rounded-lg z-[-1]"></div>
+                <div className="absolute -bottom-3 -right-3 w-20 h-20 border border-gold/20 rounded-lg z-[-1]"></div>
               </div>
             </div>
           </div>
@@ -1006,20 +1006,20 @@ export default function Home() {
       </section>
 
       {/* Empfehlung - Referral CTA Section */}
-      <section className="py-24 md:py-32 bg-[#b4b1aa] relative overflow-hidden">
+      <section className="py-24 md:py-32 bg-stone relative overflow-hidden">
         {/* Dekorative Elemente */}
-        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
-        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent"></div>
+        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
+        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent"></div>
 
         {/* Decorative circles */}
-        <div className="absolute top-20 right-10 w-64 h-64 bg-[#D4C6A6]/5 rounded-full blur-3xl"></div>
+        <div className="absolute top-20 right-10 w-64 h-64 bg-gold/5 rounded-full blur-3xl"></div>
         <div className="absolute bottom-20 left-10 w-96 h-96 bg-[#766A5E]/5 rounded-full blur-3xl"></div>
 
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="max-w-4xl mx-auto bg-black/10 backdrop-blur-sm p-8 md:p-12 rounded-xl border border-white/10 shadow-lg">
             <div className="text-center mb-12">
               <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl tracking-tight mb-6 text-white drop-shadow-sm">
-                Für wen ist <span className="text-[#D4C6A6]">DIE BIANCO</span> gemacht?
+                Für wen ist <span className="text-gold">DIE BIANCO</span> gemacht?
               </h2>
               <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed">
                 Für Menschen, die Qualität nicht diskutieren – sondern leben. Für alle, die ihren Typ nicht verändern,
@@ -1032,7 +1032,7 @@ export default function Home() {
               <div className="bg-white/5 p-6 rounded-lg border border-white/10 text-center hover:bg-white/10 transition-all duration-300 transform hover:scale-[1.02]">
                 <div className="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <svg
-                    className="w-8 h-8 text-[#D4C6A6]"
+                    className="w-8 h-8 text-gold"
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
                     fill="none"
@@ -1054,7 +1054,7 @@ export default function Home() {
               <div className="bg-white/5 p-6 rounded-lg border border-white/10 text-center hover:bg-white/10 transition-all duration-300 transform hover:scale-[1.02]">
                 <div className="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <svg
-                    className="w-8 h-8 text-[#D4C6A6]"
+                    className="w-8 h-8 text-gold"
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
                     fill="none"
@@ -1073,7 +1073,7 @@ export default function Home() {
               <div className="bg-white/5 p-6 rounded-lg border border-white/10 text-center hover:bg-white/10 transition-all duration-300 transform hover:scale-[1.02]">
                 <div className="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
                   <svg
-                    className="w-8 h-8 text-[#D4C6A6]"
+                    className="w-8 h-8 text-gold"
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 24 24"
                     fill="none"
@@ -1094,9 +1094,9 @@ export default function Home() {
             <div className="text-center">
               <Link
                 href="/gemeinsam-erleben"
-                className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
               >
-                <div className="shine-effect bg-gradient-to-br from-transparent via-[#D4C6A6]/20 to-transparent"></div>
+                <div className="shine-effect bg-gradient-to-br from-transparent via-gold/20 to-transparent"></div>
                 <div className="shine-effect-move"></div>
                 <span className="relative z-10">Jetzt Termin vereinbaren</span>
               </Link>
