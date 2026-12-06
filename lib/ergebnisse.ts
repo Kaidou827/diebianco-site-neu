@@ -18,7 +18,12 @@ export const ergebnisseGreyBlending: VorherNachherPaar[] = [
   paar("19", "Grey Blending"),
 ]
 
-export const ergebnisseKeratin: VorherNachherPaar[] = [paar("07", "Keratinbehandlung")]
+// K06: Keratin mit Farbe, K13: Keratin mit Farbe und Schnitt (freigegeben 06.12.2026)
+export const ergebnisseKeratin: VorherNachherPaar[] = [
+  paar("07", "Keratinbehandlung"),
+  paar("06", "Keratinbehandlung mit Farbe"),
+  paar("13", "Keratinbehandlung mit Farbe und Schnitt"),
+]
 
 export const ergebnisseBlond: VorherNachherPaar[] = [paar("20", "Blond"), paar("27", "Blond"), paar("01", "Blond")]
 

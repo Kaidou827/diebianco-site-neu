@@ -178,7 +178,7 @@ export default function KeratinbehandlungPage() {
       <section className="py-16 bg-stone">
         <div className="container mx-auto px-4 md:px-6">
           <h2 className="font-serif text-3xl md:text-4xl text-gold mb-8 text-center">Ergebnisse</h2>
-          <VorherNachherRaster paare={ergebnisseKeratin} className="mb-6" />
+          <VorherNachherRaster paare={ergebnisseKeratin} className="mx-auto mb-6 max-w-5xl" />
           <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-card bg-surface p-4 shadow-card">
               <div className="grid grid-cols-2 gap-3">
