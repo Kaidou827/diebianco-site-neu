@@ -153,6 +153,8 @@ interface AntwortZeile {
 const BEHANDLUNG_FELD = FORMULAR_FELDER.find((f) => f.hubspotName === "wunsch_behandlung")!
 const ZEITRAUM_FELD = FORMULAR_FELDER.find((f) => f.hubspotName === "wunschzeitraum")
 const WHATSAPP_FELD = FORMULAR_FELDER.find((f) => f.hubspotName === "whatsapp_ok")
+// Höhe der festen Kopfzeile der Website (Handy 97 px, Computer 113 px) plus etwas Luft.
+const KOPFZEILE_PX = 116
 const FARB_WERTE = new Set(FARB_BEHANDLUNGEN.map(optionWert))
 /**
  * Nur für die Anzeige: weiche Trennstelle in langen Wörtern, damit sie in den
@@ -252,6 +254,9 @@ export default function AnfrageFormular({
   const [stapelOffen, setStapelOffen] = useState(false)
   const [sichtbar, setSichtbar] = useState(false)
   const [einwilligung, setEinwilligung] = useState(false)
+  // Freiwillige Angaben (Nachricht, Wunschzeit, WhatsApp) sind im Kontakt-Schritt zunächst
+  // eingeklappt: So folgt der Absenden-Knopf direkt auf die vier Pflichtfelder.
+  const [mehrOffen, setMehrOffen] = useState(false)
 
   // Turnstile: Script-Bereitschaft + aktueller Token (Ref für synchronen Zugriff
   // beim Absenden, State nur fürs Re-Render des Widgets).
@@ -315,6 +320,7 @@ export default function AnfrageFormular({
     (variante === "standard" || phase === "b" || phase === "fertig") && gesamtSchritte > 1
 
   const gewaehlteBehandlung = BEHANDLUNG_FELD.optionen!.find((l) => optionWert(l) === daten.wunsch_behandlung) || ""
+  const freiwilligesOffen = mehrOffen || Boolean(daten.nachricht || daten.wunschzeitraum || daten.whatsapp_ok)
 
   useEffect(() => {
     const el = wurzelRef.current
@@ -382,8 +388,13 @@ export default function AnfrageFormular({
       const el = frageRef.current
       if (!el) return
       const r = el.getBoundingClientRect()
-      const drin = r.top >= 0 && r.bottom <= (window.innerHeight || document.documentElement.clientHeight)
-      if (!drin) el.scrollIntoView({ block: "nearest", behavior: "smooth" })
+      // Oben zählt erst der Bereich unter der festen Kopfzeile der Website als sichtbar.
+      const drin = r.top >= KOPFZEILE_PX && r.bottom <= (window.innerHeight || document.documentElement.clientHeight)
+      if (drin) return
+      // An den Anfang des Formulars springen (Abstand zur Kopfzeile: scroll-margin-top von
+      // .db-formular). Mit "nearest" rutschten gewählte Behandlung und Überschrift des
+      // Kontakt-Schritts unter die Kopfzeile.
+      ;(wurzelRef.current || el).scrollIntoView({ block: "start", behavior: "smooth" })
     })
   }
 
@@ -575,6 +586,7 @@ export default function AnfrageFormular({
   return (
     <section
       ref={wurzelRef}
+      data-db-phase={phase}
       className={`db-formular${themeClass}${sichtbar ? " db-sichtbar" : ""}`}
       aria-label="Terminanfrage"
     >
@@ -769,81 +781,90 @@ export default function AnfrageFormular({
                 />
               </label>
 
-              <label className="db-label">
-                Nachricht <span className="db-optional">(optional)</span>
-                <textarea
-                  className="db-textarea"
-                  rows={3}
-                  data-feld="nachricht"
-                  value={daten.nachricht}
-                  onChange={(e) => set("nachricht", e.target.value)}
-                  placeholder="Was sollen wir wissen? (z. B. Anlass, Wunsch, Fragen)"
-                />
-              </label>
+              {freiwilligesOffen ? (
+                <>
+                  <label className="db-label">
+                    Nachricht <span className="db-optional">(optional)</span>
+                    <textarea
+                      className="db-textarea"
+                      rows={3}
+                      data-feld="nachricht"
+                      value={daten.nachricht}
+                      onChange={(e) => set("nachricht", e.target.value)}
+                      placeholder="Was sollen wir wissen? (z. B. Anlass, Wunsch, Fragen)"
+                    />
+                  </label>
 
-              {variante === "standard" && !preisrahmenAktiv && ZEITRAUM_FELD?.optionen && (
-                <div className="db-label">
-                  <span>Wann passt es dir? <span className="db-optional">(optional)</span></span>
-                  <div className="db-chips">
-                    {ZEITRAUM_FELD.optionen.map((label) => {
-                      const wert = optionWert(label)
-                      const aktiv = daten.wunschzeitraum === wert
-                      return (
-                        <button
-                          key={label}
-                          type="button"
-                          className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
-                          onClick={() => set("wunschzeitraum", aktiv ? "" : wert)}
-                        >
-                          {label}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
+                  {variante === "standard" && !preisrahmenAktiv && ZEITRAUM_FELD?.optionen && (
+                    <div className="db-label">
+                      <span>Wann passt es dir? <span className="db-optional">(optional)</span></span>
+                      <div className="db-chips">
+                        {ZEITRAUM_FELD.optionen.map((label) => {
+                          const wert = optionWert(label)
+                          const aktiv = daten.wunschzeitraum === wert
+                          return (
+                            <button
+                              key={label}
+                              type="button"
+                              className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
+                              onClick={() => set("wunschzeitraum", aktiv ? "" : wert)}
+                            >
+                              {label}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
 
-              {preisrahmenAktiv && (
-                <div className="db-label">
-                  <span>Wann möchtest du kommen? <span className="db-optional">(optional)</span></span>
-                  <div className="db-chips">
-                    {KOMMEN_OPTIONEN.map((o) => {
-                      const aktiv = daten.wunschzeitraum === o.value
-                      return (
-                        <button
-                          key={o.value}
-                          type="button"
-                          className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
-                          onClick={() => set("wunschzeitraum", aktiv ? "" : o.value)}
-                        >
-                          {o.label}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
+                  {preisrahmenAktiv && (
+                    <div className="db-label">
+                      <span>Wann möchtest du kommen? <span className="db-optional">(optional)</span></span>
+                      <div className="db-chips">
+                        {KOMMEN_OPTIONEN.map((o) => {
+                          const aktiv = daten.wunschzeitraum === o.value
+                          return (
+                            <button
+                              key={o.value}
+                              type="button"
+                              className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
+                              onClick={() => set("wunschzeitraum", aktiv ? "" : o.value)}
+                            >
+                              {o.label}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
 
-              {WHATSAPP_FELD?.optionen && (
-                <div className="db-label">
-                  <span>{WHATSAPP_FELD.frage} <span className="db-optional">(optional)</span></span>
-                  <div className="db-chips">
-                    {WHATSAPP_FELD.optionen.map((label) => {
-                      const wert = optionWert(label)
-                      const aktiv = daten.whatsapp_ok === wert
-                      return (
-                        <button
-                          key={label}
-                          type="button"
-                          className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
-                          onClick={() => set("whatsapp_ok", aktiv ? "" : wert)}
-                        >
-                          {label}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
+                  {WHATSAPP_FELD?.optionen && (
+                    <div className="db-label">
+                      <span>{WHATSAPP_FELD.frage} <span className="db-optional">(optional)</span></span>
+                      <div className="db-chips">
+                        {WHATSAPP_FELD.optionen.map((label) => {
+                          const wert = optionWert(label)
+                          const aktiv = daten.whatsapp_ok === wert
+                          return (
+                            <button
+                              key={label}
+                              type="button"
+                              className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
+                              onClick={() => set("whatsapp_ok", aktiv ? "" : wert)}
+                            >
+                              {label}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <button type="button" className="db-mehr-angaben" onClick={() => setMehrOffen(true)}>
+                  <span aria-hidden="true">+</span> Nachricht oder Wunschzeit hinzufügen{" "}
+                  <span className="db-optional">(optional)</span>
+                </button>
               )}
 
               <label className="db-check">
@@ -1036,6 +1057,10 @@ const stil = `
   --db-cta-text: #ffffff;
 }
 .db-formular * { box-sizing: border-box; }
+/* Beim Sprung zu einem Schritt bleibt der Anfang des Formulars unter der festen Kopfzeile sichtbar
+   (Kopfzeile: Handy 97 px, ab Tablet 113 px). */
+.db-formular { scroll-margin-top: 110px; }
+@media (min-width: 768px) { .db-formular { scroll-margin-top: 128px; } }
 .db-karte { background: var(--db-creme); border: 1px solid var(--db-sand); border-radius: var(--db-radius); padding: 24px; }
 .db-karte.db-bare { background: transparent; border: none; border-radius: 0; padding: 0; }
 .db-kopf { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
@@ -1089,9 +1114,11 @@ const stil = `
 .db-option.db-ghost:hover { border-color: var(--db-akzent); color: var(--db-charcoal); }
 .db-icon { color: var(--db-akzent); font-size: 20px; line-height: 1; flex-shrink: 0; }
 .db-option.db-aktiv .db-icon { color: var(--db-cta-text); }
-.db-gewaehlt { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--db-weiss); border: 1px solid var(--db-sand); border-radius: 10px; padding: 10px 14px; font-size: 14px; }
+.db-gewaehlt { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--db-weiss); border: 1px solid var(--db-sand); border-radius: 10px; padding: 3px 14px; font-size: 14px; }
 .db-aendern { background: none; border: none; color: var(--db-akzent); text-decoration: underline; cursor: pointer; font-size: 14px; min-height: 44px; }
 .db-kontakt { display: flex; flex-direction: column; gap: 14px; }
+/* Der Abstand kommt hier schon aus dem gap – ohne eigenen Rand rückt der Absenden-Knopf weiter nach oben. */
+.db-kontakt .db-legende { margin-bottom: 0; }
 /* Vor- und Nachname stehen auch auf dem Handy nebeneinander (kürzerer Schritt 2).
    Der Nachname bleibt Pflicht: scripts/kundenabgleich.ts ordnet Anfragen nur über
    Vor- UND Nachname einer zahlenden Kundin zu. */
@@ -1107,6 +1134,8 @@ const stil = `
 .db-chip { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--db-sand); background: var(--db-weiss); color: var(--db-charcoal); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .15s; }
 .db-chip:hover { border-color: var(--db-akzent); }
 .db-chip-aktiv { background: var(--db-akzent); border-color: var(--db-akzent); color: var(--db-cta-text); }
+.db-mehr-angaben { display: flex; align-items: center; gap: 6px; background: none; border: none; padding: 0; min-height: 44px; font-size: 14px; font-weight: 500; color: var(--db-akzent); text-align: left; cursor: pointer; }
+.db-mehr-angaben > span[aria-hidden] { font-size: 18px; line-height: 1; }
 .db-check { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; font-weight: 400; color: var(--db-taupe); cursor: pointer; line-height: 1.45; min-height: 44px; padding: 4px 0; }
 .db-check input { width: 20px; height: 20px; margin-top: 1px; flex-shrink: 0; accent-color: var(--db-akzent); cursor: pointer; }
 .db-cta { background: var(--db-cta-bg); color: var(--db-cta-text); border: none; border-radius: 999px; min-height: 52px; padding: 14px 20px; font-size: 16px; font-weight: 700; cursor: pointer; transition: filter .15s, transform .1s; box-shadow: 0 8px 20px -8px rgba(0,0,0,.35); }
