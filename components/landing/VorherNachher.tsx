@@ -1,4 +1,5 @@
 import Image from "next/image"
+import type { ReactNode } from "react"
 
 export type VorherNachherPaar = { vorher: string; nachher: string; alt?: string }
 
@@ -43,15 +44,19 @@ export default function VorherNachher({
   titel = "Ergebnisse aus dem Salon",
   text,
   paare,
+  davor,
 }: {
   titel?: string
   text?: string
   paare: VorherNachherPaar[]
+  /** optional vor dem Raster, z. B. ein Ergebnis-Video */
+  davor?: ReactNode
 }) {
   return (
     <section className={`pb-14 mx-auto ${paare.length === 1 ? "max-w-3xl" : "max-w-5xl"}`}>
       <h2 className="font-serif text-2xl md:text-3xl text-center">{titel}</h2>
       {text && <p className="mt-2 text-center text-white/85">{text}</p>}
+      {davor && <div className="mt-6">{davor}</div>}
       <VorherNachherRaster paare={paare} className="mt-6" />
     </section>
   )

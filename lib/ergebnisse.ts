@@ -32,3 +32,10 @@ export const ergebnisseWeitere: VorherNachherPaar[] = [
   paar("12", "Farbe und Schnitt"),
   paar("11", "Farbe und Schnitt"),
 ]
+
+// K19 als Video (Schnitt B, 8,5 s, stumm), freigegeben 06.12.2026
+export const videoGreyBlending = {
+  src: "/ergebnisse/k19-grey-blending.mp4",
+  poster: "/ergebnisse/k19-grey-blending.jpg",
+  titel: "Grey Blending: vorher und nachher",
+}

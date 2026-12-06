@@ -2,7 +2,8 @@
 
 import Image from "next/image"
 import { VorherNachherRaster } from "@/components/landing/VorherNachher"
-import { ergebnisseGreyBlending } from "@/lib/ergebnisse"
+import ErgebnisVideo from "@/components/landing/ErgebnisVideo"
+import { ergebnisseGreyBlending, videoGreyBlending } from "@/lib/ergebnisse"
 import Link from "next/link"
 import Navigation from "@/components/Navigation"
 import { ArrowRight } from "lucide-react"
@@ -183,6 +184,7 @@ export default function GreyBlendingPage() {
           <h2 className="font-serif text-3xl md:text-4xl text-gold mb-10 text-center">Unsere Ergebnisse</h2>
 
           <div className="max-w-5xl mx-auto space-y-6">
+            <ErgebnisVideo {...videoGreyBlending} />
             <VorherNachherRaster paare={ergebnisseGreyBlending} />
             <div className="rounded-card bg-surface p-4 shadow-card">
               <p className="text-taupe text-sm mb-3">Grey Blending · Vorher / Nachher</p>

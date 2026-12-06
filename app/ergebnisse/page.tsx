@@ -4,7 +4,8 @@ import SiteFooter from "@/components/SiteFooter"
 import GoogleBewertung from "@/components/GoogleBewertung"
 import VorherNachher from "@/components/landing/VorherNachher"
 import KundinnenStimmen from "@/components/landing/KundinnenStimmen"
-import { ergebnisseGreyBlending, ergebnisseKeratin, ergebnisseBlond, ergebnisseWeitere } from "@/lib/ergebnisse"
+import ErgebnisVideo from "@/components/landing/ErgebnisVideo"
+import { videoGreyBlending, ergebnisseGreyBlending, ergebnisseKeratin, ergebnisseBlond, ergebnisseWeitere } from "@/lib/ergebnisse"
 
 /**
  * /ergebnisse: Vorher/Nachher aus dem Salon, nach Behandlung sortiert.
@@ -24,7 +25,7 @@ export default function ErgebnissePage() {
           <GoogleBewertung className="mt-4" />
         </section>
 
-        <VorherNachher titel="Grey Blending" paare={ergebnisseGreyBlending} />
+        <VorherNachher titel="Grey Blending" paare={ergebnisseGreyBlending} davor={<ErgebnisVideo {...videoGreyBlending} />} />
         <VorherNachher titel="Keratinbehandlung" paare={ergebnisseKeratin} />
         <VorherNachher titel="Blond" paare={ergebnisseBlond} />
         <VorherNachher titel="Farbe und Schnitt" paare={ergebnisseWeitere} />
