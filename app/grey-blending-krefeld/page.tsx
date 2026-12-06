@@ -2,6 +2,8 @@ import { MapPin, Phone, Mail, Clock } from "lucide-react"
 import Navigation from "@/components/Navigation"
 import SiteFooter from "@/components/SiteFooter"
 import AnfrageFormular from "@/components/AnfrageFormular"
+import ErgebnisVideo from "@/components/landing/ErgebnisVideo"
+import { ergebnisseGreyBlending, videoGreyBlending } from "@/lib/ergebnisse"
 import VorherNachher from "@/components/landing/VorherNachher"
 import KundinnenStimmen from "@/components/landing/KundinnenStimmen"
 import GoogleBewertung from "@/components/GoogleBewertung"
@@ -60,7 +62,7 @@ export default function GreyBlendingKrefeld() {
         </section>
 
         {/* ERGEBNISSE: direkt unter dem Formular, damit Ergebnisse früh sichtbar sind */}
-        <VorherNachher titel="Grey-Blending-Ergebnisse" paare={vorherNachher} />
+        <VorherNachher titel="Grey-Blending-Ergebnisse" paare={[...ergebnisseGreyBlending, ...vorherNachher]} davor={<ErgebnisVideo {...videoGreyBlending} />} />
 
         {/* STIMMEN mit Google-Herkunft */}
         <KundinnenStimmen />

@@ -1,6 +1,8 @@
 "use client"
 
 import Image from "next/image"
+import { VorherNachherRaster } from "@/components/landing/VorherNachher"
+import { ergebnisseKeratin } from "@/lib/ergebnisse"
 import Link from "next/link"
 import Navigation from "@/components/Navigation"
 import SiteFooter from "@/components/SiteFooter"
@@ -176,28 +178,29 @@ export default function KeratinbehandlungPage() {
       <section className="py-16 bg-stone">
         <div className="container mx-auto px-4 md:px-6">
           <h2 className="font-serif text-3xl md:text-4xl text-gold mb-8 text-center">Ergebnisse</h2>
+          <VorherNachherRaster paare={ergebnisseKeratin} className="mx-auto mb-6 max-w-5xl" />
           <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="rounded-md border border-white/10 bg-black/15 p-4">
+            <div className="rounded-card bg-surface p-4 shadow-card">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <div className="relative h-56 rounded-md overflow-hidden">
+                  <div className="relative h-56 rounded-control overflow-hidden">
                     <Image src="/ergebnisse/keratin-1-vorher.jpg" alt="Keratin Vorher" fill className="object-cover" />
                   </div>
-                  <p className="mt-2 text-center text-sm text-gold">Vorher</p>
+                  <p className="mt-2 text-center text-sm text-taupe">Vorher</p>
                 </div>
                 <div>
-                  <div className="relative h-56 rounded-md overflow-hidden">
+                  <div className="relative h-56 rounded-control overflow-hidden">
                     <Image src="/ergebnisse/keratin-1-nachher.jpg" alt="Keratin Nachher" fill className="object-cover" />
                   </div>
-                  <p className="mt-2 text-center text-sm text-gold">Nachher</p>
+                  <p className="mt-2 text-center text-sm text-taupe">Nachher</p>
                 </div>
               </div>
             </div>
-            <div className="rounded-md border border-white/10 bg-black/15 p-4">
-              <div className="relative h-56 rounded-md overflow-hidden">
+            <div className="rounded-card bg-surface p-4 shadow-card">
+              <div className="relative h-56 rounded-control overflow-hidden">
                 <Image src="/ergebnisse/keratin-2-nachher.jpg" alt="Keratin Ergebnis" fill className="object-cover" />
               </div>
-              <p className="mt-2 text-center text-sm text-gold">Keratin-Ergebnis</p>
+              <p className="mt-2 text-center text-sm text-taupe">Keratin-Ergebnis</p>
             </div>
           </div>
         </div>
