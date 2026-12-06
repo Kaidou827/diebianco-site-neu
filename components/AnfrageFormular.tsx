@@ -35,6 +35,7 @@
 import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Script from "next/script"
+import FormularBeispiel from "@/components/FormularBeispiel"
 import { FORMULAR_FELDER, FARB_BEHANDLUNGEN, optionWert, type FeldDefinition } from "@/lib/hubspot/schema"
 import { leadWertProxy } from "@/lib/lead-logic"
 import LeadErfolgTracking from "@/components/LeadErfolgTracking"
@@ -902,6 +903,8 @@ export default function AnfrageFormular({
               </button>
               <p className="db-microcopy">Teresa meldet sich in naher Zukunft persönlich bei dir.</p>
 
+              {gewaehlteBehandlung && <FormularBeispiel behandlung={gewaehlteBehandlung} />}
+
               {variante === "standard" && (
                 <div className="db-vertrauen">
                   <p className="db-vertrauen-zitat">„Ich melde mich persönlich bei dir – versprochen."</p>
@@ -1135,6 +1138,11 @@ const stil = `
 .db-cta:hover { filter: brightness(0.96); }
 .db-cta:disabled { opacity: .6; cursor: default; transform: none; }
 .db-microcopy { font-size: 13px; color: var(--db-taupe); text-align: center; margin: 0; }
+.db-beispiel { margin: 4px 0 0; padding: 10px; background: var(--db-weiss); border: 1px solid var(--db-sand); border-radius: var(--db-radius); }
+.db-beispiel-bilder { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 320px; margin: 0 auto; }
+.db-beispiel-bild { position: relative; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; }
+.db-beispiel-marke { position: absolute; left: 6px; bottom: 6px; background: rgba(44,44,44,.75); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+.db-beispiel-text { margin: 8px 0 0; font-size: 13px; color: var(--db-taupe); text-align: center; }
 .db-skip { background: none; border: none; color: var(--db-taupe); cursor: pointer; font-size: 14px; text-decoration: underline; min-height: 44px; }
 .db-aktionen { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
 .db-vertrauen { margin-top: 6px; border-top: 1px solid var(--db-sand); padding-top: 14px; }
