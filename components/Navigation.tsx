@@ -70,7 +70,7 @@ export default function Navigation() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="flex items-center justify-between h-16 md:h-20">
             {/* Logo */}
-            <div className="flex items-center">
+            <div className="flex shrink-0 items-center">
               <Link href="/" className="flex items-center" aria-label="DIE BIANCO - Zur Startseite">
                 <Image
                   src="/element-2.png"
@@ -84,40 +84,46 @@ export default function Navigation() {
             </div>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center space-x-1">
+            <nav className="hidden lg:flex items-center space-x-1 whitespace-nowrap">
               <Link
                 href="/kontakt"
-                className="px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
+                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
               >
                 Kontakt
               </Link>
               <Link
+                href="/ergebnisse"
+                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
+              >
+                Ergebnisse
+              </Link>
+              <Link
                 href="/ueber-uns"
-                className="px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
+                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
               >
                 Über uns
               </Link>
               <Link
                 href="/behandlungen-preise"
-                className="px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
+                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
               >
                 Behandlungen & Preise
               </Link>
               <Link
                 href="/gemeinsam-erleben"
-                className="px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
+                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
               >
                 Empfehlung
               </Link>
               <Link
                 href="/Blog"
-                className="px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
+                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
               >
                 Blog
               </Link>
               <Link
                 href="/jobs"
-                className="px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
+                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
               >
                 Jobs
               </Link>
@@ -131,7 +137,7 @@ export default function Navigation() {
               >
                 {/* Dropdown Button */}
                 <button
-                  className="px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80 flex items-center focus:outline-none"
+                  className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80 flex items-center focus:outline-none"
                   onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                   aria-expanded={isDropdownOpen}
                   aria-haspopup="true"
@@ -189,7 +195,7 @@ export default function Navigation() {
 
             {/* Mobile Menu Button */}
             <button
-              className="md:hidden flex items-center justify-center w-10 h-10 text-white"
+              className="lg:hidden flex items-center justify-center w-10 h-10 text-white"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label={isMenuOpen ? "Menü schließen" : "Menü öffnen"}
             >
@@ -220,7 +226,7 @@ export default function Navigation() {
 
         {/* Completely Redesigned Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden bg-ink/95 fixed inset-0 z-40 flex flex-col overflow-y-auto backdrop-blur-sm">
+          <div className="lg:hidden bg-ink/95 fixed inset-0 z-40 flex flex-col overflow-y-auto backdrop-blur-sm">
             {/* Mobile Menu Header */}
             <div className="flex items-center justify-between p-4 border-b border-white/10">
               <Image
@@ -261,6 +267,13 @@ export default function Navigation() {
                 onClick={() => setIsMenuOpen(false)}
               >
                 <span className="text-lg">Kontakt</span>
+              </Link>
+              <Link
+                href="/ergebnisse"
+                className="flex items-center h-14 px-4 text-white hover:bg-white/10 rounded-lg mb-1 transition-colors"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <span className="text-lg">Ergebnisse</span>
               </Link>
               <Link
                 href="/ueber-uns"

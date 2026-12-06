@@ -231,6 +231,12 @@ export default function GreyBlendingPage() {
               </div>
             </div>
           </div>
+
+          <p className="mt-8 text-center">
+            <Link href="/ergebnisse" className="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
+              Alle Ergebnisse ansehen
+            </Link>
+          </p>
         </div>
       </section>
 
