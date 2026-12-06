@@ -9,7 +9,7 @@ import TerminSektion from "@/components/TerminSektion"
 
 export default function StilberatungPage() {
   return (
-    <div className="bg-[#b4b1aa] text-white">
+    <div className="bg-stone text-white">
       {/* Standardized Navigation Component */}
       <Navigation />
 
@@ -25,7 +25,7 @@ export default function StilberatungPage() {
               {/* \u00AD = weiche Trennstelle: Das Wort bricht nur um, wenn es nicht in die Zeile passt (Handy). */}
               <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white leading-tight mb-6 text-center">
                 STIL{"\u00AD"}
-                <span className="text-[#D4C6A6]">BERATUNG</span>
+                <span className="text-gold">BERATUNG</span>
               </h1>
 
               <div className="flex items-center gap-3 mb-8">
@@ -44,7 +44,7 @@ export default function StilberatungPage() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link
                   href="#kontakt-formular"
-                  className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                  className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
                 >
                   Jetzt Termin vereinbaren
                 </Link>
@@ -55,11 +55,11 @@ export default function StilberatungPage() {
       </section>
 
       {/* Main Content - Completely rebuilt */}
-      <section id="mehr-erfahren" className="py-16 md:py-24 bg-[#b4b1aa]">
+      <section id="mehr-erfahren" className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-8 text-center">
-              Entdecken Sie Ihren <span className="text-[#D4C6A6]">persönlichen Stil</span>
+              Entdecken Sie Ihren <span className="text-gold">persönlichen Stil</span>
             </h2>
             <p className="text-white/80 text-lg mb-12 text-center">
               Unsere Stilberatung geht weit über Modetrends hinaus. Wir helfen Ihnen, einen authentischen Stil zu
@@ -78,7 +78,7 @@ export default function StilberatungPage() {
 
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     1
                   </div>
                   <div>
@@ -91,7 +91,7 @@ export default function StilberatungPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     2
                   </div>
                   <div>
@@ -104,7 +104,7 @@ export default function StilberatungPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     3
                   </div>
                   <div>
@@ -122,7 +122,7 @@ export default function StilberatungPage() {
           {/* Style Categories - New Section */}
           <div className="max-w-5xl mx-auto">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-10 text-center">
-              Unsere <span className="text-[#D4C6A6]">Stilrichtungen</span>
+              Unsere <span className="text-gold">Stilrichtungen</span>
             </h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -238,7 +238,7 @@ export default function StilberatungPage() {
       </section>
 
       {/* Benefits Section */}
-      <section className="py-16 md:py-24 bg-[#b4b1aa]">
+      <section className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center mb-16">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-6">
@@ -251,8 +251,8 @@ export default function StilberatungPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <div className="w-12 h-12 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center mb-4">
-                <Shirt className="w-6 h-6 text-[#D4C6A6]" />
+              <div className="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center mb-4">
+                <Shirt className="w-6 h-6 text-gold" />
               </div>
               <h3 className="text-xl text-white mb-4">Zeitersparnis</h3>
               <p className="text-white/80">
@@ -262,8 +262,8 @@ export default function StilberatungPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <div className="w-12 h-12 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center mb-4">
-                <Palette className="w-6 h-6 text-[#D4C6A6]" />
+              <div className="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center mb-4">
+                <Palette className="w-6 h-6 text-gold" />
               </div>
               <h3 className="text-xl text-white mb-4">Authentischer Ausdruck</h3>
               <p className="text-white/80">
@@ -273,8 +273,8 @@ export default function StilberatungPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <div className="w-12 h-12 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center mb-4">
-                <Sparkles className="w-6 h-6 text-[#D4C6A6]" />
+              <div className="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center mb-4">
+                <Sparkles className="w-6 h-6 text-gold" />
               </div>
               <h3 className="text-xl text-white mb-4">Mehr Selbstbewusstsein</h3>
               <p className="text-white/80">
@@ -283,8 +283,8 @@ export default function StilberatungPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <div className="w-12 h-12 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center mb-4">
-                <Scissors className="w-6 h-6 text-[#D4C6A6]" />
+              <div className="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center mb-4">
+                <Scissors className="w-6 h-6 text-gold" />
               </div>
               <h3 className="text-xl text-white mb-4">Nachhaltiger Kleiderschrank</h3>
               <p className="text-white/80">
@@ -293,8 +293,8 @@ export default function StilberatungPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <div className="w-12 h-12 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center mb-4">
-                <Heart className="w-6 h-6 text-[#D4C6A6]" />
+              <div className="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center mb-4">
+                <Heart className="w-6 h-6 text-gold" />
               </div>
               <h3 className="text-xl text-white mb-4">Harmonisches Gesamtbild</h3>
               <p className="text-white/80">
@@ -303,8 +303,8 @@ export default function StilberatungPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <div className="w-12 h-12 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center mb-4">
-                <Users className="w-6 h-6 text-[#D4C6A6]" />
+              <div className="w-12 h-12 rounded-full bg-gold/20 flex items-center justify-center mb-4">
+                <Users className="w-6 h-6 text-gold" />
               </div>
               <h3 className="text-xl text-white mb-4">Individuelle Beratung</h3>
               <p className="text-white/80">

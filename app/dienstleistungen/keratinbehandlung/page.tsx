@@ -1,6 +1,8 @@
 "use client"
 
 import Image from "next/image"
+import { VorherNachherRaster } from "@/components/landing/VorherNachher"
+import { ergebnisseKeratin } from "@/lib/ergebnisse"
 import Link from "next/link"
 import Navigation from "@/components/Navigation"
 import SiteFooter from "@/components/SiteFooter"
@@ -8,7 +10,7 @@ import TerminSektion from "@/components/TerminSektion"
 
 export default function KeratinbehandlungPage() {
   return (
-    <div className="bg-[#b4b1aa] text-white">
+    <div className="bg-stone text-white">
       {/* Standardized Navigation Component */}
       <Navigation />
 
@@ -24,7 +26,7 @@ export default function KeratinbehandlungPage() {
               {/* \u00AD = weiche Trennstelle: Das Wort bricht nur um, wenn es nicht in die Zeile passt (Handy). */}
               <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl text-white leading-tight mb-6 text-center">
                 KERATIN{"\u00AD"}
-                <span className="text-[#D4C6A6]">BEHANDLUNG</span>
+                <span className="text-gold">BEHANDLUNG</span>
               </h1>
 
               <div className="flex items-center gap-3 mb-8">
@@ -43,7 +45,7 @@ export default function KeratinbehandlungPage() {
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Link
                   href="#kontakt-formular"
-                  className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+                  className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
                 >
                   Jetzt Termin vereinbaren
                 </Link>
@@ -54,11 +56,11 @@ export default function KeratinbehandlungPage() {
       </section>
 
       {/* Main Content */}
-      <section id="mehr-erfahren" className="py-16 md:py-24 bg-[#b4b1aa]">
+      <section id="mehr-erfahren" className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-8 text-center">
-              Für Haar, das <span className="text-[#D4C6A6]">begeistert</span> und überzeugt
+              Für Haar, das <span className="text-gold">begeistert</span> und überzeugt
             </h2>
             <p className="text-white/80 text-lg mb-12 text-center">
               Bei DIE BIANCO verstehen wir, dass gesundes, gepflegtes Haar mehr als nur schön aussieht – es gibt dir
@@ -82,7 +84,7 @@ export default function KeratinbehandlungPage() {
 
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     1
                   </div>
                   <div>
@@ -95,7 +97,7 @@ export default function KeratinbehandlungPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     2
                   </div>
                   <div>
@@ -108,7 +110,7 @@ export default function KeratinbehandlungPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     3
                   </div>
                   <div>
@@ -126,7 +128,7 @@ export default function KeratinbehandlungPage() {
       </section>
 
       {/* Benefits Section */}
-      <section className="py-16 md:py-24 bg-[#a09a93]">
+      <section className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center mb-16">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-6">Die Vorteile unserer Keratinbehandlung</h2>
@@ -138,7 +140,7 @@ export default function KeratinbehandlungPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Seidig glattes Haar</h3>
+              <h3 className="text-xl text-gold mb-4">Seidig glattes Haar</h3>
               <p className="text-white/80">
                 Die Keratinbehandlung glättet widerspenstiges Haar und reduziert Frizz deutlich – für einen
                 langanhaltenden Glättungseffekt.
@@ -146,7 +148,7 @@ export default function KeratinbehandlungPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Intensiver Glanz</h3>
+              <h3 className="text-xl text-gold mb-4">Intensiver Glanz</h3>
               <p className="text-white/80">
                 Dein Haar erhält einen beeindruckenden, natürlichen Glanz, der die Haarfarbe lebendiger und brillanter
                 erscheinen lässt.
@@ -154,7 +156,7 @@ export default function KeratinbehandlungPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Strukturverbesserung</h3>
+              <h3 className="text-xl text-gold mb-4">Strukturverbesserung</h3>
               <p className="text-white/80">
                 Die Behandlung repariert geschädigtes Haar von innen heraus und stärkt die Haarstruktur für mehr
                 Widerstandsfähigkeit.
@@ -162,7 +164,7 @@ export default function KeratinbehandlungPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Zeitersparnis</h3>
+              <h3 className="text-xl text-gold mb-4">Zeitersparnis</h3>
               <p className="text-white/80">
                 Dein tägliches Styling wird deutlich einfacher und schneller – für mehr Zeit am Morgen und perfektes
                 Haar den ganzen Tag.
@@ -173,31 +175,32 @@ export default function KeratinbehandlungPage() {
       </section>
 
       {/* Ergebnisse Vorher/Nachher */}
-      <section className="py-16 bg-[#b4b1aa]">
+      <section className="py-16 bg-stone">
         <div className="container mx-auto px-4 md:px-6">
-          <h2 className="font-serif text-3xl md:text-4xl text-[#D4C6A6] mb-8 text-center">Ergebnisse</h2>
+          <h2 className="font-serif text-3xl md:text-4xl text-gold mb-8 text-center">Ergebnisse</h2>
+          <VorherNachherRaster paare={ergebnisseKeratin} className="mx-auto mb-6 max-w-5xl" />
           <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="rounded-md border border-white/10 bg-black/15 p-4">
+            <div className="rounded-card bg-surface p-4 shadow-card">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <div className="relative h-56 rounded-md overflow-hidden">
+                  <div className="relative h-56 rounded-control overflow-hidden">
                     <Image src="/ergebnisse/keratin-1-vorher.jpg" alt="Keratin Vorher" fill className="object-cover" />
                   </div>
-                  <p className="mt-2 text-center text-sm text-[#D4C6A6]">Vorher</p>
+                  <p className="mt-2 text-center text-sm text-taupe">Vorher</p>
                 </div>
                 <div>
-                  <div className="relative h-56 rounded-md overflow-hidden">
+                  <div className="relative h-56 rounded-control overflow-hidden">
                     <Image src="/ergebnisse/keratin-1-nachher.jpg" alt="Keratin Nachher" fill className="object-cover" />
                   </div>
-                  <p className="mt-2 text-center text-sm text-[#D4C6A6]">Nachher</p>
+                  <p className="mt-2 text-center text-sm text-taupe">Nachher</p>
                 </div>
               </div>
             </div>
-            <div className="rounded-md border border-white/10 bg-black/15 p-4">
-              <div className="relative h-56 rounded-md overflow-hidden">
+            <div className="rounded-card bg-surface p-4 shadow-card">
+              <div className="relative h-56 rounded-control overflow-hidden">
                 <Image src="/ergebnisse/keratin-2-nachher.jpg" alt="Keratin Ergebnis" fill className="object-cover" />
               </div>
-              <p className="mt-2 text-center text-sm text-[#D4C6A6]">Keratin-Ergebnis</p>
+              <p className="mt-2 text-center text-sm text-taupe">Keratin-Ergebnis</p>
             </div>
           </div>
         </div>

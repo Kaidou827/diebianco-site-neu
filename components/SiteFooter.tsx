@@ -4,9 +4,9 @@ import CookieEinstellungenLink from "@/components/CookieEinstellungenLink"
 
 export default function SiteFooter() {
   return (
-    <footer className="bg-[#2C2C2C] text-white relative overflow-hidden">
-      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#D4C6A6]/30 to-transparent" />
-      <div className="absolute top-0 right-0 w-1/3 h-full bg-[#D4C6A6]/3 -skew-x-12 transform origin-top-right opacity-30" />
+    <footer className="bg-ink text-white relative overflow-hidden">
+      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-gold/30 to-transparent" />
+      <div className="absolute top-0 right-0 w-1/3 h-full bg-gold/3 -skew-x-12 transform origin-top-right opacity-30" />
 
       <div className="container mx-auto px-4 md:px-6 py-16 md:py-20 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
@@ -20,14 +20,14 @@ export default function SiteFooter() {
                 className="h-full w-auto object-contain"
               />
             </div>
-            <div className="w-12 h-px bg-gradient-to-r from-[#D4C6A6] to-transparent mt-2" />
+            <div className="w-12 h-px bg-gradient-to-r from-gold to-transparent mt-2" />
             <p className="text-white/70 leading-relaxed mb-6">
               Ihr exklusiver Rückzugsort für authentische Schönheit und ungestörte Momente der Pflege und Entspannung.
             </p>
           </div>
 
           <div className="md:col-span-3 md:col-start-6">
-            <h3 className="font-serif text-lg mb-4 text-[#D4C6A6]">Kontakt</h3>
+            <h3 className="font-serif text-lg mb-4 text-gold">Kontakt</h3>
             <address className="not-italic text-white/70 space-y-3">
               <p>Siedlung Egelsberg 1, 47802 Krefeld</p>
               <p>
@@ -44,7 +44,7 @@ export default function SiteFooter() {
           </div>
 
           <div className="md:col-span-3 md:col-start-10">
-            <h3 className="font-serif text-lg mb-4 text-[#D4C6A6]">Öffnungszeiten</h3>
+            <h3 className="font-serif text-lg mb-4 text-gold">Öffnungszeiten</h3>
             <div className="text-white/70 space-y-2">
               {openingHours.map((entry) => (
                 <p key={entry.day}>
@@ -60,17 +60,17 @@ export default function SiteFooter() {
           <div className="flex flex-col md:flex-row justify-between items-center">
             <p className="text-white/50 text-sm">© {new Date().getFullYear()} DIE BIANCO. Alle Rechte vorbehalten.</p>
             <div className="flex gap-6 mt-4 md:mt-0">
-              <a href="/impressum" className="text-white/50 text-sm hover:text-[#D4C6A6] transition-colors">
+              <a href="/impressum" className="text-white/50 text-sm hover:text-gold transition-colors">
                 Impressum
               </a>
-              <a href="/datenschutz" className="text-white/50 text-sm hover:text-[#D4C6A6] transition-colors">
+              <a href="/datenschutz" className="text-white/50 text-sm hover:text-gold transition-colors">
                 Datenschutz
               </a>
-              <CookieEinstellungenLink className="text-white/50 text-sm hover:text-[#D4C6A6] transition-colors" />
-              <a href="/jobs" className="text-white/50 text-sm hover:text-[#D4C6A6] transition-colors">
+              <CookieEinstellungenLink className="text-white/50 text-sm hover:text-gold transition-colors" />
+              <a href="/jobs" className="text-white/50 text-sm hover:text-gold transition-colors">
                 Jobs
               </a>
-              <a href="/mentoring" className="text-white/50 text-sm hover:text-[#D4C6A6] transition-colors">
+              <a href="/mentoring" className="text-white/50 text-sm hover:text-gold transition-colors">
                 Mentoring
               </a>
             </div>

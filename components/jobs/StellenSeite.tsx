@@ -49,7 +49,7 @@ export default function StellenSeite({ stelle }: { stelle: Stelle }) {
       />
       <Navigation />
 
-      <main className="bg-white text-[#2C2C2C]">
+      <main className="bg-white text-ink">
         {/* 1) HERO */}
         <section className="relative min-h-[62vh] w-full">
           <Image src={HERO_IMG} alt="DIE BIANCO – Friseursalon in Krefeld" fill priority sizes="100vw" className="object-cover" />
@@ -67,7 +67,7 @@ export default function StellenSeite({ stelle }: { stelle: Stelle }) {
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
                 href="#bewerben"
-                className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#C6A15B] to-[#B8863D] px-6 py-4 text-base font-bold text-white shadow-xl"
+                className="inline-flex items-center justify-center rounded-full bg-gold px-6 py-4 text-base font-bold text-ink hover:bg-gold/85"
               >
                 Jetzt bewerben – 2 Minuten
               </a>
@@ -79,7 +79,7 @@ export default function StellenSeite({ stelle }: { stelle: Stelle }) {
         </section>
 
         {/* 2) FORMULAR */}
-        <section className="bg-[#F5F1E8] px-4 py-10">
+        <section className="bg-surface px-4 py-10">
           <div className="mx-auto max-w-2xl">
             <h2 className="mb-5 text-center font-serif text-2xl">In 2 Minuten bewerben</h2>
             <BewerbungFormular stelle={stelle} />
@@ -93,7 +93,7 @@ export default function StellenSeite({ stelle }: { stelle: Stelle }) {
             <ul className="space-y-4">
               {erwartet.map((t) => (
                 <li key={t} className="flex gap-3">
-                  <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#B8863D]" aria-hidden="true" />
+                  <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-ink" aria-hidden="true" />
                   <span className="text-[#3a3a3a]">{t}</span>
                 </li>
               ))}
@@ -102,13 +102,13 @@ export default function StellenSeite({ stelle }: { stelle: Stelle }) {
         </section>
 
         {/* 4) DAS BRINGST DU MIT */}
-        <section className="bg-[#F5F1E8] px-4 py-12">
+        <section className="bg-surface px-4 py-12">
           <div className="mx-auto max-w-2xl">
             <h2 className="mb-6 font-serif text-2xl md:text-3xl">Das bringst du mit</h2>
             <ul className="space-y-4">
               {inhalt.bringst.map((t) => (
                 <li key={t} className="flex gap-3">
-                  <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#B8863D]" aria-hidden="true" />
+                  <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-gold hover:bg-gold/85" aria-hidden="true" />
                   <span className="text-[#3a3a3a]">{t}</span>
                 </li>
               ))}
@@ -130,13 +130,13 @@ export default function StellenSeite({ stelle }: { stelle: Stelle }) {
         </section>
 
         {/* 6) SO LÄUFT DEINE BEWERBUNG */}
-        <section className="bg-[#F5F1E8] px-4 py-12">
+        <section className="bg-surface px-4 py-12">
           <div className="mx-auto max-w-2xl">
             <h2 className="mb-6 font-serif text-2xl md:text-3xl">So läuft deine Bewerbung</h2>
             <ol className="space-y-5">
               {schritte.map((t, i) => (
                 <li key={t} className="flex gap-4">
-                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-[#B8863D] font-bold text-white">
+                  <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gold font-bold text-ink hover:bg-gold/85">
                     {i + 1}
                   </span>
                   <span className="pt-1 text-[#3a3a3a]">{t}</span>
@@ -154,11 +154,11 @@ export default function StellenSeite({ stelle }: { stelle: Stelle }) {
             <div className="flex flex-col items-center gap-3">
               <a
                 href="#bewerben"
-                className="inline-flex items-center justify-center rounded-full bg-gradient-to-r from-[#C6A15B] to-[#B8863D] px-8 py-4 text-base font-bold text-white shadow-xl"
+                className="inline-flex items-center justify-center rounded-full bg-gold px-8 py-4 text-base font-bold text-ink hover:bg-gold/85"
               >
                 Jetzt bewerben
               </a>
-              <a href={waLink} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-[#B8863D] underline underline-offset-4">
+              <a href={waLink} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-ink underline underline-offset-4">
                 Oder direkt per WhatsApp schreiben
               </a>
             </div>

@@ -23,16 +23,16 @@ export default async function JobsDankePage({
   return (
     <>
       <Navigation />
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#F5F1E8] px-4 py-16 pt-28 text-[#2C2C2C]">
-        <section className="w-full max-w-xl rounded-2xl border border-[#E4DCC9] bg-white p-8 text-center md:p-12">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-[#B8863D] text-2xl text-white">
+      <main className="flex min-h-[70vh] items-center justify-center bg-surface px-4 py-16 pt-28 text-ink">
+        <section className="w-full max-w-xl rounded-2xl border border-line bg-white p-8 text-center md:p-12">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-gold text-2xl text-ink hover:bg-gold/85">
             ✓
           </div>
           <h1 className="font-serif text-3xl md:text-4xl">Danke, deine Bewerbung ist da!</h1>
           <p className="mt-4 text-[#3a3a3a]">
             Teresa schaut sich deine Angaben persönlich an und meldet sich innerhalb von 2 Werktagen bei dir. Du willst
             schon mal mehr zeigen? Schick Fotos deiner Arbeiten oder deinen Lebenslauf per WhatsApp oder an{" "}
-            <a href="mailto:businessdiebianco@gmail.com" className="text-[#B8863D] underline underline-offset-2">
+            <a href="mailto:businessdiebianco@gmail.com" className="text-ink underline underline-offset-2">
               businessdiebianco@gmail.com
             </a>
             .
@@ -46,7 +46,7 @@ export default async function JobsDankePage({
             >
               Fotos/Lebenslauf per WhatsApp schicken
             </a>
-            <Link href="/" className="text-sm font-semibold text-[#B8863D] underline underline-offset-4">
+            <Link href="/" className="text-sm font-semibold text-ink underline underline-offset-4">
               Zurück zur Startseite
             </Link>
           </div>

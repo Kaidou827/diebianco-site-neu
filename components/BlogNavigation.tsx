@@ -10,7 +10,7 @@ export default function BlogNavigation() {
 
   return (
     <>
-      <header className="border-b border-[#2C2C2C]/10 bg-[rgba(44,44,44,1)] sticky top-0 z-50 py-2">
+      <header className="border-b border-ink/10 bg-[rgba(44,44,44,1)] sticky top-0 z-50 py-2">
         <div className="flex items-center justify-between mx-6 md:mx-14">
           
           {/* Logo */}
@@ -29,13 +29,13 @@ export default function BlogNavigation() {
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center text-sm text-center space-x-6 mx-auto">
-            <Link href="/Blog" className="text-white hover:text-[#d4c6a6] transition-colors">
+            <Link href="/Blog" className="text-white hover:text-gold transition-colors">
               Home
             </Link>
-            <Link href="/Blog/articles" className="text-white hover:text-[#d4c6a6] transition-colors">
+            <Link href="/Blog/articles" className="text-white hover:text-gold transition-colors">
               Artikeln
             </Link>
-            <Link href="/ueber-uns" className="text-white hover:text-[#d4c6a6] transition-colors">
+            <Link href="/ueber-uns" className="text-white hover:text-gold transition-colors">
               Über Uns
             </Link>
           </nav>

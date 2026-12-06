@@ -11,7 +11,7 @@ import KontaktStickyBar from "@/components/kontakt/KontaktStickyBar"
 
 export default function BlondSpezialistenPage() {
   return (
-    <div className="bg-[#b4b1aa] text-white pb-24 md:pb-0">
+    <div className="bg-stone text-white pb-24 md:pb-0">
       {/* Standardized Navigation Component */}
       <Navigation />
 
@@ -24,7 +24,7 @@ export default function BlondSpezialistenPage() {
         <div className="container mx-auto px-4 md:px-6 relative z-10">
           <div className="max-w-2xl mx-auto text-center">
             <h1 className="font-serif text-3xl md:text-5xl tracking-tight leading-tight">
-              Blond-Spezialistin <span className="text-[#D4C6A6]">in Krefeld</span>
+              Blond-Spezialistin <span className="text-gold">in Krefeld</span>
             </h1>
             <p className="mt-3 text-lg text-white/85">
               Von kühlem Platin bis warmem Honig. Unverbindlich anfragen, Teresa berät dich persönlich.
@@ -34,7 +34,7 @@ export default function BlondSpezialistenPage() {
 
           <div
             id="kontakt-formular"
-            className="scroll-mt-24 mx-auto mt-6 max-w-2xl rounded-2xl bg-[#F5F1E8] p-5 md:p-8 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)] ring-1 ring-black/5"
+            className="scroll-mt-24 mx-auto mt-6 max-w-2xl rounded-2xl bg-surface p-5 md:p-8 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)] ring-1 ring-black/5"
           >
             <AnfrageFormular
               variante="standard"
@@ -66,11 +66,11 @@ export default function BlondSpezialistenPage() {
       </section>
 
       {/* Main Content */}
-      <section id="mehr-erfahren" className="py-16 md:py-24 bg-[#b4b1aa]">
+      <section id="mehr-erfahren" className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-8 text-center">
-              Für ein Blond, das <span className="text-[#D4C6A6]">begeistert</span>
+              Für ein Blond, das <span className="text-gold">begeistert</span>
             </h2>
             <p className="text-white/80 text-lg mb-6 text-center">
               Bei DIE BIANCO verstehen wir die Kunst des perfekten Blonds. Jede Nuance wird individuell auf deinen Typ
@@ -94,7 +94,7 @@ export default function BlondSpezialistenPage() {
 
               <div className="space-y-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     1
                   </div>
                   <div>
@@ -107,7 +107,7 @@ export default function BlondSpezialistenPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     2
                   </div>
                   <div>
@@ -120,7 +120,7 @@ export default function BlondSpezialistenPage() {
                 </div>
 
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-[#D4C6A6]/20 flex items-center justify-center text-[#D4C6A6]">
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold">
                     3
                   </div>
                   <div>
@@ -138,7 +138,7 @@ export default function BlondSpezialistenPage() {
       </section>
 
       {/* Benefits Section */}
-      <section className="py-16 md:py-24 bg-[#a09a93]">
+      <section className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center mb-16">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-6">
@@ -152,7 +152,7 @@ export default function BlondSpezialistenPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Perfekte Nuancierung</h3>
+              <h3 className="text-xl text-gold mb-4">Perfekte Nuancierung</h3>
               <p className="text-white/80">
                 Von kühlem Aschblond bis zu warmem Goldblond – wir finden die Nuance, die perfekt zu deinem Teint und
                 Stil passt.
@@ -160,7 +160,7 @@ export default function BlondSpezialistenPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Gesundes Haar</h3>
+              <h3 className="text-xl text-gold mb-4">Gesundes Haar</h3>
               <p className="text-white/80">
                 Durch schonende Techniken und hochwertige Produkte bleibt dein Haar trotz Blondierung gesund und
                 glänzend.
@@ -168,7 +168,7 @@ export default function BlondSpezialistenPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Natürliche Ergebnisse</h3>
+              <h3 className="text-xl text-gold mb-4">Natürliche Ergebnisse</h3>
               <p className="text-white/80">
                 Mit verschiedenen Techniken wie Balayage oder Foiling kreieren wir natürlich wirkende, mehrdimensionale
                 Blondtöne.
@@ -176,7 +176,7 @@ export default function BlondSpezialistenPage() {
             </div>
 
             <div className="bg-black/20 backdrop-blur-sm rounded-xl p-8 border border-white/20">
-              <h3 className="text-xl text-[#D4C6A6] mb-4">Individuelle Pflege</h3>
+              <h3 className="text-xl text-gold mb-4">Individuelle Pflege</h3>
               <p className="text-white/80">
                 Du erhältst eine auf dein Blond abgestimmte Pflegeroutine, damit deine Farbe lange strahlend bleibt.
               </p>
@@ -185,9 +185,9 @@ export default function BlondSpezialistenPage() {
         </div>
       </section>
 
-      <section className="py-16 md:py-24 bg-[#b4b1aa]">
+      <section className="py-16 md:py-24 bg-stone">
         <div className="container mx-auto px-4">
-          <h2 className="font-serif text-3xl md:text-4xl text-[#D4C6A6] mb-10 text-center">Unsere Ergebnisse</h2>
+          <h2 className="font-serif text-3xl md:text-4xl text-gold mb-10 text-center">Unsere Ergebnisse</h2>
 
           <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-md border border-white/10 bg-black/15 p-4">
@@ -196,13 +196,13 @@ export default function BlondSpezialistenPage() {
                   <div className="relative h-52 rounded-md overflow-hidden">
                     <Image src="/ergebnisse/blond-2-vorher.jpg" alt="Blond Vorher" fill className="object-cover" />
                   </div>
-                  <p className="mt-2 text-center text-sm text-[#D4C6A6]">Vorher</p>
+                  <p className="mt-2 text-center text-sm text-gold">Vorher</p>
                 </div>
                 <div>
                   <div className="relative h-52 rounded-md overflow-hidden">
                     <Image src="/ergebnisse/blond-2-nachher.jpg" alt="Blond Nachher" fill className="object-cover" />
                   </div>
-                  <p className="mt-2 text-center text-sm text-[#D4C6A6]">Nachher</p>
+                  <p className="mt-2 text-center text-sm text-gold">Nachher</p>
                 </div>
               </div>
             </div>
@@ -211,17 +211,17 @@ export default function BlondSpezialistenPage() {
               <div className="relative h-52 rounded-md overflow-hidden">
                 <Image src="/ergebnisse/blond-1-nachher.jpg" alt="Blond Ergebnis" fill className="object-cover" />
               </div>
-              <p className="mt-2 text-center text-sm text-[#D4C6A6]">Blond-Ergebnis</p>
+              <p className="mt-2 text-center text-sm text-gold">Blond-Ergebnis</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="pb-4 md:pb-8 bg-[#b4b1aa]">
+      <section className="pb-4 md:pb-8 bg-stone">
         <div className="container mx-auto px-4">
           <p className="text-center text-white/80">
             Auch interessant:{" "}
-            <Link href="/dienstleistungen/grey-blending" className="text-[#D4C6A6] hover:text-white transition-colors">
+            <Link href="/dienstleistungen/grey-blending" className="text-gold hover:text-white transition-colors">
               Grey Blending
             </Link>
           </p>
@@ -230,14 +230,14 @@ export default function BlondSpezialistenPage() {
 
 
       {/* Abschluss: zurück zum Formular oben (nur EIN Formular je Seite). */}
-      <section className="py-14 bg-[#b4b1aa] relative overflow-hidden">
+      <section className="py-14 bg-stone relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
         <div className="container mx-auto px-4 md:px-6 text-center">
           <h2 className="font-serif text-2xl md:text-3xl text-white mb-3">Bereit für dein Blond?</h2>
           <p className="text-white/80 mb-6">Unverbindlich in unter einer Minute – Teresa meldet sich persönlich.</p>
           <Link
             href="#kontakt-formular"
-            className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#D4C6A6] to-[#B8A082] rounded-full hover:from-[#B8A082] hover:to-[#D4C6A6] hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#D4C6A6]/50 focus:ring-offset-2 shadow-lg"
+            className="inline-flex justify-center items-center px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
           >
             Blond-Termin anfragen
           </Link>
