@@ -67,6 +67,9 @@ export default function SiteFooter() {
                 Datenschutz
               </a>
               <CookieEinstellungenLink className="text-white/50 text-sm hover:text-gold transition-colors" />
+              <a href="/ergebnisse" className="text-white/50 text-sm hover:text-gold transition-colors">
+                Ergebnisse
+              </a>
               <a href="/jobs" className="text-white/50 text-sm hover:text-gold transition-colors">
                 Jobs
               </a>

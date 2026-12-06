@@ -1,4 +1,5 @@
 import Image from "next/image"
+import Link from "next/link"
 import type { ReactNode } from "react"
 
 export type VorherNachherPaar = { vorher: string; nachher: string; alt?: string }
@@ -45,12 +46,15 @@ export default function VorherNachher({
   text,
   paare,
   davor,
+  alleLink = true,
 }: {
   titel?: string
   text?: string
   paare: VorherNachherPaar[]
   /** optional vor dem Raster, z. B. ein Ergebnis-Video */
   davor?: ReactNode
+  /** Link „Alle Ergebnisse ansehen“ unter dem Raster (aus auf /ergebnisse selbst) */
+  alleLink?: boolean
 }) {
   return (
     <section className={`pb-14 mx-auto ${paare.length === 1 ? "max-w-3xl" : "max-w-5xl"}`}>
@@ -58,6 +62,13 @@ export default function VorherNachher({
       {text && <p className="mt-2 text-center text-white/85">{text}</p>}
       {davor && <div className="mt-6">{davor}</div>}
       <VorherNachherRaster paare={paare} className="mt-6" />
+      {alleLink && (
+        <p className="mt-6 text-center">
+          <Link href="/ergebnisse" className="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
+            Alle Ergebnisse ansehen
+          </Link>
+        </p>
+      )}
     </section>
   )
 }

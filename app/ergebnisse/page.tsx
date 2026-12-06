@@ -25,10 +25,10 @@ export default function ErgebnissePage() {
           <GoogleBewertung className="mt-4" />
         </section>
 
-        <VorherNachher titel="Grey Blending" paare={ergebnisseGreyBlending} davor={<ErgebnisVideo {...videoGreyBlending} />} />
-        <VorherNachher titel="Keratinbehandlung" paare={ergebnisseKeratin} />
-        <VorherNachher titel="Blond" paare={ergebnisseBlond} />
-        <VorherNachher titel="Farbe und Schnitt" paare={ergebnisseWeitere} />
+        <VorherNachher titel="Grey Blending" paare={ergebnisseGreyBlending} alleLink={false} davor={<ErgebnisVideo {...videoGreyBlending} />} />
+        <VorherNachher titel="Keratinbehandlung" paare={ergebnisseKeratin} alleLink={false} />
+        <VorherNachher titel="Blond" paare={ergebnisseBlond} alleLink={false} />
+        <VorherNachher titel="Farbe und Schnitt" paare={ergebnisseWeitere} alleLink={false} />
 
         <KundinnenStimmen />
 

@@ -203,6 +203,12 @@ export default function KeratinbehandlungPage() {
               <p className="mt-2 text-center text-sm text-taupe">Keratin-Ergebnis</p>
             </div>
           </div>
+
+          <p className="mt-8 text-center">
+            <Link href="/ergebnisse" className="text-white underline underline-offset-4 decoration-white/40 hover:decoration-white">
+              Alle Ergebnisse ansehen
+            </Link>
+          </p>
         </div>
       </section>
 
