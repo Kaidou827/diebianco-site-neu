@@ -1,6 +1,9 @@
 "use client"
 
 import Image from "next/image"
+import { VorherNachherRaster } from "@/components/landing/VorherNachher"
+import ErgebnisVideo from "@/components/landing/ErgebnisVideo"
+import { ergebnisseGreyBlending, videoGreyBlending } from "@/lib/ergebnisse"
 import Link from "next/link"
 import Navigation from "@/components/Navigation"
 import { ArrowRight } from "lucide-react"
@@ -180,47 +183,49 @@ export default function GreyBlendingPage() {
         <div className="container mx-auto px-4">
           <h2 className="font-serif text-3xl md:text-4xl text-gold mb-10 text-center">Unsere Ergebnisse</h2>
 
-          <div className="max-w-6xl mx-auto space-y-6">
-            <div className="rounded-md border border-white/10 bg-black/15 p-4">
-              <p className="text-gold text-sm mb-3">Grey Blending · Vorher / Nachher</p>
+          <div className="max-w-5xl mx-auto space-y-6">
+            <ErgebnisVideo {...videoGreyBlending} />
+            <VorherNachherRaster paare={ergebnisseGreyBlending} />
+            <div className="rounded-card bg-surface p-4 shadow-card">
+              <p className="text-taupe text-sm mb-3">Grey Blending · Vorher / Nachher</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <div className="relative h-60 rounded-md overflow-hidden">
+                  <div className="relative h-60 rounded-control overflow-hidden">
                     <Image src="/ergebnisse/grey-blending-1-vorher.jpg" alt="Grey Blending Vorher" fill className="object-cover" />
                   </div>
-                  <p className="mt-2 text-center text-sm text-gold">Vorher</p>
+                  <p className="mt-2 text-center text-sm text-taupe">Vorher</p>
                 </div>
                 <div>
-                  <div className="relative h-60 rounded-md overflow-hidden">
+                  <div className="relative h-60 rounded-control overflow-hidden">
                     <Image src="/ergebnisse/grey-blending-1-nachher.jpg" alt="Grey Blending Nachher" fill className="object-cover" />
                   </div>
-                  <p className="mt-2 text-center text-sm text-gold">Nachher</p>
+                  <p className="mt-2 text-center text-sm text-taupe">Nachher</p>
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="rounded-md border border-white/10 bg-black/15 p-4">
-                <div className="relative h-60 rounded-md overflow-hidden">
+              <div className="rounded-card bg-surface p-4 shadow-card">
+                <div className="relative h-60 rounded-control overflow-hidden">
                   <Image src="/ergebnisse/grey-blending-2-nachher.jpg" alt="Look B Nachher" fill className="object-cover" />
                 </div>
-                <p className="mt-3 text-sm text-white/90">
+                <p className="mt-3 text-sm text-taupe">
                   Weiches, natürliches Grey Blending – pflegeleicht und mit langen Farbintervallen.
                 </p>
               </div>
-              <div className="rounded-md border border-white/10 bg-black/15 p-4">
-                <div className="relative h-60 rounded-md overflow-hidden">
+              <div className="rounded-card bg-surface p-4 shadow-card">
+                <div className="relative h-60 rounded-control overflow-hidden">
                   <Image src="/ergebnisse/grey-blending-3-nachher.jpg" alt="Look C Nachher" fill className="object-cover" />
                 </div>
-                <p className="mt-3 text-sm text-white/90">
+                <p className="mt-3 text-sm text-taupe">
                   Harmonischer Grau-Blond-Übergang mit lebendigem Glanz und Struktur.
                 </p>
               </div>
-              <div className="rounded-md border border-white/10 bg-black/15 p-4">
-                <div className="relative h-60 rounded-md overflow-hidden">
+              <div className="rounded-card bg-surface p-4 shadow-card">
+                <div className="relative h-60 rounded-control overflow-hidden">
                   <Image src="/ergebnisse/grey-blending-4-nachher.jpg" alt="Look D Nachher" fill className="object-cover" />
                 </div>
-                <p className="mt-3 text-sm text-white/90">
+                <p className="mt-3 text-sm text-taupe">
                   Dimensioniertes Grey Blending mit viel Bewegung und modernem Finish.
                 </p>
               </div>
