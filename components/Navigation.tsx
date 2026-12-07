@@ -234,7 +234,10 @@ export default function Navigation() {
     "inline-flex items-center justify-center rounded-full bg-gold font-semibold text-ink transition-colors hover:bg-gold/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-ink py-4">
+    <header
+      // offenes Handy-Menü liegt über Sticky-Leiste (z-70) und Anruf-Hinweis (z-80) der Zielseiten
+      className={`sticky top-0 border-b border-white/10 bg-ink py-4 ${menueOffen ? "z-[90]" : "z-50"}`}
+    >
       <div className="container mx-auto px-4 md:px-6">
         <div className="flex h-16 items-center justify-between md:h-20">
           <div className="flex shrink-0 items-center">
