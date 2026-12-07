@@ -1,360 +1,434 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
-import { ChevronDown, Palette, Scissors, Sparkles, Feather, ShoppingBag, Eye } from "lucide-react"
+import { ChevronDown, Phone } from "lucide-react"
+import { salonTelefon, salonTelefonHref } from "@/lib/site-info"
+import { useGeoeffnet } from "@/components/kontakt/useGeoeffnet"
 
-export default function Navigation() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
-  const [isServicesOpen, setIsServicesOpen] = useState(false)
-  const dropdownRef = useRef<HTMLDivElement>(null)
-  const dropdownContainerRef = useRef<HTMLDivElement>(null)
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null)
+/*
+ * Hauptmenü (aufgeräumt am 07.12.2026).
+ *
+ * Reihenfolge nach der anonymen Zählung (30.11.–06.12.): nach /kontakt werden
+ * „Behandlungen & Preise“ (52), Startseite (49) und „Über uns“ (18) am meisten
+ * aufgerufen, danach einzelne Leistungen (Schnitt 11, Grey Blending 10, Keratin 10).
+ * Blog, Empfehlung und Jobs tauchen in den meistbesuchten Seiten nicht auf und
+ * wandern deshalb ins Untermenü „Salon“.
+ *
+ * Bedingte Logik:
+ * - „Termin anfragen“ scrollt sanft zum Formular, wenn die Seite eins hat
+ *   (#kontakt-formular), sonst geht es zu /kontakt#kontakt-formular.
+ * - Der Anruf-Knopf im Handy-Menü erscheint nur während der Öffnungszeiten.
+ * - Der aktuelle Menüpunkt (und das Untermenü, in dem er liegt) ist markiert.
+ * - Auf der Danke-Seite nach dem Absenden fehlt der Termin-Knopf.
+ * Die Zählung der Termin-Klicks läuft über data-messung="klick_termin"
+ * (components/KlickTracking.tsx), der Anruf-Link über tel:.
+ */
+
+type Eintrag = { name: string; href: string; zusatz?: string }
+
+const leistungen: { gruppe: string; eintraege: Eintrag[] }[] = [
+  {
+    gruppe: "Haare",
+    eintraege: [
+      { name: "Grey Blending", href: "/dienstleistungen/grey-blending", zusatz: "Graue Haare weich einbinden" },
+      { name: "Schnitt & Styling", href: "/dienstleistungen/schnitttechniken", zusatz: "Schnitttechniken" },
+      { name: "Blond & Balayage", href: "/dienstleistungen/blond-spezialisten", zusatz: "Strähnen, Blondierung" },
+      { name: "Keratinbehandlung", href: "/dienstleistungen/keratinbehandlung", zusatz: "Glatt und glänzend" },
+    ],
+  },
+  {
+    gruppe: "Beratung",
+    eintraege: [
+      { name: "Farbtypologie", href: "/dienstleistungen/farbtypologie" },
+      { name: "Stilberatung", href: "/dienstleistungen/stilberatung" },
+      { name: "Hautdiagnostik", href: "/dienstleistungen/hautdiagnostik" },
+    ],
+  },
+]
+
+const salon: Eintrag[] = [
+  { name: "Über uns", href: "/ueber-uns" },
+  { name: "Empfehlung", href: "/gemeinsam-erleben" },
+  { name: "Blog", href: "/Blog" },
+  { name: "Jobs", href: "/jobs" },
+]
+
+const alleLeistungen = leistungen.flatMap((g) => g.eintraege)
+
+function istAktiv(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(href + "/")
+}
+
+/** Die Seite hat ein eigenes Anfrage-Formular? Dann scrollt der Knopf dorthin. */
+function useHatFormular(pathname: string) {
+  const [hat, setHat] = useState(false)
+  useEffect(() => {
+    setHat(Boolean(document.getElementById("kontakt-formular")))
+  }, [pathname])
+  return hat
+}
+
+function TerminKnopf({
+  hatFormular,
+  className,
+  onKlick,
+}: {
+  hatFormular: boolean
+  className: string
+  onKlick?: () => void
+}) {
+  return (
+    <Link
+      href={hatFormular ? "#kontakt-formular" : "/kontakt#kontakt-formular"}
+      data-messung="klick_termin"
+      className={className}
+      onClick={(e) => {
+        onKlick?.()
+        if (hatFormular) {
+          e.preventDefault()
+          // kurz warten, bis das Handy-Menü zu ist und die Seite wieder scrollt
+          setTimeout(() => {
+            document.getElementById("kontakt-formular")?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }, 30)
+        }
+      }}
+    >
+      Termin anfragen
+    </Link>
+  )
+}
+
+/** Desktop-Untermenü: öffnet bei Hover und Klick, schließt mit Esc und Klick außerhalb. */
+function Untermenue({
+  titel,
+  aktiv,
+  breit,
+  children,
+}: {
+  titel: string
+  aktiv: boolean
+  breit?: boolean
+  children: React.ReactNode
+}) {
+  const [offen, setOffen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pathname = usePathname()
 
-  // Function to handle opening the dropdown
-  const openDropdown = () => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current)
-      timeoutRef.current = null
-    }
-    setIsDropdownOpen(true)
-  }
-
-  // Function to handle closing the dropdown with delay
-  const closeDropdown = () => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current)
-    }
-
-    timeoutRef.current = setTimeout(() => {
-      setIsDropdownOpen(false)
-    }, 400) // 800ms delay before closing
-  }
-
-  // Clean up timeout on unmount
+  useEffect(() => setOffen(false), [pathname])
   useEffect(() => {
-    return () => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current)
-      }
+    if (!offen) return
+    const weg = (e: MouseEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOffen(false)
     }
-  }, [])
-
-  // Services data for the dropdown with icons
-  const services = [
-    { name: "Farbtypologie", href: "/dienstleistungen/farbtypologie", icon: <Palette className="w-5 h-5" /> },
-    { name: "Schnitttechniken", href: "/dienstleistungen/schnitttechniken", icon: <Scissors className="w-5 h-5" /> },
-    {
-      name: "Blond-Spezialisten",
-      href: "/dienstleistungen/blond-spezialisten",
-      icon: <Sparkles className="w-5 h-5" />,
-    },
-    {
-      name: "Grey Blending",
-      href: "/dienstleistungen/grey-blending",
-      icon: <Sparkles className="w-5 h-5" />,
-    },
-    { name: "Keratinbehandlung", href: "/dienstleistungen/keratinbehandlung", icon: <Feather className="w-5 h-5" /> },
-    { name: "Stilberatung", href: "/dienstleistungen/stilberatung", icon: <ShoppingBag className="w-5 h-5" /> },
-    { name: "Hautdiagnostik", href: "/dienstleistungen/hautdiagnostik", icon: <Eye className="w-5 h-5" /> },
-  ]
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOffen(false)
+    document.addEventListener("mousedown", weg)
+    document.addEventListener("keydown", esc)
+    return () => {
+      document.removeEventListener("mousedown", weg)
+      document.removeEventListener("keydown", esc)
+    }
+  }, [offen])
+  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), [])
 
   return (
-    <>
-      {/* Navigation Bar */}
-      <header className="py-4 border-b border-ink/10 bg-ink sticky top-0 z-50">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="flex items-center justify-between h-16 md:h-20">
-            {/* Logo */}
-            <div className="flex shrink-0 items-center">
-              <Link href="/" className="flex items-center" aria-label="DIE BIANCO - Zur Startseite">
-                <Image
-                  src="/element-2.png"
-                  alt="DIE BIANCO"
-                  width={220}
-                  height={80}
-                  className="h-16 w-auto object-contain"
-                  priority
-                />
-              </Link>
-            </div>
-
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center space-x-1 whitespace-nowrap">
-              <Link
-                href="/kontakt"
-                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
-              >
-                Kontakt
-              </Link>
-              <Link
-                href="/ergebnisse"
-                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
-              >
-                Ergebnisse
-              </Link>
-              <Link
-                href="/ueber-uns"
-                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
-              >
-                Über uns
-              </Link>
-              <Link
-                href="/behandlungen-preise"
-                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
-              >
-                Behandlungen & Preise
-              </Link>
-              <Link
-                href="/gemeinsam-erleben"
-                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
-              >
-                Empfehlung
-              </Link>
-              <Link
-                href="/Blog"
-                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
-              >
-                Blog
-              </Link>
-              <Link
-                href="/jobs"
-                className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80"
-              >
-                Jobs
-              </Link>
-
-              {/* Leistungen Dropdown - Desktop */}
-              <div
-                ref={dropdownContainerRef}
-                className="relative"
-                onMouseEnter={openDropdown}
-                onMouseLeave={closeDropdown}
-              >
-                {/* Dropdown Button */}
-                <button
-                  className="px-2 xl:px-3 py-2 text-sm font-medium transition-colors text-white hover:text-white/80 flex items-center focus:outline-none"
-                  onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                  aria-expanded={isDropdownOpen}
-                  aria-haspopup="true"
-                >
-                  Leistungen{" "}
-                  <ChevronDown
-                    className={`ml-1 h-4 w-4 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
-                  />
-                </button>
-
-                {/* Dropdown Menu */}
-                <div
-                  ref={dropdownRef}
-                  className={`absolute left-0 w-64 origin-top-left rounded-md shadow-lg transform transition-all duration-200 ease-in-out ${isDropdownOpen
-                      ? "opacity-100 scale-100 translate-y-0"
-                      : "opacity-0 scale-95 -translate-y-2 pointer-events-none"
-                    }`}
-                  style={{ marginTop: "0.5rem" }}
-                >
-                  {/* Invisible bridge to prevent gap between button and dropdown */}
-                  <div className="h-3 -mt-3 w-full absolute"></div>
-
-                  <div className="py-2 bg-ink rounded-lg border border-white/10 backdrop-blur-lg overflow-hidden">
-                    <div className="px-3 py-2 border-b border-white/10">
-                      <div className="text-gold text-xs font-medium uppercase tracking-wider">
-                        Unsere Leistungen
-                      </div>
-                    </div>
-                    <div className="py-2">
-                      {services.map((service) => (
-                        <Link
-                          key={service.href}
-                          href={service.href}
-                          className="flex items-center px-4 py-3 text-sm text-white hover:bg-white/10 transition-colors group"
-                        >
-                          <span className="mr-3 w-8 h-8 flex items-center justify-center rounded-full bg-white/10 text-gold group-hover:bg-gold/20 transition-colors">
-                            {service.icon}
-                          </span>
-                          <span className="group-hover:text-gold transition-colors">{service.name}</span>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="w-px h-6 bg-white/20 mx-2"></div>
-              <Link
-                href="/kontakt"
-                className="ml-2 px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
-              >
-                Jetzt Termin vereinbaren
-              </Link>
-            </nav>
-
-            {/* Mobile Menu Button */}
-            <button
-              className="lg:hidden flex items-center justify-center w-10 h-10 text-white"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label={isMenuOpen ? "Menü schließen" : "Menü öffnen"}
-            >
-              {isMenuOpen ? (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  className="w-6 h-6"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              ) : (
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  className="w-6 h-6"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              )}
-            </button>
-          </div>
+    <div
+      ref={box}
+      className="relative"
+      onMouseEnter={() => {
+        if (timer.current) clearTimeout(timer.current)
+        setOffen(true)
+      }}
+      onMouseLeave={() => {
+        timer.current = setTimeout(() => setOffen(false), 250)
+      }}
+    >
+      <button
+        type="button"
+        className={`flex items-center px-3 py-2 text-sm font-medium transition-colors hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 rounded ${
+          aktiv ? "text-gold" : "text-white"
+        }`}
+        onClick={() => setOffen((o) => !o)}
+        aria-expanded={offen}
+        aria-haspopup="true"
+      >
+        {titel}
+        <ChevronDown className={`ml-1 h-4 w-4 transition-transform duration-200 ${offen ? "rotate-180" : ""}`} />
+      </button>
+      <div
+        className={`absolute left-1/2 top-full -translate-x-1/2 pt-3 transition-all duration-150 ${
+          offen ? "visible opacity-100 translate-y-0" : "invisible opacity-0 -translate-y-1"
+        }`}
+      >
+        <div
+          className={`rounded-card border border-white/10 bg-ink p-5 shadow-card ${breit ? "w-[34rem]" : "w-56"}`}
+        >
+          {children}
         </div>
+      </div>
+    </div>
+  )
+}
 
-        {/* Completely Redesigned Mobile Menu */}
-        {isMenuOpen && (
-          <div className="lg:hidden bg-ink/95 fixed inset-0 z-40 flex flex-col overflow-y-auto backdrop-blur-sm">
-            {/* Mobile Menu Header */}
-            <div className="flex items-center justify-between p-4 border-b border-white/10">
+function MenueLink({ e, pathname, mitZusatz }: { e: Eintrag; pathname: string; mitZusatz?: boolean }) {
+  const aktiv = istAktiv(pathname, e.href)
+  return (
+    <Link
+      href={e.href}
+      aria-current={aktiv ? "page" : undefined}
+      className={`block rounded-control px-3 py-2 transition-colors hover:bg-white/10 ${
+        aktiv ? "text-gold" : "text-white"
+      }`}
+    >
+      <span className="text-sm">{e.name}</span>
+      {mitZusatz && e.zusatz && <span className="block text-xs text-white/50">{e.zusatz}</span>}
+    </Link>
+  )
+}
+
+export default function Navigation() {
+  const [menueOffen, setMenueOffen] = useState(false)
+  const [offenerBereich, setOffenerBereich] = useState<"leistungen" | "salon" | null>("leistungen")
+  const pathname = usePathname() || "/"
+  const hatFormular = useHatFormular(pathname)
+  const geoeffnet = useGeoeffnet()
+  const danke = pathname.endsWith("/danke")
+
+  const leistungAktiv = alleLeistungen.some((e) => istAktiv(pathname, e.href))
+  const salonAktiv = salon.some((e) => istAktiv(pathname, e.href))
+
+  // Handy-Menü: bei Seitenwechsel schließen, Hintergrund nicht mitscrollen.
+  useEffect(() => setMenueOffen(false), [pathname])
+  useEffect(() => {
+    if (!menueOffen) return
+    const vorher = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = vorher
+    }
+  }, [menueOffen])
+  useEffect(() => {
+    // Untermenü öffnen, in dem die aktuelle Seite liegt.
+    if (salonAktiv) setOffenerBereich("salon")
+  }, [salonAktiv])
+
+  const hauptLink = (href: string, name: string) => {
+    const aktiv = istAktiv(pathname, href)
+    return (
+      <Link
+        href={href}
+        aria-current={aktiv ? "page" : undefined}
+        className={`px-3 py-2 text-sm font-medium transition-colors hover:text-gold rounded ${
+          aktiv ? "text-gold" : "text-white"
+        }`}
+      >
+        {name}
+      </Link>
+    )
+  }
+
+  const goldKnopf =
+    "inline-flex items-center justify-center rounded-full bg-gold font-semibold text-ink transition-colors hover:bg-gold/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-ink py-4">
+      <div className="container mx-auto px-4 md:px-6">
+        <div className="flex h-16 items-center justify-between md:h-20">
+          <div className="flex shrink-0 items-center">
+            <Link href="/" className="flex items-center" aria-label="DIE BIANCO – zur Startseite">
               <Image
                 src="/element-2.png"
-                alt="DIE BIANCO SALON"
-                width={180}
-                height={60}
-                className="h-8 w-auto object-contain"
+                alt="DIE BIANCO"
+                width={220}
+                height={80}
+                className="h-16 w-auto object-contain"
+                priority
               />
-              <button
-                className="flex items-center justify-center w-10 h-10 text-white"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  className="w-6 h-6"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
+            </Link>
+          </div>
 
-            {/* Mobile Menu Links */}
-            <nav className="flex flex-col p-4">
-              <Link
-                href="/"
-                className="flex items-center h-14 px-4 text-white hover:bg-white/10 rounded-lg mb-1 transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <span className="text-lg">Home</span>
-              </Link>
-              <Link
-                href="/kontakt"
-                className="flex items-center h-14 px-4 text-white hover:bg-white/10 rounded-lg mb-1 transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <span className="text-lg">Kontakt</span>
-              </Link>
-              <Link
-                href="/ergebnisse"
-                className="flex items-center h-14 px-4 text-white hover:bg-white/10 rounded-lg mb-1 transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <span className="text-lg">Ergebnisse</span>
-              </Link>
-              <Link
-                href="/ueber-uns"
-                className="flex items-center h-14 px-4 text-white hover:bg-white/10 rounded-lg mb-1 transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <span className="text-lg">Über uns</span>
-              </Link>
-              <Link
-                href="/behandlungen-preise"
-                className="flex items-center h-14 px-4 text-white hover:bg-white/10 rounded-lg mb-1 transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <span className="text-lg">Behandlungen & Preise</span>
-              </Link>
-              <Link
-                href="/gemeinsam-erleben"
-                className="flex items-center h-14 px-4 text-white hover:bg-white/10 rounded-lg mb-1 transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <span className="text-lg">Empfehlung</span>
-              </Link>
-              <Link
-                href="/Blog"
-                className="flex items-center h-14 px-4 text-white hover:bg-white/10 rounded-lg mb-1 transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <span className="text-lg">Blog</span>
-              </Link>
-              <Link
-                href="/jobs"
-                className="flex items-center h-14 px-4 text-white hover:bg-white/10 rounded-lg mb-1 transition-colors"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <span className="text-lg">Jobs</span>
-              </Link>
-
-              {/* Leistungen Accordion */}
-              <div className="mb-1">
-                <button
-                  className="flex items-center justify-between w-full h-14 px-4 text-white hover:bg-white/10 rounded-lg transition-colors"
-                  onClick={() => setIsServicesOpen(!isServicesOpen)}
-                >
-                  <span className="text-lg">Leistungen</span>
-                  <ChevronDown
-                    className={`h-5 w-5 transition-transform duration-200 ${isServicesOpen ? "rotate-180" : ""}`}
-                  />
-                </button>
-
-                {/* Services List */}
-                {isServicesOpen && (
-                  <div className="mt-1 pl-4">
-                    {services.map((service) => (
-                      <Link
-                        key={service.href}
-                        href={service.href}
-                        className="flex items-center h-14 px-4 text-white hover:bg-white/10 rounded-lg mb-1 transition-colors"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        <span className="w-10 h-10 flex items-center justify-center rounded-full bg-gold/20 text-gold mr-3">
-                          {service.icon}
-                        </span>
-                        <span className="text-base">{service.name}</span>
-                      </Link>
+          {/* Desktop */}
+          <nav className="hidden items-center gap-1 whitespace-nowrap lg:flex" aria-label="Hauptmenü">
+            <Untermenue titel="Leistungen" aktiv={leistungAktiv} breit>
+              <div className="grid grid-cols-2 gap-6">
+                {leistungen.map((g) => (
+                  <div key={g.gruppe}>
+                    <div className="mb-2 px-3 text-xs uppercase tracking-wider text-gold">{g.gruppe}</div>
+                    {g.eintraege.map((e) => (
+                      <MenueLink key={e.href} e={e} pathname={pathname} mitZusatz />
                     ))}
                   </div>
-                )}
+                ))}
               </div>
+              <div className="mt-4 border-t border-white/10 pt-3">
+                <Link href="/behandlungen-preise" className="px-3 text-sm text-gold hover:underline">
+                  Alle Behandlungen und Preise ansehen
+                </Link>
+              </div>
+            </Untermenue>
+            {hauptLink("/behandlungen-preise", "Preise")}
+            {hauptLink("/ergebnisse", "Ergebnisse")}
+            <Untermenue titel="Salon" aktiv={salonAktiv}>
+              {salon.map((e) => (
+                <MenueLink key={e.href} e={e} pathname={pathname} />
+              ))}
+            </Untermenue>
+            {!danke && (
+              <TerminKnopf hatFormular={hatFormular} className={`${goldKnopf} ml-4 px-6 py-3 text-sm`} />
+            )}
+          </nav>
 
-              {/* Call to Action Button */}
-              <Link
-                href="/kontakt"
-                className="flex items-center justify-center h-14 mt-4 px-6 py-3 text-sm font-semibold text-ink bg-gold rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-gold/50 focus:ring-offset-2 hover:bg-gold/85"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <span className="relative z-10 text-base font-medium">Jetzt Termin vereinbaren</span>
-              </Link>
-            </nav>
+          {/* Handy: Knopf öffnet das Menü */}
+          <button
+            type="button"
+            className="flex h-11 w-11 items-center justify-center text-white lg:hidden"
+            onClick={() => setMenueOffen((o) => !o)}
+            aria-label={menueOffen ? "Menü schließen" : "Menü öffnen"}
+            aria-expanded={menueOffen}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="h-6 w-6">
+              {menueOffen ? (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Handy-Menü */}
+      {menueOffen && (
+        <div className="fixed inset-0 z-40 flex flex-col bg-ink lg:hidden">
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+            <Link href="/" onClick={() => setMenueOffen(false)} aria-label="DIE BIANCO – zur Startseite">
+              <Image src="/element-2.png" alt="DIE BIANCO" width={180} height={60} className="h-10 w-auto object-contain" />
+            </Link>
+            <button
+              type="button"
+              className="flex h-11 w-11 items-center justify-center text-white"
+              onClick={() => setMenueOffen(false)}
+              aria-label="Menü schließen"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="h-6 w-6">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
-        )}
-      </header>
-    </>
+
+          <nav className="flex-1 overflow-y-auto px-4 py-3" aria-label="Hauptmenü">
+            {/* Leistungen */}
+            <button
+              type="button"
+              className={`flex h-14 w-full items-center justify-between border-b border-white/10 px-2 text-lg ${
+                leistungAktiv ? "text-gold" : "text-white"
+              }`}
+              onClick={() => setOffenerBereich((b) => (b === "leistungen" ? null : "leistungen"))}
+              aria-expanded={offenerBereich === "leistungen"}
+            >
+              Leistungen
+              <ChevronDown className={`h-5 w-5 transition-transform ${offenerBereich === "leistungen" ? "rotate-180" : ""}`} />
+            </button>
+            {offenerBereich === "leistungen" && (
+              <div className="border-b border-white/10 py-2">
+                {leistungen.map((g) => (
+                  <div key={g.gruppe} className="mb-2">
+                    <div className="px-3 pb-1 pt-2 text-xs uppercase tracking-wider text-gold">{g.gruppe}</div>
+                    {g.eintraege.map((e) => {
+                      const aktiv = istAktiv(pathname, e.href)
+                      return (
+                        <Link
+                          key={e.href}
+                          href={e.href}
+                          onClick={() => setMenueOffen(false)}
+                          aria-current={aktiv ? "page" : undefined}
+                          className={`flex min-h-12 items-center rounded-control px-3 text-base ${
+                            aktiv ? "text-gold" : "text-white"
+                          }`}
+                        >
+                          {e.name}
+                        </Link>
+                      )
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {[
+              { href: "/behandlungen-preise", name: "Behandlungen & Preise" },
+              { href: "/ergebnisse", name: "Ergebnisse" },
+            ].map((e) => {
+              const aktiv = istAktiv(pathname, e.href)
+              return (
+                <Link
+                  key={e.href}
+                  href={e.href}
+                  onClick={() => setMenueOffen(false)}
+                  aria-current={aktiv ? "page" : undefined}
+                  className={`flex h-14 items-center border-b border-white/10 px-2 text-lg ${aktiv ? "text-gold" : "text-white"}`}
+                >
+                  {e.name}
+                </Link>
+              )
+            })}
+
+            {/* Salon */}
+            <button
+              type="button"
+              className={`flex h-14 w-full items-center justify-between border-b border-white/10 px-2 text-lg ${
+                salonAktiv ? "text-gold" : "text-white"
+              }`}
+              onClick={() => setOffenerBereich((b) => (b === "salon" ? null : "salon"))}
+              aria-expanded={offenerBereich === "salon"}
+            >
+              Salon
+              <ChevronDown className={`h-5 w-5 transition-transform ${offenerBereich === "salon" ? "rotate-180" : ""}`} />
+            </button>
+            {offenerBereich === "salon" && (
+              <div className="border-b border-white/10 py-2">
+                {salon.map((e) => {
+                  const aktiv = istAktiv(pathname, e.href)
+                  return (
+                    <Link
+                      key={e.href}
+                      href={e.href}
+                      onClick={() => setMenueOffen(false)}
+                      aria-current={aktiv ? "page" : undefined}
+                      className={`flex min-h-12 items-center rounded-control px-3 text-base ${aktiv ? "text-gold" : "text-white"}`}
+                    >
+                      {e.name}
+                    </Link>
+                  )
+                })}
+              </div>
+            )}
+          </nav>
+
+          {/* Unten fest: Termin, Anruf nur während der Öffnungszeiten */}
+          {!danke && (
+            <div className="flex gap-3 border-t border-white/10 px-4 py-4">
+              <TerminKnopf
+                hatFormular={hatFormular}
+                onKlick={() => setMenueOffen(false)}
+                className={`${goldKnopf} h-14 flex-1 text-base`}
+              />
+              {geoeffnet && (
+                <a
+                  href={salonTelefonHref}
+                  className="flex h-14 w-14 items-center justify-center rounded-full border border-white/30 text-white"
+                  aria-label={`Salon anrufen: ${salonTelefon}`}
+                >
+                  <Phone className="h-5 w-5" />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </header>
   )
 }
