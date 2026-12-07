@@ -35,6 +35,7 @@
 import type React from "react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Script from "next/script"
+import { BEHANDLUNG_EREIGNIS } from "@/lib/ergebnisse"
 import FormularBeispiel from "@/components/FormularBeispiel"
 import { FORMULAR_FELDER, FARB_BEHANDLUNGEN, optionWert, type FeldDefinition } from "@/lib/hubspot/schema"
 import { leadWertProxy } from "@/lib/lead-logic"
@@ -321,6 +322,11 @@ export default function AnfrageFormular({
     (variante === "standard" || phase === "b" || phase === "fertig") && gesamtSchritte > 1
 
   const gewaehlteBehandlung = BEHANDLUNG_FELD.optionen!.find((l) => optionWert(l) === daten.wunsch_behandlung) || ""
+  // Meldet die Wahl an die Ergebnisse unter dem Formular (components/landing/ErgebnisseZurBehandlung.tsx).
+  useEffect(() => {
+    ;(window as unknown as { __dbBehandlung?: string }).__dbBehandlung = gewaehlteBehandlung
+    window.dispatchEvent(new CustomEvent(BEHANDLUNG_EREIGNIS, { detail: gewaehlteBehandlung }))
+  }, [gewaehlteBehandlung])
   const freiwilligesOffen = mehrOffen || Boolean(daten.nachricht || daten.wunschzeitraum || daten.whatsapp_ok)
 
   useEffect(() => {

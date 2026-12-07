@@ -3,19 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import type { VorherNachherPaar } from "@/components/landing/VorherNachher"
-import { ergebnisseGreyBlending, ergebnisseKeratin, ergebnisseBlond, ergebnisseWeitere } from "@/lib/ergebnisse"
-
-/** Welche freigegebenen Paare zu welcher Behandlung im Formular passen. Ohne Eintrag: kein Beispiel. */
-const PAARE_JE_BEHANDLUNG: Record<string, VorherNachherPaar[]> = {
-  "Grey Blending": ergebnisseGreyBlending,
-  Keratin: ergebnisseKeratin,
-  "Strähnen / Blondierung": ergebnisseBlond,
-  Balayage: ergebnisseBlond,
-  "Farbe / Ansatz": ergebnisseWeitere,
-  "Schnitt & Styling": ergebnisseWeitere,
-  Beratungsgespräch: [...ergebnisseGreyBlending, ...ergebnisseKeratin, ...ergebnisseBlond, ...ergebnisseWeitere],
-  "Weiß ich noch nicht": [...ergebnisseGreyBlending, ...ergebnisseKeratin, ...ergebnisseBlond, ...ergebnisseWeitere],
-}
+import { PAARE_JE_BEHANDLUNG } from "@/lib/ergebnisse"
 
 /**
  * Kleines Vorher/Nachher-Beispiel im Kontakt-Schritt, passend zur gewählten Behandlung.

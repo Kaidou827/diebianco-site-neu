@@ -3,7 +3,7 @@ import { MapPin, Phone, Mail, Clock } from "lucide-react"
 import Navigation from "@/components/Navigation"
 import SiteFooter from "@/components/SiteFooter"
 import AnfrageFormular from "@/components/AnfrageFormular"
-import VorherNachher from "@/components/landing/VorherNachher"
+import ErgebnisseZurBehandlung from "@/components/landing/ErgebnisseZurBehandlung"
 import KundinnenStimmen from "@/components/landing/KundinnenStimmen"
 import GoogleBewertung from "@/components/GoogleBewertung"
 import AnrufCta from "@/components/kontakt/AnrufCta"
@@ -78,11 +78,6 @@ const ablauf = [
   },
 ]
 
-const vorherNachher = [
-  { vorher: "/kunde-1-vorher.jpg", nachher: "/kunde-1-nachher.jpg" },
-  { vorher: "/ergebnisse/grey-blending-1-vorher.jpg", nachher: "/ergebnisse/grey-blending-1-nachher.jpg" },
-]
-
 
 const faq = [
   {
@@ -139,7 +134,7 @@ export default function FriseurKrefeld() {
         </section>
 
         {/* ERGEBNISSE: direkt unter dem Formular, damit Ergebnisse früh sichtbar sind */}
-        <VorherNachher titel="Ergebnisse aus dem Salon" paare={vorherNachher} />
+        <ErgebnisseZurBehandlung />
 
         {/* STIMMEN mit Google-Herkunft */}
         <KundinnenStimmen />
