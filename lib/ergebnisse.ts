@@ -33,6 +33,50 @@ export const ergebnisseWeitere: VorherNachherPaar[] = [
   paar("11", "Farbe und Schnitt"),
 ]
 
+/** Alle freigegebenen Paare, Grey Blending zuerst. */
+export const ergebnisseAlle: VorherNachherPaar[] = [
+  ...ergebnisseGreyBlending,
+  ...ergebnisseKeratin,
+  ...ergebnisseBlond,
+  ...ergebnisseWeitere,
+]
+
+/** Je Behandlung ein Paar, solange im Formular noch nichts gewählt ist. */
+export const ergebnisseGemischt: VorherNachherPaar[] = [
+  ergebnisseGreyBlending[0],
+  ergebnisseKeratin[0],
+  ergebnisseBlond[0],
+  ergebnisseWeitere[0],
+]
+
+/**
+ * Welche Paare zu welcher Behandlung im Formular passen (Beschriftung wie im Formular).
+ * Beratung und „Weiß ich noch nicht“: alle. Unbekannt: leere Liste.
+ */
+export const PAARE_JE_BEHANDLUNG: Record<string, VorherNachherPaar[]> = {
+  "Grey Blending": ergebnisseGreyBlending,
+  Keratin: ergebnisseKeratin,
+  "Strähnen / Blondierung": ergebnisseBlond,
+  Balayage: ergebnisseBlond,
+  "Farbe / Ansatz": ergebnisseWeitere,
+  "Schnitt & Styling": ergebnisseWeitere,
+  Beratungsgespräch: ergebnisseAlle,
+  "Weiß ich noch nicht": ergebnisseAlle,
+}
+
+/** Name für die Überschrift, z. B. „Grey Blending“. Leer bei Beratung/unklar. */
+export const UEBERSCHRIFT_JE_BEHANDLUNG: Record<string, string> = {
+  "Grey Blending": "Grey Blending",
+  Keratin: "Keratin",
+  "Strähnen / Blondierung": "Blond",
+  Balayage: "Blond",
+  "Farbe / Ansatz": "Farbe und Schnitt",
+  "Schnitt & Styling": "Farbe und Schnitt",
+}
+
+/** Ereignis, mit dem das Formular die gewählte Behandlung meldet (detail = Beschriftung oder ""). */
+export const BEHANDLUNG_EREIGNIS = "db:behandlung"
+
 // K19 als Video (Schnitt B, 8,5 s, stumm), freigegeben 06.12.2026
 export const videoGreyBlending = {
   src: "/ergebnisse/k19-grey-blending.mp4",

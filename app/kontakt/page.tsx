@@ -2,7 +2,7 @@ import { MapPin, Phone, Mail, Clock } from "lucide-react"
 import Navigation from "@/components/Navigation"
 import SiteFooter from "@/components/SiteFooter"
 import AnfrageFormular from "@/components/AnfrageFormular"
-import VorherNachher from "@/components/landing/VorherNachher"
+import ErgebnisseZurBehandlung from "@/components/landing/ErgebnisseZurBehandlung"
 import KundinnenStimmen from "@/components/landing/KundinnenStimmen"
 import GoogleBewertung from "@/components/GoogleBewertung"
 import TeresaVideo from "@/components/TeresaVideo"
@@ -18,11 +18,6 @@ import {
 } from "@/lib/site-info"
 
 
-
-const vorherNachher = [
-  { vorher: "/kunde-1-vorher.jpg", nachher: "/kunde-1-nachher.jpg" },
-  { vorher: "/kunde-2-vorher.jpg", nachher: "/kunde-2-nachher.jpg" },
-]
 
 export default function Kontakt() {
   return (
@@ -60,7 +55,7 @@ export default function Kontakt() {
         </section>
 
         {/* ERGEBNISSE: direkt unter dem Formular, damit Ergebnisse früh sichtbar sind */}
-        <VorherNachher titel="Ergebnisse aus dem Salon" paare={vorherNachher} />
+        <ErgebnisseZurBehandlung />
 
         {/* STIMMEN mit Google-Herkunft */}
         <KundinnenStimmen />
