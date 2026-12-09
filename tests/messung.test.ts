@@ -164,3 +164,29 @@ test("Bericht-Mail: fester Betreff-Anfang, Zahlen im Text, leerer Tag bricht nic
   assert.doesNotMatch(mail.html, /<script/)
   assert.match(messBerichtMail({ gestern: leer, woche: leer }).text, /Seitenaufrufe: 0/)
 })
+
+test("Bericht-Mail: Server-Fehler bei Anfragen stehen ganz oben und im Betreff", () => {
+  const gestern = werteAus("2026-12-09", {
+    "formular_erfolg|/kontakt|meta_ads|mobil|keratin": 2,
+    "formular_fehler|/kontakt|meta_ads|mobil|mail_versand": 1,
+  })
+  const woche = werteAus("2026-12-03 bis 2026-12-09", {})
+  const mail = messBerichtMail({ gestern, woche })
+  assert.ok(mail.subject.startsWith(`${MESSBERICHT_BETREFF}: 2026-12-09`))
+  assert.ok(mail.subject.includes("ACHTUNG"))
+  assert.ok(mail.text.split("\n")[2].startsWith("ACHTUNG: Bei 1 Anfrage(n) ging die Mail an den Salon nicht raus"))
+  assert.ok(mail.text.includes("Salon-Mail fehlgeschlagen 1"))
+})
+
+test("Bericht-Mail: ohne Server-Fehler kein ACHTUNG", () => {
+  const leer = werteAus("2026-12-09", { "formular_erfolg|/kontakt|meta_ads|mobil|keratin": 1 })
+  const mail = messBerichtMail({ gestern: leer, woche: leer })
+  assert.equal(mail.subject, `${MESSBERICHT_BETREFF}: 2026-12-09`)
+  assert.ok(!mail.text.includes("ACHTUNG"))
+})
+
+test("Prüfung: neue Fehlerarten werden angenommen", () => {
+  for (const d of ["email", "mail_versand", "hubspot"]) {
+    assert.ok(pruefeMessDaten({ e: "formular_fehler", s: "/kontakt", q: "meta_ads", g: "mobil", d }))
+  }
+})

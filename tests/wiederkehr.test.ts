@@ -71,3 +71,27 @@ test("Welle 2 kann Status/Wiederkehr-Felder NICHT schreiben (welle=workflow)", (
     assert.equal(welle2Schreibbar.has(name), false, name)
   }
 })
+
+test("binnen 5 Min mit gleicher Behandlung: Duplikat (Doppelklick)", () => {
+  const r = berechneWiederkehr({
+    ...basis, existiert: true, altStatus: "neu", letzteBestaetigungMs: NOW - 2 * MIN, anzahlAlt: 1,
+    altBehandlung: "keratin", neueBehandlung: "keratin",
+  })
+  assert.equal(r.istDuplikat, true)
+})
+
+test("binnen 5 Min mit ANDERER Behandlung: echte zweite Anfrage, kein Duplikat", () => {
+  const r = berechneWiederkehr({
+    ...basis, existiert: true, altStatus: "neu", letzteBestaetigungMs: NOW - 2 * MIN, anzahlAlt: 1,
+    altBehandlung: "keratin", neueBehandlung: "schnitt_styling",
+  })
+  assert.equal(r.istDuplikat, false)
+  assert.equal(r.wiederkehrend, true)
+  assert.equal(r.anzahlAnfragen, 2)
+  assert.equal(r.properties.anzahl_anfragen, "2")
+})
+
+test("binnen 5 Min ohne Behandlungsangabe: bleibt Duplikat (altes Verhalten)", () => {
+  const r = berechneWiederkehr({ ...basis, existiert: true, altStatus: "", letzteBestaetigungMs: NOW - 2 * MIN, anzahlAlt: 1 })
+  assert.equal(r.istDuplikat, true)
+})

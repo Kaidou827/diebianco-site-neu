@@ -8,6 +8,7 @@ import {
   leadWertProxy,
   normalisiereTelefonE164,
   prioritaetFuerBehandlung,
+  pruefeTelefon,
   zeitraumLabel,
 } from "@/lib/lead-logic"
 import {
@@ -24,6 +25,8 @@ import { eingangsbestaetigung, salonBenachrichtigung } from "@/lib/email-texts"
 import { sendeMail, MAIL_EMPFAENGER, MAIL_REPLYTO } from "@/lib/mailer"
 import { waTerminBestaetigungLink } from "@/lib/whatsapp"
 import { berechneWiederkehr } from "@/lib/wiederkehr"
+import { normalisiereSeite, tagBerlin, zaehlerFeld, type MessQuelle } from "@/lib/messung"
+import { erhoeheZaehler, messungAktiv } from "@/lib/messung-speicher"
 
 /**
  * POST /api/anfrage
@@ -69,6 +72,34 @@ async function turnstileGueltig(token: string, ip: string): Promise<boolean> {
   return Boolean(json.success)
 }
 
+/**
+ * Server-Fehler bei einer Anfrage anonym mitzählen (nur Art, Seite, grobe
+ * Herkunft, Gerät – keine Daten der Kundin). Erscheint in der Morgen-Mail
+ * „Messung diebianco.de" ganz oben als ACHTUNG. Darf nie selbst scheitern.
+ */
+async function zaehleServerFehler(
+  detail: "mail_versand" | "hubspot",
+  quelleSeite: string,
+  tracking: Record<string, unknown>,
+  userAgent: string,
+): Promise<void> {
+  try {
+    if (!messungAktiv()) return
+    const t = (k: string) => String(tracking[k] ?? "").trim().toLowerCase()
+    let quelle: MessQuelle = "sonstige"
+    if (t("gclid") || t("gbraid") || t("wbraid")) quelle = "google_ads"
+    else if (t("fbclid") || ["facebook", "instagram", "fb", "ig", "meta"].includes(t("utm_source")))
+      quelle = t("utm_medium") === "paid" || t("utm_medium") === "cpc" ? "meta_ads" : "meta"
+    const geraet = /Mobi|Android|iPhone/i.test(userAgent) ? "mobil" : "desktop"
+    await erhoeheZaehler(
+      tagBerlin(new Date()),
+      zaehlerFeld({ ereignis: "formular_fehler", seite: normalisiereSeite(quelleSeite), quelle, geraet, detail }),
+    )
+  } catch (err) {
+    console.warn("[anfrage] Server-Fehler nicht gezählt:", err instanceof Error ? err.message : err)
+  }
+}
+
 /** Datetime-Property (HubSpot: epoch-ms oder ISO) → ms, sonst null. */
 function parseHubspotDatetime(wert: string | null | undefined): number | null {
   if (!wert) return null
@@ -85,7 +116,7 @@ function parseGanzzahl(wert: string | null | undefined): number {
 }
 
 // ── Welle 1: Kontakt anlegen/aktualisieren + Aufgabe + Mails ─────────────────
-async function handleWelle1(body: Record<string, unknown>, ip: string): Promise<NextResponse> {
+async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent = ""): Promise<NextResponse> {
   const firstname = String(body.firstname || "").trim()
   const lastname = String(body.lastname || "").trim()
   const phoneRoh = String(body.phone || "").trim()
@@ -127,6 +158,7 @@ async function handleWelle1(body: Record<string, unknown>, ip: string): Promise<
 
   const jetzt = new Date()
   const phoneE164 = normalisiereTelefonE164(phoneRoh)
+  const telefonPruefung = pruefeTelefon(phoneRoh)
   const prioritaet = prioritaetFuerBehandlung(wunschBehandlung)
   const leadWert = leadWertProxy(wunschBehandlung)
   const qualitaet = leadQualitaet(prioritaet, wunschzeitraum)
@@ -205,6 +237,7 @@ async function handleWelle1(body: Record<string, unknown>, ip: string): Promise<
         "lead_status_intern",
         "termin_datum",
         "anzahl_anfragen",
+        "wunsch_behandlung",
       ])
       ergebnis = berechneWiederkehr({
         existiert: true,
@@ -214,6 +247,9 @@ async function handleWelle1(body: Record<string, unknown>, ip: string): Promise<
         terminDatumMs: parseHubspotDatetime(alt.termin_datum),
         jetztMs: jetzt.getTime(),
         idempotenzMs: IDEMPOTENZ_MS,
+        // Andere Behandlung binnen 5 Min = zweite echte Anfrage, kein Doppelklick.
+        altBehandlung: alt.wunsch_behandlung || "",
+        neueBehandlung: wunschBehandlung,
       })
       // Status-Reset/neue Felder nur außerhalb des Duplikatfensters (dann leer).
       // termin_datum bleibt unangetastet.
@@ -265,6 +301,13 @@ async function handleWelle1(body: Record<string, unknown>, ip: string): Promise<
   // „wiederkehrend" erkannt wurde (z. B. Rumpf-Kontakt ohne Status).
   if (abweichendeMailHinweis) wiederHinweise.push(abweichendeMailHinweis)
 
+  // Telefonnummer, die Teresa so vermutlich nicht erreicht (zu kurz/zu lang).
+  if (!telefonPruefung.ok) {
+    wiederHinweise.push(
+      `Telefonnummer wirkt unvollständig oder falsch (${phoneE164 || phoneRoh}) – bitte zusätzlich per E-Mail melden.`,
+    )
+  }
+
   // Bei erkanntem Duplikat: keine zweite Aufgabe, keine zweite Mail.
   if (istDuplikat) {
     console.warn(`Welle 1: Duplikat für ${email} innerhalb ${IDEMPOTENZ_MS / 1000}s – Aufgabe/Mail übersprungen.`)
@@ -311,26 +354,48 @@ async function handleWelle1(body: Record<string, unknown>, ip: string): Promise<
     }
   }
 
-  // ── Salon-Benachrichtigung (best effort) ──
-  try {
-    await sendeMail({
-      to: MAIL_EMPFAENGER,
-      replyTo: email || undefined,
-      inhalt: salonBenachrichtigung({
-        firstname, lastname, phoneE164: phoneE164 || phoneRoh, email,
-        behandlung: wunschBehandlung, wunschzeitraum, nachricht,
-        prioritaet, leadQualitaet: qualitaet, leadWert, whatsappOk,
-        eingang: new Intl.DateTimeFormat("de-DE", {
-          timeZone: "Europe/Berlin", dateStyle: "short", timeStyle: "short",
-        }).format(jetzt),
-        deepLink: contactId ? kontaktDeepLink(contactId) : "(Kontakt konnte nicht in HubSpot gespeichert werden)",
-        hinweise: wiederHinweise,
-        quelle: herkunft.quelle,
-        anzeige: herkunft.anzeige,
-      }),
+  // ── Salon-Benachrichtigung (ein zweiter Versuch, wenn der erste scheitert) ──
+  const salonInhalt = salonBenachrichtigung({
+    firstname, lastname, phoneE164: phoneE164 || phoneRoh, email,
+    behandlung: wunschBehandlung, wunschzeitraum, nachricht,
+    prioritaet, leadQualitaet: qualitaet, leadWert, whatsappOk,
+    eingang: new Intl.DateTimeFormat("de-DE", {
+      timeZone: "Europe/Berlin", dateStyle: "short", timeStyle: "short",
+    }).format(jetzt),
+    deepLink: contactId ? kontaktDeepLink(contactId) : "(Kontakt konnte nicht in HubSpot gespeichert werden)",
+    hinweise: wiederHinweise,
+    quelle: herkunft.quelle,
+    anzeige: herkunft.anzeige,
+  })
+  let salonMailOk = false
+  for (let versuch = 1; versuch <= 2 && !salonMailOk; versuch++) {
+    try {
+      salonMailOk = await sendeMail({ to: MAIL_EMPFAENGER, replyTo: email || undefined, inhalt: salonInhalt })
+      if (!salonMailOk) break // SMTP nicht eingerichtet – ein zweiter Versuch hilft nicht
+    } catch (mailErr) {
+      console.error(`Salon-Benachrichtigung fehlgeschlagen (Versuch ${versuch}):`, mailErr)
+      if (versuch === 1) await new Promise((r) => setTimeout(r, 1500))
+    }
+  }
+
+  if (!salonMailOk) await zaehleServerFehler("mail_versand", quelleSeite, tracking, userAgent)
+  if (!contactId) await zaehleServerFehler("hubspot", quelleSeite, tracking, userAgent)
+
+  // Weder in HubSpot noch per Mail gesichert → NICHT „Erfolg" melden. Die
+  // Kundin sieht dann die Fehlermeldung mit WhatsApp- und Telefon-Link.
+  if (!salonMailOk && !contactId) {
+    console.error("[anfrage] NICHT GESICHERT: HubSpot und Salon-Mail fehlgeschlagen", {
+      seite: quelleSeite,
+      behandlung: wunschBehandlung,
     })
-  } catch (mailErr) {
-    console.error("Salon-Benachrichtigung fehlgeschlagen:", mailErr)
+    return NextResponse.json(
+      {
+        ok: false,
+        message:
+          "Deine Anfrage konnte gerade nicht übermittelt werden. Bitte schreib uns kurz per WhatsApp oder ruf an.",
+      },
+      { status: 502 },
+    )
   }
 
   // ── Eingangsbestätigung an die Kundin (best effort) ──
@@ -392,7 +457,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const body = (await request.json()) as Record<string, unknown>
     const ip = (request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim()
     const welle = Number(body.welle)
-    if (welle === 1) return await handleWelle1(body, ip)
+    if (welle === 1) return await handleWelle1(body, ip, request.headers.get("user-agent") ?? "")
     if (welle === 2) return await handleWelle2(body)
     return NextResponse.json({ ok: false, message: "Ungültige oder fehlende Welle." }, { status: 400 })
   } catch (err) {

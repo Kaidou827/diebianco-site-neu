@@ -32,6 +32,13 @@ export interface WiederkehrEingabe {
   terminDatumMs: number | null
   jetztMs: number
   idempotenzMs: number
+  /**
+   * Behandlung der vorigen und der neuen Anfrage (optional). Sind beide gesetzt
+   * und verschieden, ist es KEIN Doppelklick, sondern eine zweite echte Anfrage:
+   * dann gibt es Mail und Aufgabe wie bei jeder Wiederanfrage.
+   */
+  altBehandlung?: string
+  neueBehandlung?: string
 }
 
 export interface WiederkehrErgebnis {
@@ -50,8 +57,11 @@ export interface WiederkehrErgebnis {
 export function berechneWiederkehr(e: WiederkehrEingabe): WiederkehrErgebnis {
   const terminInZukunft = e.terminDatumMs != null && e.terminDatumMs > e.jetztMs
 
-  const istDuplikat =
+  const andereBehandlung =
+    Boolean(e.altBehandlung) && Boolean(e.neueBehandlung) && e.altBehandlung !== e.neueBehandlung
+  const imFenster =
     e.existiert && e.letzteBestaetigungMs != null && e.jetztMs - e.letzteBestaetigungMs < e.idempotenzMs
+  const istDuplikat = imFenster && !andereBehandlung
 
   if (istDuplikat) {
     return {
@@ -69,6 +79,7 @@ export function berechneWiederkehr(e: WiederkehrEingabe): WiederkehrErgebnis {
   const wiederkehrend =
     e.existiert &&
     (Boolean(e.altStatus) ||
+      imFenster ||
       (e.letzteBestaetigungMs != null && e.jetztMs - e.letzteBestaetigungMs >= e.idempotenzMs))
 
   const anzahlAnfragen = (e.existiert ? e.anzahlAlt : 0) + 1

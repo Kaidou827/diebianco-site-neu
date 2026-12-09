@@ -6,6 +6,7 @@ import {
   leadQualitaet,
   leadWertProxy,
   normalisiereTelefonE164,
+  pruefeTelefon,
   prioritaetFuerBehandlung,
 } from "../lib/lead-logic"
 
@@ -68,6 +69,32 @@ test("Telefon nach E.164 normalisieren", () => {
   assert.equal(normalisiereTelefonE164("+43 660 1234567"), "+436601234567")
   assert.equal(normalisiereTelefonE164(""), "")
   assert.equal(normalisiereTelefonE164("   "), "")
+})
+
+test("Telefon: typische Tippfehler nach +49 werden korrigiert", () => {
+  assert.equal(normalisiereTelefonE164("+49 0174 3091973"), "+491743091973")
+  assert.equal(normalisiereTelefonE164("+49 49 151 68545151"), "+4915168545151")
+  assert.equal(normalisiereTelefonE164("0049 0174 3091973"), "+491743091973")
+  // Echte Vorwahl 0491 (Leer) bleibt erhalten
+  assert.equal(normalisiereTelefonE164("0491 123456"), "+49491123456")
+  assert.equal(normalisiereTelefonE164("+49 491 123456"), "+49491123456")
+})
+
+test("Telefon: Plausibilität", () => {
+  assert.equal(pruefeTelefon("0174 3091973").ok, true)
+  assert.equal(pruefeTelefon("0151 68545151").ok, true)
+  assert.equal(pruefeTelefon("02151 12345").ok, true)
+  assert.equal(pruefeTelefon("07832 51237").ok, true)
+  assert.equal(pruefeTelefon("+48 723 354 655").ok, true)
+  assert.equal(pruefeTelefon("+43 660 1234567").ok, true)
+  const kurz = pruefeTelefon("0160 18959")
+  assert.equal(kurz.ok, false)
+  if (!kurz.ok) assert.equal(kurz.grund, "zu_kurz")
+  const lang = pruefeTelefon("0151 685451511234")
+  assert.equal(lang.ok, false)
+  if (!lang.ok) assert.equal(lang.grund, "zu_lang")
+  assert.equal(pruefeTelefon("").ok, false)
+  assert.equal(pruefeTelefon("+1 234").ok, false)
 })
 
 test("Herkunft: Meta-Anzeige mit utm_content wird als Anzeige ausgewiesen", () => {
