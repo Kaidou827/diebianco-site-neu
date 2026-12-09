@@ -170,9 +170,24 @@ const QUELLEN_NAMEN: Record<string, string> = {
 }
 const FEHLER_NAMEN: Record<string, string> = {
   pflichtfeld: "Pflichtfeld leer",
-  telefon: "Telefonnummer zu kurz",
+  telefon: "Telefonnummer unvollständig",
+  email: "E-Mail-Adresse ungültig",
   server: "Server lehnt ab",
   netz: "Senden fehlgeschlagen",
+  mail_versand: "Salon-Mail fehlgeschlagen",
+  hubspot: "HubSpot nicht erreichbar",
+}
+
+/** Warnzeilen, wenn auf dem Server etwas schiefging, das niemand sonst bemerkt (pure). */
+export function warnzeilen(a: MessAuswertung): string[] {
+  const z: string[] = []
+  const mail = a.formular.fehler.mail_versand || 0
+  const hs = a.formular.fehler.hubspot || 0
+  if (mail > 0)
+    z.push(`ACHTUNG: Bei ${mail} Anfrage(n) ging die Mail an den Salon nicht raus. In HubSpot unter „Aufgaben“ nachsehen.`)
+  if (hs > 0)
+    z.push(`ACHTUNG: Bei ${hs} Anfrage(n) war HubSpot nicht erreichbar. Diese Anfragen stehen nur in der Salon-Mail.`)
+  return z
 }
 
 function prozent(teil: number, ganzes: number): string {
@@ -254,6 +269,7 @@ export function messBerichtMail(d: { gestern: MessAuswertung; woche: MessAuswert
   const text = [
     `Anonyme Messung der Website, ohne Cookies. Gezählt werden Seitenaufrufe, nicht Personen.`,
     "",
+    ...(warnzeilen(d.gestern).length ? [...warnzeilen(d.gestern), ""] : []),
     `GESTERN (${d.gestern.zeitraum})`,
     ...zeilenFuer(d.gestern),
     "",
@@ -263,7 +279,7 @@ export function messBerichtMail(d: { gestern: MessAuswertung; woche: MessAuswert
     "Lesehilfe: Jede Stufe zählt je geladenem Formular höchstens einmal. Wer mehrere Seiten öffnet, zählt mehrfach als Seitenaufruf.",
   ].join("\n")
   return {
-    subject: `${MESSBERICHT_BETREFF}: ${d.gestern.zeitraum}`,
+    subject: `${MESSBERICHT_BETREFF}: ${d.gestern.zeitraum}${warnzeilen(d.gestern).length ? " – ACHTUNG Anfrage-Fehler" : ""}`,
     text,
     html: `<pre style="font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap">${esc(text)}</pre>`,
   }

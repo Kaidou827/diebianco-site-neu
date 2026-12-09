@@ -58,7 +58,7 @@ export const FORMULAR_FELDER_REIHENFOLGE = ["firstname", "lastname", "phone", "e
 const DETAIL_FEST: Partial<Record<MessEreignis, readonly string[]>> = {
   formular_start: ["behandlung", "kontaktfeld"],
   formular_feld: FORMULAR_FELDER_REIHENFOLGE,
-  formular_fehler: ["pflichtfeld", "telefon", "server", "netz"],
+  formular_fehler: ["pflichtfeld", "telefon", "email", "server", "netz", "mail_versand", "hubspot"],
 }
 /** Ereignisse, deren Detail die gewählte Behandlung ist (Wert aus dem Formular-Schema). */
 const DETAIL_BEHANDLUNG: readonly MessEreignis[] = ["formular_schritt2", "formular_erfolg"]

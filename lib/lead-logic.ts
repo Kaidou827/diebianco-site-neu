@@ -189,11 +189,54 @@ export function normalisiereTelefonE164(raw: string): string {
   const hatPlus = raw.trim().startsWith("+")
   const ziffern = raw.replace(/\D/g, "")
   if (!ziffern) return ""
-  if (hatPlus) return "+" + ziffern
-  if (ziffern.startsWith("00")) return "+" + ziffern.slice(2)
-  if (ziffern.startsWith("0")) return "+49" + ziffern.slice(1)
-  if (ziffern.startsWith("49")) return "+" + ziffern
-  return "+49" + ziffern
+  let e164: string
+  if (hatPlus) e164 = "+" + ziffern
+  else if (ziffern.startsWith("00")) e164 = "+" + ziffern.slice(2)
+  else if (ziffern.startsWith("0")) e164 = "+49" + ziffern.slice(1)
+  else if (ziffern.startsWith("49")) e164 = "+" + ziffern
+  else e164 = "+49" + ziffern
+  return bereinigeDeutscheVorwahl(e164)
+}
+
+/**
+ * Häufige Tippfehler nach „+49" korrigieren (pure):
+ *   "+49 0174 …"   → die 0 der Vorwahl fällt weg
+ *   "+49 49 174 …" → doppelte 49 fällt weg, aber nur wenn die Nummer sonst
+ *                    länger als eine deutsche Rufnummer wäre (max. 11 Ziffern
+ *                    nach +49), damit echte Vorwahlen wie 0491 (Leer) bleiben.
+ */
+function bereinigeDeutscheVorwahl(e164: string): string {
+  if (!e164.startsWith("+49")) return e164
+  let national = e164.slice(3)
+  while (national.startsWith("0")) national = national.slice(1)
+  if (national.startsWith("49") && national.length > 11) national = national.slice(2)
+  while (national.startsWith("0")) national = national.slice(1)
+  return "+49" + national
+}
+
+export type TelefonPruefung = { ok: true; e164: string } | { ok: false; e164: string; grund: "leer" | "zu_kurz" | "zu_lang" }
+
+/**
+ * Ist die Telefonnummer plausibel genug, dass Teresa sie anrufen kann? (pure)
+ *   Deutsche Handynummern (015x/016x/017x): 10–11 Ziffern nach +49.
+ *   Andere deutsche Nummern: 6–11 Ziffern nach +49.
+ *   Ausland: 8–15 Ziffern insgesamt.
+ */
+export function pruefeTelefon(raw: string): TelefonPruefung {
+  const e164 = normalisiereTelefonE164(raw)
+  if (!e164) return { ok: false, e164, grund: "leer" }
+  const ziffern = e164.slice(1)
+  if (e164.startsWith("+49")) {
+    const national = ziffern.slice(2)
+    const istHandy = /^1[5-7]/.test(national)
+    const min = istHandy ? 10 : 6
+    if (national.length < min) return { ok: false, e164, grund: "zu_kurz" }
+    if (national.length > 11) return { ok: false, e164, grund: "zu_lang" }
+    return { ok: true, e164 }
+  }
+  if (ziffern.length < 8) return { ok: false, e164, grund: "zu_kurz" }
+  if (ziffern.length > 15) return { ok: false, e164, grund: "zu_lang" }
+  return { ok: true, e164 }
 }
 
 // ── Fälligkeit der Rückruf-Aufgabe (immer Europe/Berlin) ────────────────────

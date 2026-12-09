@@ -37,7 +37,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Script from "next/script"
 import FormularBeispiel from "@/components/FormularBeispiel"
 import { FORMULAR_FELDER, FARB_BEHANDLUNGEN, optionWert, type FeldDefinition } from "@/lib/hubspot/schema"
-import { leadWertProxy } from "@/lib/lead-logic"
+import { leadWertProxy, pruefeTelefon } from "@/lib/lead-logic"
 import LeadErfolgTracking from "@/components/LeadErfolgTracking"
 import { leseAttribution, erfasseFirstTouch } from "@/lib/attribution"
 import { PREIS_KLAUSEL_TEXT } from "@/lib/preistexte"
@@ -453,20 +453,46 @@ export default function AnfrageFormular({
       tick()
     })
 
+  // Fehlermeldung zeigen und auf dem Handy in Sicht holen (sie steht unter dem Knopf).
+  const zeigeFehler = (text: string) => {
+    setFehler(text)
+    if (typeof window === "undefined") return
+    window.requestAnimationFrame(() => {
+      wurzelRef.current?.querySelector(".db-fehler")?.scrollIntoView({ block: "nearest", behavior: "smooth" })
+    })
+  }
+
   const sendeWelle1 = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const form = e.currentTarget
     const honeypot = (form.querySelector('input[name="website"]') as HTMLInputElement | null)?.value || ""
 
-    const ziffern = daten.phone.replace(/\D/g, "")
-    if (!daten.firstname.trim() || !daten.lastname.trim() || !daten.phone.trim() || !daten.email.trim()) {
-      setFehler("Vor- und Nachname, Telefon und E-Mail sind erforderlich.")
+    // Eigene Prüfung statt der stillen Browser-Prüfung (form noValidate): Die
+    // Kundin sieht immer, WAS fehlt, und wir zählen jeden Fehler mit.
+    const leer = [
+      !daten.firstname.trim() && "Vorname",
+      !daten.lastname.trim() && "Nachname",
+      !daten.phone.trim() && "Handynummer",
+      !daten.email.trim() && "E-Mail",
+    ].filter(Boolean) as string[]
+    if (leer.length) {
+      zeigeFehler(`Bitte noch ausfüllen: ${leer.join(", ")}.`)
       melde("formular_fehler", "pflichtfeld")
       return
     }
-    if (ziffern.length < 9) {
-      setFehler("Bitte eine gültige Telefonnummer angeben.")
+    const tel = pruefeTelefon(daten.phone)
+    if (!tel.ok) {
+      zeigeFehler(
+        tel.grund === "zu_lang"
+          ? "Die Handynummer hat zu viele Ziffern. Bitte prüfen (z. B. 0174 1234567)."
+          : "Die Handynummer scheint unvollständig. Bitte prüfen (z. B. 0174 1234567).",
+      )
       melde("formular_fehler", "telefon")
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(daten.email.trim())) {
+      zeigeFehler("Die E-Mail-Adresse stimmt so nicht. Bitte prüfen (z. B. name@web.de).")
+      melde("formular_fehler", "email")
       return
     }
 
@@ -518,7 +544,7 @@ export default function AnfrageFormular({
       })
       const json = (await res.json()) as { ok: boolean; contactId?: string; message?: string }
       if (!json.ok) {
-        setFehler(json.message || "Konnte nicht gespeichert werden.")
+        zeigeFehler(json.message || "Konnte nicht gespeichert werden.")
         melde("formular_fehler", "server")
         return
       }
@@ -541,7 +567,7 @@ export default function AnfrageFormular({
       }
     } catch (err) {
       console.error(err)
-      setFehler("Fehler beim Senden. Bitte erneut versuchen.")
+      zeigeFehler("Fehler beim Senden. Bitte erneut versuchen.")
       melde("formular_fehler", "netz")
     } finally {
       setIsSubmitting(false)
@@ -581,6 +607,19 @@ export default function AnfrageFormular({
 
   const sichtbarerStapel = stapelOffen ? stapel : stapel.slice(-3)
   const versteckt = stapel.length - sichtbarerStapel.length
+
+  const fehlerBox = fehler ? (
+    <div className="db-fehler" role="alert">
+      <p>{fehler}</p>
+      <p className="db-fehler-fallback">
+        Klappt es gerade nicht? Erreich uns direkt per{" "}
+        <a href={waSalonFrageLink(gewaehlteBehandlung || undefined)} target="_blank" rel="noopener noreferrer">
+          WhatsApp
+        </a>{" "}
+        oder telefonisch unter <a href={salonTelefonHref}>{salonTelefon}</a>.
+      </p>
+    </div>
+  ) : null
 
   const themeClass = theme === "dunkel" ? " db-dunkel" : theme === "hell" ? " db-hell" : ""
 
@@ -701,6 +740,7 @@ export default function AnfrageFormular({
 
           {phase === "kontakt" && (
             <form
+              noValidate
               onSubmit={sendeWelle1}
               onFocus={(e) => {
                 meldeStart("kontaktfeld")
@@ -892,7 +932,9 @@ export default function AnfrageFormular({
 
               {info && <div className="db-info">{info}</div>}
 
-              {/* onClick zählt auch Versuche, die der Browser wegen leerer Pflichtfelder gar nicht abschickt. */}
+              {fehlerBox}
+
+              {/* onClick zählt jeden Versuch; fehlt etwas, zeigt sendeWelle1 eine Meldung und zählt sie als Fehler. */}
               <button
                 type="submit"
                 className="db-cta"
@@ -937,18 +979,8 @@ export default function AnfrageFormular({
           )}
         </div>
 
-        {fehler && (
-          <div className="db-fehler">
-            <p>{fehler}</p>
-            <p className="db-fehler-fallback">
-              Klappt es gerade nicht? Erreich uns direkt per{" "}
-              <a href={waSalonFrageLink(gewaehlteBehandlung || undefined)} target="_blank" rel="noopener noreferrer">
-                WhatsApp
-              </a>{" "}
-              oder telefonisch unter <a href={salonTelefonHref}>{salonTelefon}</a>.
-            </p>
-          </div>
-        )}
+        {/* Im Kontakt-Schritt steht die Meldung direkt über dem Absende-Knopf. */}
+        {fehler && phase !== "kontakt" && fehlerBox}
       </div>
 
       <style>{stil}</style>
@@ -1149,7 +1181,7 @@ const stil = `
 .db-vertrauen-zitat { font-style: italic; color: var(--db-charcoal); margin: 0; }
 .db-vertrauen-name { color: var(--db-akzent); font-size: 14px; margin: 2px 0 10px; }
 .db-vertrauen-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--db-taupe); }
-.db-fehler { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: rgba(179,38,30,0.1); color: #b3261e; font-size: 14px; border: 1px solid rgba(179,38,30,0.25); }
+.db-fehler { margin: 14px 0; padding: 10px 14px; border-radius: 10px; background: rgba(179,38,30,0.1); color: #b3261e; font-size: 14px; border: 1px solid rgba(179,38,30,0.25); }
 .db-fehler p { margin: 0; }
 .db-fehler-fallback { margin-top: 6px !important; font-size: 13px; }
 .db-fehler-fallback a { color: #b3261e; font-weight: 600; text-decoration: underline; }
