@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video-Kalender 2027</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@500;600&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#fbf9f6;--card:#fff;--ink:#26221f;--mut:#6f6861;--line:#e7e0d6;--soft:#f4efe8;--gold:#8a6a3c;--goldbg:#f1e7d8;--fer:#eef3f6;--ok:#2f6b46;--plan:#26221f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gelasio,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header{padding:22px 0 14px}
+.brand{font-size:13px;color:var(--gold);font-weight:600}
+header h1{font-size:clamp(28px,7vw,40px);margin-top:4px}
+header p{margin:8px 0 0;color:var(--mut);max-width:56ch}
+.now{background:var(--goldbg);border-radius:14px;padding:12px 14px;margin:6px 0 14px}
+.now p{margin:2px 0}.now b{color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.mhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.mhead h2{flex:1;text-align:center;font-size:clamp(22px,5.5vw,28px)}
+.arrow{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px}
+.arrow:disabled{opacity:.3}
+.theme{text-align:center;color:var(--gold);font-size:15px;margin-bottom:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+.chips button.cur{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wd{font-size:12px;color:var(--mut);text-align:center;padding-bottom:2px}
+.day{position:relative;aspect-ratio:1/1.08;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:3px 4px;text-align:left;display:flex;flex-direction:column;overflow:hidden}
+.day.out{visibility:hidden}
+.day.fer{background:var(--fer)}
+.day.we .n{color:var(--mut)}
+.day.ev .n{color:var(--gold);font-weight:700}
+.day.today{border:2px solid var(--ink)}
+.day.sel{outline:3px solid var(--gold);outline-offset:-1px}
+.n{font-size:14px;line-height:1.2}
+.lab{font-size:10.5px;line-height:1.15;color:var(--gold);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lab.p{color:var(--ink);font-weight:600}
+.dots{margin-top:auto;display:flex;gap:2px;flex-wrap:wrap}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.dots i.d{background:#3a5f8a}.dots i.p{background:var(--ink);border-radius:1px}.dots i.o{background:var(--gold)}
+.day.blk{background:repeating-linear-gradient(135deg,#ece7e0 0 6px,#f7f4f0 6px 12px);border-color:#d8d0c5}
+.day.blk .n{color:var(--mut)}
+.blk-lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;line-height:1.15;color:#5a534c;font-weight:600}
+.blks{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.blkrow{display:flex;align-items:center;gap:8px;background:#f1ede7;border-radius:10px;padding:8px 10px;font-size:15px}
+.blkrow span{flex:1}
+.ghost{width:100%;margin-top:10px;background:var(--card);color:var(--ink);border:1px solid var(--ink);border-radius:12px;padding:12px;font-weight:600;min-height:46px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+@media(max-width:480px){.lab{display:none}.day{aspect-ratio:1/1}}
+.sheet h3{font-size:20px;margin-bottom:6px}
+.evs{list-style:none;padding:0;margin:0 0 8px}
+.evs li{font-size:15px;padding:3px 0}
+.evs li b{display:inline-block;min-width:3.6em;color:var(--mut);font-weight:600}
+.evs li.p{font-weight:600}
+.entry{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:10px 12px;margin-top:8px;background:var(--card)}
+.entry.d{border-left-color:#3a5f8a}.entry.o{border-left-color:var(--gold)}
+.entry .k{font-size:12px;color:var(--mut)}
+.entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.entry .look{font-size:14px;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.st{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:14px;min-height:36px}
+.st.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.del{margin-left:auto;background:none;border:0;color:var(--mut);font-size:14px;text-decoration:underline;min-height:36px}
+.big{width:100%;margin-top:10px;background:var(--ink);color:#fff;border:0;border-radius:12px;padding:13px;font-weight:600;min-height:48px;font-size:16px}
+form.f{margin-top:10px;background:var(--soft);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+form.f label{font-size:14px;color:var(--mut)}
+.types{display:flex;gap:6px;flex-wrap:wrap}
+.types label{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;color:var(--ink);font-size:15px;min-height:40px;display:flex;align-items:center;gap:6px}
+.types input{accent-color:var(--ink)}
+form.f textarea,form.f input[type=text],form.f input[type=date]{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-size:16px}
+form.f textarea{min-height:80px;resize:vertical}
+.btns{display:flex;gap:8px}.btns button{flex:1;border-radius:10px;padding:12px;min-height:46px;font-weight:600;border:1px solid var(--ink)}
+.save{background:var(--ink);color:#fff}.cancel{background:none}
+.sug{display:flex;flex-direction:column;gap:6px}
+.sug button{text-align:left;background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;min-height:44px;font-size:15px}
+.sug button span{color:var(--gold);font-weight:600;font-size:14px;white-space:nowrap}
+.money{display:flex;gap:8px;align-items:center}
+.money input{flex:1;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:18px;background:#fff}
+.money button{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:12px 16px;font-weight:600;min-height:46px}
+.hint{font-size:14px;color:var(--mut);margin:6px 0 0}
+.year{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.yr{display:grid;grid-template-columns:3.2em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px}
+.yr .b{height:14px;background:var(--soft);border-radius:4px;overflow:hidden}.yr .b i{display:block;height:100%;background:var(--gold)}
+.yr .v{text-align:right;color:var(--mut)}
+#status{font-size:14px;color:var(--mut);margin:0 0 12px}
+#status a.send{display:block;text-align:center;margin-top:8px;background:var(--ok);color:#fff;text-decoration:none;border-radius:12px;padding:13px;font-weight:600}
+#gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#gate[hidden]{display:none}
+#gate form{width:100%;max-width:340px;text-align:center}
+#gate h1{font-size:30px;margin:6px 0 10px}
+#gate input{width:100%;font-size:24px;letter-spacing:.3em;text-align:center;border:1px solid var(--line);border-radius:12px;padding:12px;margin:14px 0 10px;background:#fff}
+#gate .err{color:#a33;min-height:1.5em;font-size:15px}
+#status.bad{color:#a33;font-weight:600}
+footer{padding:10px 0 40px;font-size:13px;color:var(--mut)}footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="gate" hidden><form id="gf"><div class="brand">DIE BIANCO · Krefeld</div><h1>Video-Kalender</h1><p class="hint">Bitte gib den PIN ein, den du von Scharam bekommen hast.</p><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN" required><div class="err" id="gerr"></div><button class="big">Öffnen</button></form></div>
+<div class="wrap">
+<header><div class="brand">DIE BIANCO · Krefeld</div><h1>Video-Kalender 2027</h1>
+<p>Tipp auf einen Tag und trag ein, was dir einfällt: eine Video-Idee, einen Drehtermin oder eine Notiz. Freie oder geschlossene Tage blockierst du unter dem Kalender. Unten kommt der Umsatz des Monats hin.</p></header>
+<div class="now" id="now"></div>
+<div id="status">Wird geladen …</div>
+<div class="card">
+ <div class="mhead"><button class="arrow" data-act="prev" aria-label="Vorheriger Monat">‹</button><h2 id="mt"></h2><button class="arrow" data-act="next" aria-label="Nächster Monat">›</button></div>
+ <div class="theme" id="theme"></div>
+ <div class="chips" id="chips"></div>
+ <div class="grid" id="grid"></div>
+ <div class="legend"><span style="--c:var(--fer);border:1px solid var(--line)">Schulferien</span><span style="--c:var(--gold)">Anlass</span><span style="--c:var(--ok)">Idee</span><span style="--c:#3a5f8a">Drehtermin</span><span style="--c:var(--ink)">Plan (Ideen, Dreh, online)</span><span style="--c:#cfc7bc">Blockiert</span></div>
+ <div id="blk"></div>
+</div>
+<div class="card sheet" id="sheet"></div>
+<div class="card" id="plan"></div>
+<div class="card" id="umsatz"></div>
+<div class="card" id="jahr"></div>
+<footer><p>So läuft jeder Monat: Ideen bis zum 1. des Vormonats, Dreh bis zum 15., online ab dem 25. Bitte nur Kundinnen zeigen, die zugestimmt haben.</p>
+<p>Termine nachgeschlagen am 11.12.2026: Ferien NRW bei <a href="https://www.kalenderpedia.de/ferien/ferien-nrw-2027.html">kalenderpedia.de</a>, Feiertage bei <a href="https://www.smart-rechner.de/feiertage/infothek/feiertage_2027.php">smart-rechner.de</a>.</p></footer>
+</div>
+<script>
+{
+const MN=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const T={"2026-12":"Jetzt die Januar-Videos drehen","2027-01":"Neues Jahr, Winterhaar","2027-02":"Karneval und Valentinstag","2027-03":"Frühling, heller werden","2027-04":"Familienfeste, Hochzeiten in Sicht","2027-05":"Muttertag und Hochzeiten","2027-06":"Sommeranfang, Abibälle, Sonne","2027-07":"Ab in den Urlaub","2027-08":"Nach dem Urlaub","2027-09":"Neustart im Herbst","2027-10":"Herbst, Glanz für dunkles Haar","2027-11":"Vor den Festtagen","2027-12":"Festtags-Glanz und Rückblick"};
+const V={"2026-12":["Gelbstich: Teresa erklärt, mit Vorher/Nachher","Grey Blending: ein Tag im Salon, ein neuer Look"],
+"2027-01":["„Ich hör auf, gegen mein Grau zu kämpfen“: Grey Blending mit Vorher/Nachher","„Warum ist mein Haar im Winter so stumpf?“ Teresa erklärt","Die schönsten Verwandlungen 2026 in 20 Sekunden"],
+"2027-02":["Schnelle Frisur oder Glanz-Trick für Karneval","Valentinstag: „Schenk ihr einen Termin bei Teresa“ (Gutschein)","Nach Karneval: Haarspray und Glitzer richtig rauswaschen"],
+"2027-03":["Vom Winterdunkel zum Frühlingsblond: Balayage auffrischen","Weltfrauentag: Frauen, die ihr Grau tragen","„Vor Ostern noch einen Termin?“"],
+"2027-04":["Brautmutter, Kommunion, Konfirmation: wann zur Farbe kommen?","Grey Blending für den großen Tag: „Grau, aber festlich“","Von lang zu Long Bob für den Frühling"],
+"2027-05":["Muttertag: „Schenk deiner Mama einen Tag bei uns“ (Gutschein)","Mutter und Tochter zusammen im Salon","Hochzeitsgast: frisch und festlich in einem Termin"],
+"2027-06":["Sonne und Blond: so bleibt es schön","Mama beim Abiball: Farbe und Schnitt für den Abend","Keratin vor dem Urlaub: kein Frizz bei Hitze"],
+"2027-07":["Chlor, Salz, Sonne: was im Urlaub mit deinem Haar passiert","Ein Schnitt, der ohne Föhn sitzt","„Noch schnell vor dem Urlaub?“"],
+"2027-08":["Gelbstich nach dem Urlaub? So bekommen wir ihn weg","Orangestich bei dunklem Haar: woher er kommt","Sommerschäden reparieren: Pflege oder Keratin"],
+"2027-09":["Jetzt mit Grey Blending anfangen, an Weihnachten bist du fertig","Herbstfarben: wärmeres Blond oder etwas dunkler","Schnitt-Neustart nach dem Sommer"],
+"2027-10":["Warum wirkt dunkles Haar im Herbst stumpf? Glanz ohne Aufhellen","Long-Bob- oder Kurzschnitt-Verwandlung","„Weihnachtstermine werden knapp“"],
+"2027-11":["Sichere dir jetzt deinen Termin vor Weihnachten","Gutschein als Weihnachtsgeschenk","Was hilft gegen trockenes Haar im Winter?"],
+"2027-12":["Festtags-Glanz für Weihnachten und Silvester","Last-Minute-Geschenk: Gutschein","Das Jahr 2027 in Verwandlungen"]};
+const EV={"2026-12-06":"Nikolaus","2026-12-24":"Heiligabend","2026-12-25":"1. Weihnachtstag","2026-12-26":"2. Weihnachtstag","2026-12-31":"Silvester",
+"2027-01-01":"Neujahr","2027-02-04":"Weiberfastnacht","2027-02-08":"Rosenmontag","2027-02-10":"Aschermittwoch","2027-02-14":"Valentinstag","2027-03-08":"Weltfrauentag","2027-03-20":"Frühlingsanfang","2027-03-26":"Karfreitag","2027-03-28":"Ostern, Sommerzeit","2027-03-29":"Ostermontag","2027-04-04":"Weißer Sonntag (Kommunion)","2027-05-01":"Tag der Arbeit","2027-05-06":"Christi Himmelfahrt","2027-05-09":"Muttertag","2027-05-16":"Pfingstsonntag","2027-05-17":"Pfingstmontag","2027-05-27":"Fronleichnam","2027-06-21":"Sommeranfang","2027-06-26":"Abiball-Zeit (bis Anfang Juli)","2027-07-19":"Sommerferien beginnen","2027-09-23":"Herbstanfang","2027-10-03":"Tag der Deutschen Einheit","2027-10-31":"Halloween, Winterzeit","2027-11-01":"Allerheiligen","2027-11-11":"Karnevalsbeginn","2027-11-21":"Totensonntag","2027-11-26":"Black Friday","2027-11-28":"1. Advent","2027-12-06":"Nikolaus","2027-12-24":"Heiligabend","2027-12-25":"1. Weihnachtstag","2027-12-26":"2. Weihnachtstag","2027-12-31":"Silvester"};
+const FER=[["2026-12-23","2027-01-06"],["2027-03-22","2027-04-03"],["2027-05-18","2027-05-18"],["2027-07-19","2027-08-31"],["2027-10-23","2027-11-06"],["2027-12-24","2027-12-31"]];
+const MONTHS=["2026-12"];for(let i=1;i<=12;i++)MONTHS.push("2027-"+String(i).padStart(2,"0"));
+// Planungstermine je Zielmonat: [Ideen bis, Dreh bis, Online ab]
+const PL={};
+for(let i=1;i<=12;i++){const k="2027-"+String(i).padStart(2,"0");const pm=i===1?"2026-12":"2027-"+String(i-1).padStart(2,"0");PL[k]=[pm+"-01",pm+"-15",pm+"-25"]}
+PL["2027-01"]=[null,"2026-12-20","2026-12-27"];PL["2027-05"]=["2027-03-25","2027-04-10","2027-04-20"];
+const PM={};for(const k in PL){const n=MN[+k.slice(5)-1];const [a,b,c]=PL[k];if(a)(PM[a]=PM[a]||[]).push("Ideen für "+n+" fertig");(PM[b]=PM[b]||[]).push(n+"-Videos gedreht");(PM[c]=PM[c]||[]).push(n+"-Videos gehen online")}
+const TY={i:"Idee",d:"Drehtermin",o:"Sonstiges"};
+const ST=["gedreht","geschnitten","online"];
+const LK="bianco-kalender-2027";
+const $=s=>document.querySelector(s);
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const td=new Date();const TODAY=td.getFullYear()+"-"+p2(td.getMonth()+1)+"-"+p2(td.getDate());
+const fd=s=>{const[y,m,d]=s.split("-").map(Number);return d+"."+m+"."+(y===2026?"2026":"")};
+const mname=k=>MN[+k.slice(5)-1]+" "+k.slice(0,4);
+const inFer=s=>FER.some(([a,b])=>s>=a&&s<=b);
+let B=[],bform=null,E=[],U={},form=null,fehler="";
+const blkOf=s=>B.find(b=>s>=b.von&&s<=b.bis);
+let cur=MONTHS.includes(TODAY.slice(0,7))?TODAY.slice(0,7):"2027-01";
+let sel=TODAY.slice(0,7)===cur?TODAY:cur+"-01";
+
+
+function nowBox(){
+  const ks=Object.keys(PL).filter(k=>PL[k][2]>=TODAY);
+  if(!ks.length){$("#now").innerHTML="<p>Der Plan 2027 ist durch.</p>";return}
+  const k=ks[0],n=ks[1];let h=`<p><b>Jetzt dran:</b> Videos für ${MN[+k.slice(5)-1]} drehen, bis ${fd(PL[k][1])}</p>`;
+  if(n&&PL[n][0])h+=`<p><b>Als Nächstes:</b> Ideen für ${MN[+n.slice(5)-1]} sammeln, bis ${fd(PL[n][0])}</p>`;
+  $("#now").innerHTML=h;
+}
+function grid(){
+  const [y,m]=cur.split("-").map(Number);
+  const first=new Date(y,m-1,1);const off=(first.getDay()+6)%7;const days=new Date(y,m,0).getDate();
+  let h=["Mo","Di","Mi","Do","Fr","Sa","So"].map(d=>`<div class="wd">${d}</div>`).join("");
+  for(let i=0;i<off;i++)h+=`<div class="day out"></div>`;
+  for(let d=1;d<=days;d++){
+    const s=cur+"-"+p2(d);const wd=(off+d-1)%7;
+    const es=E.filter(x=>x.date===s);
+    const bk=blkOf(s);
+    const cl=["day",bk?"blk":"",inFer(s)&&!bk?"fer":"",wd>=5?"we":"",EV[s]?"ev":"",s===TODAY?"today":"",s===sel?"sel":""].join(" ");
+    const lab=bk&&(s===bk.von||d===1)?`<span class="blk-lab">${esc(bk.grund)}</span>`:EV[s]?`<span class="lab">${EV[s]}</span>`:PM[s]?`<span class="lab p">${PM[s][0]}</span>`:"";
+    h+=`<button class="${cl}" data-act="day" data-d="${s}" aria-label="${d}. ${MN[m-1]}${EV[s]?", "+EV[s]:""}${es.length?", "+es.length+" Einträge":""}"><span class="n">${d}</span>${lab}<span class="dots">${es.map(x=>`<i class="${x.typ==="i"?"":x.typ}"></i>`).join("")}${PM[s]?'<i class="p"></i>':""}</span></button>`;
+  }
+  $("#grid").innerHTML=h;
+  $("#mt").textContent=mname(cur);$("#theme").textContent=T[cur]||"";
+  $("[data-act=prev]").disabled=cur===MONTHS[0];$("[data-act=next]").disabled=cur===MONTHS[MONTHS.length-1];
+  $("#chips").innerHTML=MONTHS.map(k=>`<button data-act="go" data-k="${k}" class="${k===cur?"cur":""}">${k==="2026-12"?"Dez 26":MN[+k.slice(5)-1]}</button>`).join("");
+  const c=$("#chips .cur");if(c)c.scrollIntoView({block:"nearest",inline:"center"});
+}
+function entryHtml(x,showDate){
+  return `<div class="entry ${x.typ==="i"?"":x.typ}" data-id="${esc(x.id)}"><div class="k">${TY[x.typ]||"Idee"}${showDate?" · "+fd(x.date):""}</div><p>${esc(x.text)}</p>${x.look?`<div class="look">${esc(x.look)}</div>`:""}
+  <div class="bar">${x.typ==="i"?ST.map((s,k)=>`<button class="st ${x.st>k?"on":""}" data-act="st" data-k="${k}" aria-pressed="${x.st>k}">${x.st>k?"✓ ":""}${s}</button>`).join(""):""}<button class="del" data-act="del">löschen</button></div></div>`;
+}
+function formHtml(){
+  return `<form class="f"><label for="fd">Datum</label><input type="date" id="fd" name="date" value="${form.date}" min="2026-12-01" max="2027-12-31">
+  <div class="types" role="radiogroup">${Object.entries(TY).map(([k,v])=>`<label><input type="radio" name="typ" value="${k}" ${form.typ===k?"checked":""}>${v}</label>`).join("")}</div>
+  <label for="ft">Was möchtest du eintragen?</label><textarea id="ft" name="text" required placeholder="z. B. Kundin mit Gelbstich nach dem Urlaub, vorher/nachher"></textarea>
+  <label for="fl">Welche Kundin oder welcher Look? (wenn du es schon weißt)</label><input type="text" id="fl" name="look" autocomplete="off">
+  <div class="btns"><button type="button" class="cancel" data-act="cancel">Abbrechen</button><button class="save">Speichern</button></div></form>`;
+}
+function sheet(){
+  const [y,m,d]=sel.split("-").map(Number);
+  const wd=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"][new Date(y,m-1,d).getDay()];
+  const evs=[];const bs=blkOf(sel);if(bs)evs.push(`<li class="p">Blockiert: ${esc(bs.grund)}</li>`);if(EV[sel])evs.push(`<li>${EV[sel]}</li>`);if(inFer(sel))evs.push(`<li>Schulferien NRW</li>`);(PM[sel]||[]).forEach(p=>evs.push(`<li class="p">${p}</li>`));
+  const es=E.filter(x=>x.date===sel).sort((a,b)=>a.t-b.t);
+  $("#sheet").innerHTML=`<h3>${wd}, ${d}. ${MN[m-1]}</h3>${evs.length?`<ul class="evs">${evs.join("")}</ul>`:""}
+   ${es.map(x=>entryHtml(x,false)).join("")}
+   ${form?formHtml():`<button class="big" data-act="new">+ Für diesen Tag eintragen</button>`}`;
+  if(form){const t=$("#ft");t.value=form.text||"";if(form.focus){t.focus();form.focus=0}}
+}
+function plan(){
+  const evs=Object.keys(EV).filter(s=>s.startsWith(cur)).map(s=>[s,EV[s],0]);
+  Object.keys(PM).filter(s=>s.startsWith(cur)).forEach(s=>PM[s].forEach(p=>evs.push([s,p,1])));
+  evs.sort((a,b)=>a[0]<b[0]?-1:1);
+  const es=E.filter(x=>x.date&&x.date.startsWith(cur)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t);
+  $("#plan").innerHTML=`<h3>Was im ${MN[+cur.slice(5)-1]} los ist</h3>
+   <ul class="evs">${evs.map(([s,l,p])=>`<li class="${p?"p":""}"><b>${fd(s)}</b> ${l}</li>`).join("")||"<li>Keine besonderen Tage.</li>"}</ul>
+   <h3 style="margin-top:14px">Alle Einträge im ${MN[+cur.slice(5)-1]}</h3>
+   ${es.map(x=>entryHtml(x,true)).join("")||`<p class="hint">Noch nichts eingetragen. Tipp oben auf einen Tag.</p>`}
+   <h3 style="margin-top:16px">Vorschläge zum Übernehmen</h3>
+   <div class="sug">${(V[cur]||[]).map((v,k)=>`<button data-act="take" data-k="${k}">${v} <span>· übernehmen</span></button>`).join("")}</div>`;
+}
+const eur=v=>v==null||v===""?"":Number(v).toLocaleString("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+function umsatz(){
+  const u=U[cur];
+  $("#umsatz").innerHTML=`<h3>Umsatz im ${mname(cur)}</h3>
+   <form class="money" data-f="u"><input type="text" inputmode="decimal" id="uv" aria-label="Umsatz in Euro" placeholder="z. B. 18.500" value="${u&&u.v!=null?esc(String(u.v).replace(".",",")):""}"><span>€</span><button>Speichern</button></form>
+   <p class="hint">${u&&u.v!=null?"Gespeichert: "+eur(u.v)+". ":""}So sehen wir, ob die Videos sich im Salon bemerkbar machen.</p>`;
+}
+function jahr(){
+  const ks=MONTHS.filter(k=>k.startsWith("2027"));const max=Math.max(1,...ks.map(k=>+(U[k]&&U[k].v)||0));
+  const sum=ks.reduce((a,k)=>a+(+(U[k]&&U[k].v)||0),0);
+  $("#jahr").innerHTML=`<h3>Umsatz 2027${sum?": "+eur(sum):""}</h3><div class="year">${ks.map(k=>{const v=U[k]&&U[k].v;return `<div class="yr"><span>${MN[+k.slice(5)-1].slice(0,3)}</span><span class="b"><i style="width:${v?Math.round(v/max*100):0}%"></i></span><span class="v">${v!=null&&v!==""?eur(v):"–"}</span></div>`}).join("")}</div>`;
+}
+function statusLine(){
+  const s=$("#status");s.className=fehler?"bad":"";
+  s.textContent=fehler||"Alles wird gespeichert und ist für Scharam und Teresa sichtbar.";
+}
+function blk(){
+  const list=B.filter(b=>b.bis>=cur+"-01"&&b.von<=cur+"-31").sort((a,b)=>a.von<b.von?-1:1);
+  let h=list.length?`<div class="blks">${list.map(b=>`<div class="blkrow" data-bid="${esc(b.id)}"><span><b>${b.von===b.bis?fd(b.von):fd(b.von)+"–"+fd(b.bis)}</b> ${esc(b.grund)}</span><button class="del" data-act="bdel">entfernen</button></div>`).join("")}</div>`:"";
+  if(bform){h+=`<form class="f" data-f="b"><div class="row2"><div><label for="bv">von</label><input type="date" id="bv" value="${bform.von}" min="2026-12-01" max="2027-12-31" required></div><div><label for="bb">bis</label><input type="date" id="bb" value="${bform.von}" min="2026-12-01" max="2027-12-31" required></div></div>
+   <div class="types">${["Salon geschlossen","Teresa hat frei","Urlaub","Kein Dreh möglich"].map((g,i)=>`<label><input type="radio" name="bg" value="${g}" ${i===0?"checked":""}>${g}</label>`).join("")}</div>
+   <label for="bt">oder eigener Grund</label><input type="text" id="bt" autocomplete="off" placeholder="z. B. Fortbildung">
+   <div class="btns"><button type="button" class="cancel" data-act="bcancel">Abbrechen</button><button class="save">Blockieren</button></div></form>`}
+  else h+=`<button class="ghost" data-act="bnew">Zeit blockieren (Urlaub, geschlossen, frei)</button>`;
+  $("#blk").innerHTML=h;
+}
+function render(){nowBox();grid();blk();sheet();plan();umsatz();jahr();statusLine()}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const PK="bianco-kalender-pin";
+let pin="";try{pin=localStorage.getItem(PK)||""}catch(e){}
+async function api(method,body){
+  const res=await fetch("/api/kalender",{method,headers:{"x-kalender-pin":pin,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+  if(res.status===401){try{localStorage.removeItem(PK)}catch(e){}showGate("Der PIN stimmt nicht.");throw new Error("pin")}
+  if(res.status===429){showGate("Zu viele Versuche. Bitte in 15 Minuten nochmal.");throw new Error("gesperrt")}
+  if(res.status===503){fehler="Der Kalender ist noch nicht eingerichtet.";statusLine();throw new Error("aus")}
+  if(!res.ok)throw new Error("speicher");
+  return res.json();
+}
+async function send(body){
+  try{await api("POST",body);fehler="";statusLine()}
+  catch(e){if(e.message==="speicher"||e.name==="TypeError"){fehler="Nicht gespeichert. Bitte prüf das Internet und versuch es nochmal.";statusLine()}}
+  laden();
+}
+let ladeZaehler=0;
+async function laden(){
+  const n=++ladeZaehler;
+  try{
+    const d=await api("GET");if(n!==ladeZaehler)return;
+    E=d.eintraege||[];B=d.sperren||[];U={};for(const k in d.umsatz||{})U[k]={v:d.umsatz[k]};
+    if(fehler&&fehler.startsWith("Keine Verbindung"))fehler="";
+    grid();if(!bform)blk();if(!form)sheet();plan();const a=document.activeElement;if(!a||a.id!=="uv")umsatz();jahr();statusLine();
+  }catch(e){if(e.name==="TypeError"){fehler="Keine Verbindung. Einträge erscheinen, sobald das Internet wieder da ist.";statusLine()}}
+}
+function showGate(msg){$("#gate").hidden=false;$("#gerr").textContent=msg||"";setTimeout(()=>$("#pin").focus(),50)}
+const putE=x=>send({art:"eintrag",aktion:"setze",daten:x});
+const delE=id=>send({art:"eintrag",aktion:"loesche",id});
+const putB=x=>send({art:"sperre",aktion:"setze",daten:x});
+const delB=id=>send({art:"sperre",aktion:"loesche",id});
+function putU(k,v){if(v==null)delete U[k];else U[k]={v};render();send({art:"umsatz",aktion:"setze",monat:k,wert:v})}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  const i=MONTHS.indexOf(cur);
+  if(a==="prev"&&i>0){cur=MONTHS[i-1];sel=cur+"-01";form=null;render()}
+  else if(a==="next"&&i<MONTHS.length-1){cur=MONTHS[i+1];sel=cur+"-01";form=null;render()}
+  else if(a==="go"){cur=b.dataset.k;sel=cur+"-01";form=null;render()}
+  else if(a==="day"){sel=b.dataset.d;form=null;grid();sheet();if(innerWidth<700)$("#sheet").scrollIntoView({block:"nearest"})}
+  else if(a==="bnew"){bform={von:sel};blk()}
+  else if(a==="bcancel"){bform=null;blk()}
+  else if(a==="bdel"){const id=b.closest(".blkrow").dataset.bid;B=B.filter(x=>x.id!==id);render();delB(id)}
+  else if(a==="new"){form={date:sel,typ:"i",focus:1};sheet()}
+  else if(a==="cancel"){form=null;sheet()}
+  else if(a==="take"){const d=sel.startsWith(cur)?sel:cur+"-01";sel=d;form={date:d,typ:"i",text:V[cur][+b.dataset.k],focus:1};grid();sheet();$("#sheet").scrollIntoView({block:"start"})}
+  else{
+    const c=b.closest(".entry");if(!c)return;const x=E.find(y=>y.id===c.dataset.id);if(!x)return;
+    if(a==="st"){const k=+b.dataset.k;const n={...x,st:x.st>k?k:k+1};Object.assign(x,n);render();putE(n)}
+    if(a==="del"){E=E.filter(y=>y!==x);render();delE(x.id)}
+  }
+});
+document.addEventListener("submit",e=>{
+  const f=e.target;if(f.id==="gf")return;e.preventDefault();
+  if(f.dataset.f==="b"){let von=$("#bv").value,bis=$("#bb").value||von;if(!von)return;if(bis<von)[von,bis]=[bis,von];const g=$("#bt").value.trim()||(f.querySelector("input[name=bg]:checked")||{}).value||"Blockiert";const x={id:uid(),von,bis,grund:g,t:Date.now()};bform=null;B.push(x);render();putB(x);return}
+  if(f.dataset.f==="u"){const raw=$("#uv").value.trim().replace(/\./g,"").replace(",",".").replace(/[^\d.]/g,"");const v=raw===""?null:Math.round(parseFloat(raw)*100)/100;if(raw!==""&&isNaN(v))return;putU(cur,v);return}
+  const text=f.text.value.trim();if(!text)return;
+  const date=f.date.value||sel;const typ=(f.querySelector("input[name=typ]:checked")||{}).value||"i";
+  const x={id:uid(),date,typ,text,look:f.look.value.trim(),st:0,t:Date.now()};
+  form=null;sel=date;cur=date.slice(0,7);
+  E.push(x);render();
+  putE(x);
+});
+document.addEventListener("input",e=>{if(form&&e.target.id==="ft")form.text=e.target.value});
+render();
+$("#gf").addEventListener("submit",async e=>{e.preventDefault();e.stopPropagation();pin=$("#pin").value.trim();if(!pin)return;
+  try{await api("GET");try{localStorage.setItem(PK,pin)}catch(x){}$("#gate").hidden=true;laden()}catch(x){}});
+if(!pin)showGate();else laden();
+setInterval(()=>{if(pin&&$("#gate").hidden&&!document.hidden)laden()},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&pin&&$("#gate").hidden)laden()});
+}
+</script>
+</body>
+</html>

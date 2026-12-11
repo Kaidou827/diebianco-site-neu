@@ -18,9 +18,22 @@ images: {
     unoptimized: false,
   },
 
+  // Video-Kalender des Teams (nicht öffentlich verlinkt, mit PIN): statische Seite unter /team/kalender
+  async rewrites() {
+    return [{ source: '/team/kalender', destination: '/team-kalender.html' }]
+  },
+
   // Headers für bessere Performance und Sicherheit
   async headers() {
     return [
+      {
+        source: '/team/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }],
+      },
+      {
+        source: '/team-kalender.html',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }],
+      },
       {
         source: '/(.*)',
         headers: [
