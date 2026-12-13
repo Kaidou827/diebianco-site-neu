@@ -823,14 +823,13 @@ export default function AnfrageFormular({
                         type="email"
                         autoComplete="email"
                         data-feld="email"
-                        placeholder="für deine Bestätigung"
                         value={daten.email}
                         onChange={(e) => set("email", e.target.value)}
                       />
                     </label>
                   </div>
                   <label className="db-label">
-                    Nachricht <span className="db-optional">(optional)</span>
+                    <span>Nachricht <span className="db-optional">(optional)</span></span>
                     <textarea
                       className="db-textarea"
                       rows={3}
@@ -908,8 +907,10 @@ export default function AnfrageFormular({
                 </>
               ) : (
                 <button type="button" className="db-mehr-angaben" onClick={() => setMehrOffen(true)}>
-                  <span aria-hidden="true">+</span> Nachname, E-Mail oder Wunschzeit hinzufügen{" "}
-                  <span className="db-optional">(optional)</span>
+                  <span aria-hidden="true">+</span>
+                  <span>
+                    Nachname, E-Mail, Wunschzeit <span className="db-optional">(optional)</span>
+                  </span>
                 </button>
               )}
 
@@ -934,9 +935,9 @@ export default function AnfrageFormular({
                 disabled={isSubmitting}
                 onClick={() => melde("formular_absenden")}
               >
-                {isSubmitting ? "Sende…" : variante === "standard" ? "Wunschtermin unverbindlich anfragen" : "Anfrage absenden →"}
+                {isSubmitting ? "Sende…" : variante === "standard" ? "Termin unverbindlich anfragen" : "Anfrage absenden →"}
               </button>
-              <p className="db-microcopy">Teresa ruft dich in der Regel innerhalb eines Werktags zurück.</p>
+              <p className="db-microcopy">Rückruf meist innerhalb eines Werktags.</p>
 
               <a
                 className="db-wa-alt"
@@ -944,7 +945,7 @@ export default function AnfrageFormular({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Lieber per WhatsApp schreiben
+                oder lieber per WhatsApp schreiben
               </a>
 
               {gewaehlteBehandlung && <FormularBeispiel behandlung={gewaehlteBehandlung} />}
@@ -1173,7 +1174,7 @@ const stil = `
 .db-cta:hover { filter: brightness(0.96); }
 .db-cta:disabled { opacity: .6; cursor: default; transform: none; }
 .db-microcopy { font-size: 13px; color: var(--db-taupe); text-align: center; margin: 0; }
-.db-wa-alt { display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 14px; font-weight: 500; color: var(--db-akzent); text-decoration: underline; text-underline-offset: 3px; }
+.db-wa-alt { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: -14px; font-size: 14px; font-weight: 500; color: var(--db-akzent); text-decoration: underline; text-underline-offset: 3px; }
 .db-beispiel { margin: 4px 0 0; padding: 10px; background: var(--db-weiss); border: 1px solid var(--db-sand); border-radius: var(--db-radius); }
 .db-beispiel-bilder { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 320px; margin: 0 auto; }
 .db-beispiel-bild { position: relative; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; }
