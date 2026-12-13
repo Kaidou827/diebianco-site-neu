@@ -131,9 +131,11 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
   const einwilligungMarketing = Boolean(body.einwilligung_marketing)
   const tracking = (body.tracking || {}) as Record<string, unknown>
 
-  if (!firstname || !lastname || !phoneRoh || !email) {
+  // Pflicht sind nur Vorname und Telefon (Formular seit 12/2026 kürzer).
+  // Nachname und E-Mail sind freiwillig; fehlen sie, erfragt Teresa sie beim Rückruf.
+  if (!firstname || !phoneRoh) {
     return NextResponse.json(
-      { ok: false, message: "Vor- und Nachname, Telefon und E-Mail sind erforderlich." },
+      { ok: false, message: "Vorname und Handynummer sind erforderlich." },
       { status: 400 },
     )
   }
@@ -170,13 +172,13 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
   const properties: Record<string, string> = {
     firstname,
     phone: phoneE164 || phoneRoh,
-    email,
     hubspot_owner_id: OWNER_ID,
     prioritaet,
     lead_qualitaet: qualitaet,
     lead_wert_proxy: String(leadWert),
     quelle_seite: quelleSeite,
   }
+  if (email) properties.email = email
   if (lastname) properties.lastname = lastname
   if (wunschBehandlung) properties.wunsch_behandlung = wunschBehandlung
   if (wunschzeitraum) properties.wunschzeitraum = wunschzeitraum
@@ -221,7 +223,7 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
     if (!hubspotKonfiguriert()) throw new Error("HUBSPOT_PRIVATE_APP_TOKEN fehlt.")
     // 1. Primär per E-Mail. 2. Kein Treffer → Rückfalllinie Telefonnummer, damit
     //    eine erneute Anfrage mit ANDERER E-Mail keine Dublette erzeugt.
-    let vorhandeneId = await sucheKontaktId(email)
+    let vorhandeneId = email ? await sucheKontaktId(email) : null
     let perTelefonGefunden = false
     if (!vorhandeneId && phoneE164) {
       const perTel = await sucheKontaktIdPerTelefon(phoneE164)
@@ -258,7 +260,7 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
       // primäre E-Mail NICHT überschreiben (sonst ginge sie verloren) – stattdessen
       // Teresa auf die neue Adresse hinweisen. Nichts geht verloren.
       const altEmail = (alt.email || "").trim()
-      if (perTelefonGefunden && altEmail && altEmail.toLowerCase() !== email.toLowerCase()) {
+      if (perTelefonGefunden && email && altEmail && altEmail.toLowerCase() !== email.toLowerCase()) {
         delete properties.email
         abweichendeMailHinweis =
           `Über die Telefonnummer einem bestehenden Kontakt zugeordnet (als Wiederanfrage zusammengeführt). ` +
@@ -304,13 +306,19 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
   // Telefonnummer, die Teresa so vermutlich nicht erreicht (zu kurz/zu lang).
   if (!telefonPruefung.ok) {
     wiederHinweise.push(
-      `Telefonnummer wirkt unvollständig oder falsch (${phoneE164 || phoneRoh}) – bitte zusätzlich per E-Mail melden.`,
+      email
+        ? `Telefonnummer wirkt unvollständig oder falsch (${phoneE164 || phoneRoh}) – bitte zusätzlich per E-Mail melden.`
+        : `Telefonnummer wirkt unvollständig oder falsch (${phoneE164 || phoneRoh}) und es gibt keine E-Mail – bitte trotzdem versuchen.`,
     )
   }
 
+  // Freiwillige Felder: fehlt der Nachname, bitte beim Rückruf erfragen und in
+  // HubSpot nachtragen (der Umsatz-Abgleich läuft über Vor- und Nachname).
+  if (!lastname) wiederHinweise.push("Nachname fehlt – bitte beim Rückruf erfragen und in HubSpot nachtragen.")
+
   // Bei erkanntem Duplikat: keine zweite Aufgabe, keine zweite Mail.
   if (istDuplikat) {
-    console.warn(`Welle 1: Duplikat für ${email} innerhalb ${IDEMPOTENZ_MS / 1000}s – Aufgabe/Mail übersprungen.`)
+    console.warn(`Welle 1: Duplikat für ${email || phoneE164 || phoneRoh} innerhalb ${IDEMPOTENZ_MS / 1000}s – Aufgabe/Mail übersprungen.`)
     return NextResponse.json({ ok: true, contactId: contactId ?? undefined, duplicate: true })
   }
 
@@ -398,23 +406,25 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
     )
   }
 
-  // ── Eingangsbestätigung an die Kundin (best effort) ──
-  try {
-    await sendeMail({
-      to: email,
-      replyTo: MAIL_REPLYTO,
-      inhalt: eingangsbestaetigung({ firstname, behandlung: wunschBehandlung, wunschzeitraum, whatsappOk }),
-    })
-    // Erst nach erfolgreichem Versand markieren (steuert die Idempotenz).
-    if (contactId) {
-      try {
-        await aktualisiereKontakt(contactId, { eingangsbestaetigung_gesendet: String(Date.now()) })
-      } catch (patchErr) {
-        console.error("Konnte eingangsbestaetigung_gesendet nicht setzen:", patchErr)
+  // ── Eingangsbestätigung an die Kundin (best effort, nur mit E-Mail) ──
+  if (email) {
+    try {
+      await sendeMail({
+        to: email,
+        replyTo: MAIL_REPLYTO,
+        inhalt: eingangsbestaetigung({ firstname, behandlung: wunschBehandlung, wunschzeitraum, whatsappOk }),
+      })
+      // Erst nach erfolgreichem Versand markieren (steuert die Idempotenz).
+      if (contactId) {
+        try {
+          await aktualisiereKontakt(contactId, { eingangsbestaetigung_gesendet: String(Date.now()) })
+        } catch (patchErr) {
+          console.error("Konnte eingangsbestaetigung_gesendet nicht setzen:", patchErr)
+        }
       }
+    } catch (mailErr) {
+      console.error("Eingangsbestätigung fehlgeschlagen:", mailErr)
     }
-  } catch (mailErr) {
-    console.error("Eingangsbestätigung fehlgeschlagen:", mailErr)
   }
 
   // Erfolg auch dann, wenn HubSpot ausfiel (Lead ist per Salon-Mail gesichert)
