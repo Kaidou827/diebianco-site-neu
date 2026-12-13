@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { SALON_WA_NUMMER, waLink, waSalonFrageLink, waTerminBestaetigungLink } from "../lib/whatsapp"
+import { SALON_WA_NUMMER, waAnfrageLink, waLink, waSalonFrageLink, waTerminBestaetigungLink } from "../lib/whatsapp"
 
 test("SALON_WA_NUMMER = E.164 ohne +", () => {
   assert.equal(SALON_WA_NUMMER, "491743091973")
@@ -40,4 +40,14 @@ test("waTerminBestaetigungLink: Kundennummer + Platzhalter; leer ohne gültige N
   // Ohne gültige (E.164-)Nummer → leerer String
   assert.equal(waTerminBestaetigungLink({ vorname: "X", behandlungLabel: "Y", phoneE164: "" }), "")
   assert.equal(waTerminBestaetigungLink({ vorname: "X", behandlungLabel: "Y", phoneE164: "0171123" }), "")
+})
+
+test("waAnfrageLink: Behandlung im Text, ohne Behandlung allgemein", () => {
+  const mit = waAnfrageLink("Grey Blending")
+  assert.equal(mit.startsWith("https://wa.me/491743091973?text="), true)
+  assert.equal(
+    decodeURIComponent(mit.split("?text=")[1]),
+    "Hallo Teresa, ich interessiere mich für Grey Blending und hätte gern einen Termin.",
+  )
+  assert.equal(decodeURIComponent(waAnfrageLink().split("?text=")[1]), "Hallo Teresa, ich hätte gern einen Termin.")
 })

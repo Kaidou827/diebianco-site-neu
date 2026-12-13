@@ -41,7 +41,7 @@ import { leadWertProxy, pruefeTelefon } from "@/lib/lead-logic"
 import LeadErfolgTracking from "@/components/LeadErfolgTracking"
 import { leseAttribution, erfasseFirstTouch } from "@/lib/attribution"
 import { PREIS_KLAUSEL_TEXT } from "@/lib/preistexte"
-import { waSalonFrageLink } from "@/lib/whatsapp"
+import { waAnfrageLink, waSalonFrageLink } from "@/lib/whatsapp"
 import { salonTelefon, salonTelefonHref, googleBewertung } from "@/lib/site-info"
 import { pushDataLayer } from "@/lib/tracking"
 import { zaehle, FORMULAR_FELDER_REIHENFOLGE, type MessEreignis } from "@/lib/messung"
@@ -55,6 +55,8 @@ interface TurnstileRenderOptions {
   callback?: (token: string) => void
   "expired-callback"?: () => void
   "error-callback"?: () => void
+  appearance?: "always" | "execute" | "interaction-only"
+  language?: string
 }
 interface TurnstileApi {
   render: (el: HTMLElement, opts: TurnstileRenderOptions) => string
@@ -96,6 +98,10 @@ function TurnstileWidget({
     widgetIdRef.current = window.turnstile.render(el, {
       sitekey: siteKey,
       theme: dark ? "dark" : "light",
+      // Nur sichtbar, wenn Cloudflare wirklich eine Bestätigung braucht –
+      // sonst prüft es unsichtbar im Hintergrund (kein Kästchen im Formular).
+      appearance: "interaction-only",
+      language: "de",
       callback: (token: string) => onToken(token),
       "expired-callback": () => {
         onExpire()
@@ -321,7 +327,8 @@ export default function AnfrageFormular({
     (variante === "standard" || phase === "b" || phase === "fertig") && gesamtSchritte > 1
 
   const gewaehlteBehandlung = BEHANDLUNG_FELD.optionen!.find((l) => optionWert(l) === daten.wunsch_behandlung) || ""
-  const freiwilligesOffen = mehrOffen || Boolean(daten.nachricht || daten.wunschzeitraum || daten.whatsapp_ok)
+  const freiwilligesOffen =
+    mehrOffen || Boolean(daten.lastname || daten.email || daten.nachricht || daten.wunschzeitraum || daten.whatsapp_ok)
 
   useEffect(() => {
     const el = wurzelRef.current
@@ -469,11 +476,10 @@ export default function AnfrageFormular({
 
     // Eigene Prüfung statt der stillen Browser-Prüfung (form noValidate): Die
     // Kundin sieht immer, WAS fehlt, und wir zählen jeden Fehler mit.
+    // Pflicht sind nur Vorname und Handynummer; Nachname und E-Mail sind freiwillig.
     const leer = [
       !daten.firstname.trim() && "Vorname",
-      !daten.lastname.trim() && "Nachname",
       !daten.phone.trim() && "Handynummer",
-      !daten.email.trim() && "E-Mail",
     ].filter(Boolean) as string[]
     if (leer.length) {
       zeigeFehler(`Bitte noch ausfüllen: ${leer.join(", ")}.`)
@@ -490,7 +496,7 @@ export default function AnfrageFormular({
       melde("formular_fehler", "telefon")
       return
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(daten.email.trim())) {
+    if (daten.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(daten.email.trim())) {
       zeigeFehler("Die E-Mail-Adresse stimmt so nicht. Bitte prüfen (z. B. name@web.de).")
       melde("formular_fehler", "email")
       return
@@ -602,7 +608,7 @@ export default function AnfrageFormular({
     const waJa = daten.whatsapp_ok === WHATSAPP_JA
     if (err) return `Teresa ruft dich ${zeit ? zeit + " " : ""}an${waJa ? " oder schreibt dir" : ""}`
     if (waJa) return "Teresa ruft dich an oder schreibt dir"
-    return "Teresa meldet sich in naher Zukunft persönlich bei dir"
+    return "Teresa ruft dich in der Regel innerhalb eines Werktags zurück"
   })()
 
   const sichtbarerStapel = stapelOffen ? stapel : stapel.slice(-3)
@@ -645,7 +651,7 @@ export default function AnfrageFormular({
           {kopf === "voll" && (
             <div className="db-kopf-zeile">
               <span className="db-eyebrow">
-                {istDeep ? "✦ Unverbindlich · Antwort in naher Zukunft" : "✦ In unter 1 Minute · unverbindlich"}
+                {istDeep ? "✦ Unverbindlich · Rückruf meist innerhalb eines Werktags" : "✦ In unter 1 Minute · unverbindlich"}
               </span>
               <span className="db-rating">
                 <Sterne />
@@ -770,32 +776,18 @@ export default function AnfrageFormular({
               )}
 
               <p className="db-legende">Wohin dürfen wir uns melden?</p>
-              <div className="db-namen">
-                <label className="db-label">
-                  Vorname *
-                  <input
-                    className="db-input"
-                    type="text"
-                    required
-                    autoComplete="given-name"
-                    data-feld="firstname"
-                    value={daten.firstname}
-                    onChange={(e) => set("firstname", e.target.value)}
-                  />
-                </label>
-                <label className="db-label">
-                  Nachname *
-                  <input
-                    className="db-input"
-                    type="text"
-                    required
-                    autoComplete="family-name"
-                    data-feld="lastname"
-                    value={daten.lastname}
-                    onChange={(e) => set("lastname", e.target.value)}
-                  />
-                </label>
-              </div>
+              <label className="db-label">
+                Vorname *
+                <input
+                  className="db-input"
+                  type="text"
+                  required
+                  autoComplete="given-name"
+                  data-feld="firstname"
+                  value={daten.firstname}
+                  onChange={(e) => set("firstname", e.target.value)}
+                />
+              </label>
               <label className="db-label">
                 Handynummer *
                 <input
@@ -804,28 +796,40 @@ export default function AnfrageFormular({
                   required
                   autoComplete="tel"
                   data-feld="phone"
-                  placeholder="+49 …"
+                  placeholder="z. B. 0174 1234567"
                   value={daten.phone}
                   onChange={(e) => set("phone", e.target.value)}
-                />
-              </label>
-              <label className="db-label">
-                E-Mail *
-                <input
-                  className="db-input"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  data-feld="email"
-                  value={daten.email}
-                  onChange={(e) => set("email", e.target.value)}
                 />
               </label>
 
               {freiwilligesOffen ? (
                 <>
+                  <div className="db-namen">
+                    <label className="db-label">
+                      <span>Nachname <span className="db-optional">(optional)</span></span>
+                      <input
+                        className="db-input"
+                        type="text"
+                        autoComplete="family-name"
+                        data-feld="lastname"
+                        value={daten.lastname}
+                        onChange={(e) => set("lastname", e.target.value)}
+                      />
+                    </label>
+                    <label className="db-label">
+                      <span>E-Mail <span className="db-optional">(optional)</span></span>
+                      <input
+                        className="db-input"
+                        type="email"
+                        autoComplete="email"
+                        data-feld="email"
+                        value={daten.email}
+                        onChange={(e) => set("email", e.target.value)}
+                      />
+                    </label>
+                  </div>
                   <label className="db-label">
-                    Nachricht <span className="db-optional">(optional)</span>
+                    <span>Nachricht <span className="db-optional">(optional)</span></span>
                     <textarea
                       className="db-textarea"
                       rows={3}
@@ -903,22 +907,12 @@ export default function AnfrageFormular({
                 </>
               ) : (
                 <button type="button" className="db-mehr-angaben" onClick={() => setMehrOffen(true)}>
-                  <span aria-hidden="true">+</span> Nachricht oder Wunschzeit hinzufügen{" "}
-                  <span className="db-optional">(optional)</span>
+                  <span aria-hidden="true">+</span>
+                  <span>
+                    Nachname, E-Mail, Wunschzeit <span className="db-optional">(optional)</span>
+                  </span>
                 </button>
               )}
-
-              <label className="db-check">
-                <input
-                  type="checkbox"
-                  checked={einwilligung}
-                  onChange={(e) => setEinwilligung(e.target.checked)}
-                />
-                <span>
-                  Ja, DIE BIANCO darf mir gelegentlich Tipps und Termin-Erinnerungen per E-Mail schicken.
-                  Abmeldung jederzeit möglich.
-                </span>
-              </label>
 
               {isTurnstileEnabled && (
                 <TurnstileWidget
@@ -941,9 +935,18 @@ export default function AnfrageFormular({
                 disabled={isSubmitting}
                 onClick={() => melde("formular_absenden")}
               >
-                {isSubmitting ? "Sende…" : variante === "standard" ? "Wunschtermin unverbindlich anfragen" : "Anfrage absenden →"}
+                {isSubmitting ? "Sende…" : variante === "standard" ? "Termin unverbindlich anfragen" : "Anfrage absenden →"}
               </button>
-              <p className="db-microcopy">Teresa meldet sich in naher Zukunft persönlich bei dir.</p>
+              <p className="db-microcopy">Rückruf meist innerhalb eines Werktags.</p>
+
+              <a
+                className="db-wa-alt"
+                href={waAnfrageLink(gewaehlteBehandlung || undefined)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                oder lieber per WhatsApp schreiben
+              </a>
 
               {gewaehlteBehandlung && <FormularBeispiel behandlung={gewaehlteBehandlung} />}
 
@@ -953,7 +956,7 @@ export default function AnfrageFormular({
                   <p className="db-vertrauen-name">– Teresa Bianco</p>
                   <ul className="db-vertrauen-liste">
                     <li>✓ Persönliche Beratung</li>
-                    <li>✓ Antwort in naher Zukunft</li>
+                    <li>✓ Rückruf meist innerhalb eines Werktags</li>
                     <li>✓ Keine Verpflichtung</li>
                   </ul>
                 </div>
@@ -1147,9 +1150,10 @@ const stil = `
 .db-kontakt { display: flex; flex-direction: column; gap: 14px; }
 /* Der Abstand kommt hier schon aus dem gap – ohne eigenen Rand rückt der Absenden-Knopf weiter nach oben. */
 .db-kontakt .db-legende { margin-bottom: 0; }
-/* Vor- und Nachname stehen auch auf dem Handy nebeneinander (kürzerer Schritt 2).
-   Der Nachname bleibt Pflicht: scripts/kundenabgleich.ts ordnet Anfragen nur über
-   Vor- UND Nachname einer zahlenden Kundin zu. */
+/* Freiwilliger Nachname und E-Mail stehen nebeneinander (aufklappbar in Schritt 2).
+   Pflicht sind nur Vorname und Handynummer. Fehlt der Nachname, steht in der
+   Salon-Mail ein Hinweis, ihn beim Rückruf zu erfragen (scripts/kundenabgleich.ts
+   ordnet Anfragen nur über Vor- UND Nachname einer zahlenden Kundin zu). */
 .db-namen { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
 .db-namen > * { min-width: 0; }
 .db-label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: var(--db-charcoal); }
@@ -1170,6 +1174,7 @@ const stil = `
 .db-cta:hover { filter: brightness(0.96); }
 .db-cta:disabled { opacity: .6; cursor: default; transform: none; }
 .db-microcopy { font-size: 13px; color: var(--db-taupe); text-align: center; margin: 0; }
+.db-wa-alt { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: -14px; font-size: 14px; font-weight: 500; color: var(--db-akzent); text-decoration: underline; text-underline-offset: 3px; }
 .db-beispiel { margin: 4px 0 0; padding: 10px; background: var(--db-weiss); border: 1px solid var(--db-sand); border-radius: var(--db-radius); }
 .db-beispiel-bilder { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 320px; margin: 0 auto; }
 .db-beispiel-bild { position: relative; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; }
