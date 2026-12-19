@@ -139,7 +139,7 @@ test("Abbrüche je Stufe: wie viele kamen bis hierher und nicht weiter", () => {
   assert.deepEqual(alsText, [
     "Formular gesehen=35/23",
     "Formular begonnen=12/3",
-    "Feld Vorname begonnen=9/1",
+    "Feld Name begonnen=9/1",
     "Feld Nachname begonnen=8/2",
     "Feld Handynummer begonnen=6/1",
     "Feld E-Mail begonnen=5/1",
@@ -189,4 +189,10 @@ test("Prüfung: neue Fehlerarten werden angenommen", () => {
   for (const d of ["email", "mail_versand", "hubspot"]) {
     assert.ok(pruefeMessDaten({ e: "formular_fehler", s: "/kontakt", q: "meta_ads", g: "mobil", d }))
   }
+})
+
+test("pruefeMessDaten: E-Mail-Nachtrag ist ein gültiges Feld-Detail", () => {
+  const d = pruefeMessDaten({ e: "formular_feld", s: "/kontakt/danke", q: "meta", g: "mobil", d: "email_nachtrag" })
+  assert.ok(d)
+  assert.equal(pruefeMessDaten({ e: "formular_feld", s: "/kontakt", q: "meta", g: "mobil", d: "irgendwas" }), null)
 })

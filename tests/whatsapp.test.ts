@@ -41,3 +41,14 @@ test("waTerminBestaetigungLink: Kundennummer + Platzhalter; leer ohne gültige N
   assert.equal(waTerminBestaetigungLink({ vorname: "X", behandlungLabel: "Y", phoneE164: "" }), "")
   assert.equal(waTerminBestaetigungLink({ vorname: "X", behandlungLabel: "Y", phoneE164: "0171123" }), "")
 })
+
+import { waAnfrageLink } from "../lib/whatsapp"
+
+test("waAnfrageLink: mit Behandlung, ohne und bei „Weiß ich noch nicht\"", () => {
+  const mit = decodeURIComponent(waAnfrageLink("Grey Blending"))
+  assert.ok(mit.startsWith(`https://wa.me/${SALON_WA_NUMMER}?text=`))
+  assert.ok(mit.includes("für Grey Blending und hätte gern einen Termin"))
+  const ohne = decodeURIComponent(waAnfrageLink())
+  assert.ok(ohne.endsWith("ich hätte gern einen Termin bei euch."))
+  assert.equal(waAnfrageLink("Weiß ich noch nicht"), waAnfrageLink())
+})

@@ -10,6 +10,7 @@ import {
   prioritaetFuerBehandlung,
   pruefeTelefon,
   zeitraumLabel,
+  trenneName,
 } from "@/lib/lead-logic"
 import {
   aktualisiereKontakt,
@@ -117,8 +118,8 @@ function parseGanzzahl(wert: string | null | undefined): number {
 
 // ── Welle 1: Kontakt anlegen/aktualisieren + Aufgabe + Mails ─────────────────
 async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent = ""): Promise<NextResponse> {
-  const firstname = String(body.firstname || "").trim()
-  const lastname = String(body.lastname || "").trim()
+  // Das Formular hat ein Feld „Vor- und Nachname"; getrennt wird hier.
+  const { firstname, lastname } = trenneName(String(body.firstname || ""), String(body.lastname || ""))
   const phoneRoh = String(body.phone || "").trim()
   const email = String(body.email || "").trim()
   const extra = (body.extra || {}) as Record<string, unknown>
@@ -131,9 +132,10 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
   const einwilligungMarketing = Boolean(body.einwilligung_marketing)
   const tracking = (body.tracking || {}) as Record<string, unknown>
 
-  if (!firstname || !lastname || !phoneRoh || !email) {
+  // Pflicht: Name und Telefon. E-Mail und Nachname sind freiwillig.
+  if (!firstname || !phoneRoh) {
     return NextResponse.json(
-      { ok: false, message: "Vor- und Nachname, Telefon und E-Mail sind erforderlich." },
+      { ok: false, message: "Name und Handynummer sind erforderlich." },
       { status: 400 },
     )
   }
@@ -170,13 +172,13 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
   const properties: Record<string, string> = {
     firstname,
     phone: phoneE164 || phoneRoh,
-    email,
     hubspot_owner_id: OWNER_ID,
     prioritaet,
     lead_qualitaet: qualitaet,
     lead_wert_proxy: String(leadWert),
     quelle_seite: quelleSeite,
   }
+  if (email) properties.email = email
   if (lastname) properties.lastname = lastname
   if (wunschBehandlung) properties.wunsch_behandlung = wunschBehandlung
   if (wunschzeitraum) properties.wunschzeitraum = wunschzeitraum
@@ -221,7 +223,7 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
     if (!hubspotKonfiguriert()) throw new Error("HUBSPOT_PRIVATE_APP_TOKEN fehlt.")
     // 1. Primär per E-Mail. 2. Kein Treffer → Rückfalllinie Telefonnummer, damit
     //    eine erneute Anfrage mit ANDERER E-Mail keine Dublette erzeugt.
-    let vorhandeneId = await sucheKontaktId(email)
+    let vorhandeneId = email ? await sucheKontaktId(email) : null
     let perTelefonGefunden = false
     if (!vorhandeneId && phoneE164) {
       const perTel = await sucheKontaktIdPerTelefon(phoneE164)
@@ -258,7 +260,7 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
       // primäre E-Mail NICHT überschreiben (sonst ginge sie verloren) – stattdessen
       // Teresa auf die neue Adresse hinweisen. Nichts geht verloren.
       const altEmail = (alt.email || "").trim()
-      if (perTelefonGefunden && altEmail && altEmail.toLowerCase() !== email.toLowerCase()) {
+      if (perTelefonGefunden && email && altEmail && altEmail.toLowerCase() !== email.toLowerCase()) {
         delete properties.email
         abweichendeMailHinweis =
           `Über die Telefonnummer einem bestehenden Kontakt zugeordnet (als Wiederanfrage zusammengeführt). ` +
@@ -304,13 +306,13 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
   // Telefonnummer, die Teresa so vermutlich nicht erreicht (zu kurz/zu lang).
   if (!telefonPruefung.ok) {
     wiederHinweise.push(
-      `Telefonnummer wirkt unvollständig oder falsch (${phoneE164 || phoneRoh}) – bitte zusätzlich per E-Mail melden.`,
+      `Telefonnummer wirkt unvollständig oder falsch (${phoneE164 || phoneRoh})${email ? " – bitte zusätzlich per E-Mail melden." : " – keine E-Mail angegeben."}`,
     )
   }
 
   // Bei erkanntem Duplikat: keine zweite Aufgabe, keine zweite Mail.
   if (istDuplikat) {
-    console.warn(`Welle 1: Duplikat für ${email} innerhalb ${IDEMPOTENZ_MS / 1000}s – Aufgabe/Mail übersprungen.`)
+    console.warn(`Welle 1: Duplikat für ${email || "(ohne E-Mail, per Telefon)"} innerhalb ${IDEMPOTENZ_MS / 1000}s – Aufgabe/Mail übersprungen.`)
     return NextResponse.json({ ok: true, contactId: contactId ?? undefined, duplicate: true })
   }
 
@@ -398,8 +400,8 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
     )
   }
 
-  // ── Eingangsbestätigung an die Kundin (best effort) ──
-  try {
+  // ── Eingangsbestätigung an die Kundin (best effort, nur mit E-Mail) ──
+  if (email) try {
     await sendeMail({
       to: email,
       replyTo: MAIL_REPLYTO,
@@ -420,6 +422,74 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
   // Erfolg auch dann, wenn HubSpot ausfiel (Lead ist per Salon-Mail gesichert)
   // oder die Kundinnen-Mail scheiterte.
   return NextResponse.json({ ok: true, contactId: contactId ?? undefined })
+}
+
+// ── Welle 3: E-Mail nach dem Absenden nachtragen ─────────────────────────────
+// Wer ohne E-Mail angefragt hat, wird danach gefragt, ob sie eine Bestätigung
+// möchte. Damit niemand über eine fremde Kontakt-ID Mails auslösen oder Adressen
+// überschreiben kann: nur für Kontakte ohne E-Mail, ohne bisherige Bestätigung
+// und höchstens 60 Minuten nach dem Anlegen.
+const NACHTRAG_FENSTER_MS = 60 * 60 * 1000
+
+async function handleWelle3(body: Record<string, unknown>): Promise<NextResponse> {
+  const contactId = String(body.contactId || "").trim()
+  const email = String(body.email || "").trim()
+  if (!contactId || !/^\d+$/.test(contactId)) {
+    return NextResponse.json({ ok: false, message: "Kontakt fehlt." }, { status: 400 })
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return NextResponse.json({ ok: false, message: "Die E-Mail-Adresse stimmt so nicht. Bitte prüfen." }, { status: 400 })
+  }
+  if (!hubspotKonfiguriert()) {
+    return NextResponse.json({ ok: false, message: "Serverkonfiguration unvollständig." }, { status: 500 })
+  }
+
+  let alt: Record<string, string | null>
+  try {
+    alt = await leseKontakt(contactId, [
+      "email", "firstname", "phone", "createdate", "eingangsbestaetigung_gesendet",
+      "wunsch_behandlung", "wunschzeitraum", "whatsapp_ok",
+    ])
+  } catch (err) {
+    console.error("Welle 3: Kontakt nicht lesbar:", err)
+    return NextResponse.json({ ok: false, message: "Konnte nicht gespeichert werden." }, { status: 502 })
+  }
+  const angelegtMs = Date.parse(String(alt.createdate || ""))
+  const zuAlt = !Number.isFinite(angelegtMs) || Date.now() - angelegtMs > NACHTRAG_FENSTER_MS
+  // Die Handynummer aus dem Formular muss zum Kontakt passen (Schutz vor fremden IDs).
+  const ziffern = (t: string) => t.replace(/\D/g, "").slice(-9)
+  const telNeu = ziffern(normalisiereTelefonE164(String(body.phone || "")) || String(body.phone || ""))
+  const telefonPasst = telNeu.length >= 7 && telNeu === ziffern(String(alt.phone || ""))
+  if (!telefonPasst || (alt.email || "").trim() || (alt.eingangsbestaetigung_gesendet || "").trim() || zuAlt) {
+    return NextResponse.json({ ok: false, message: "Für diese Anfrage geht das nicht mehr." }, { status: 409 })
+  }
+
+  try {
+    await aktualisiereKontakt(contactId, { email })
+  } catch (err) {
+    // Z. B. Adresse gehört schon zu einem anderen Kontakt. Bestätigung trotzdem schicken.
+    console.error("Welle 3: E-Mail nicht am Kontakt gespeichert:", err)
+  }
+
+  try {
+    await sendeMail({
+      to: email,
+      replyTo: MAIL_REPLYTO,
+      inhalt: eingangsbestaetigung({
+        firstname: alt.firstname || "",
+        behandlung: alt.wunsch_behandlung || "",
+        wunschzeitraum: alt.wunschzeitraum || "",
+        whatsappOk: alt.whatsapp_ok || "",
+      }),
+    })
+    await aktualisiereKontakt(contactId, { eingangsbestaetigung_gesendet: String(Date.now()) }).catch((e) =>
+      console.error("Welle 3: eingangsbestaetigung_gesendet nicht gesetzt:", e),
+    )
+  } catch (mailErr) {
+    console.error("Welle 3: Bestätigung fehlgeschlagen:", mailErr)
+    return NextResponse.json({ ok: false, message: "Die Mail konnte gerade nicht verschickt werden." }, { status: 502 })
+  }
+  return NextResponse.json({ ok: true })
 }
 
 // ── Welle 2: einzelne Antwort auf bestehende Kontakt-ID schreiben ───────────
@@ -459,6 +529,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const welle = Number(body.welle)
     if (welle === 1) return await handleWelle1(body, ip, request.headers.get("user-agent") ?? "")
     if (welle === 2) return await handleWelle2(body)
+    if (welle === 3) return await handleWelle3(body)
     return NextResponse.json({ ok: false, message: "Ungültige oder fehlende Welle." }, { status: 400 })
   } catch (err) {
     console.error("Serverfehler /api/anfrage:", err)

@@ -176,6 +176,21 @@ export function leadQualitaet(prioritaet: Prioritaet, wunschzeitraum: string): L
 }
 
 /**
+ * Trennt einen Namen aus EINEM Feld („Vor- und Nachname") in Vor- und Nachname.
+ * Der Nachname ist das letzte Wort, alles davor der Vorname („Anna Maria Schulz"
+ * → „Anna Maria" / „Schulz"). Ein einzelnes Wort bleibt Vorname ohne Nachname.
+ * Kommt ein eigener Nachname mit (ältere Formulare), bleibt alles unverändert.
+ */
+export function trenneName(vorname: string, nachname = ""): { firstname: string; lastname: string } {
+  const v = vorname.trim().replace(/\s+/g, " ")
+  const n = nachname.trim().replace(/\s+/g, " ")
+  if (n) return { firstname: v, lastname: n }
+  const teile = v.split(" ").filter(Boolean)
+  if (teile.length < 2) return { firstname: v, lastname: "" }
+  return { firstname: teile.slice(0, -1).join(" "), lastname: teile[teile.length - 1] }
+}
+
+/**
  * Deutsche Telefonnummer nach E.164 normalisieren.
  *   "0174 3091973"        -> "+491743091973"
  *   "+49 174 3091973"     -> "+491743091973"
