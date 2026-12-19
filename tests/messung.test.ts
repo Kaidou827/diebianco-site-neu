@@ -139,7 +139,7 @@ test("Abbrüche je Stufe: wie viele kamen bis hierher und nicht weiter", () => {
   assert.deepEqual(alsText, [
     "Formular gesehen=35/23",
     "Formular begonnen=12/3",
-    "Feld Vorname begonnen=9/1",
+    "Feld Name begonnen=9/1",
     "Feld Nachname begonnen=8/2",
     "Feld Handynummer begonnen=6/1",
     "Feld E-Mail begonnen=5/1",

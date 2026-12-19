@@ -153,7 +153,7 @@ export function werteAus(zeitraum: string, zaehler: Record<string, number>): Mes
 }
 
 const FELD_NAMEN: Record<string, string> = {
-  firstname: "Vorname",
+  firstname: "Name",
   lastname: "Nachname",
   phone: "Handynummer",
   email: "E-Mail",
