@@ -39,6 +39,7 @@ import FormularBeispiel from "@/components/FormularBeispiel"
 import { FORMULAR_FELDER, FARB_BEHANDLUNGEN, optionWert, type FeldDefinition } from "@/lib/hubspot/schema"
 import { leadWertProxy, pruefeTelefon } from "@/lib/lead-logic"
 import LeadErfolgTracking from "@/components/LeadErfolgTracking"
+import EmailNachtrag, { NACHTRAG_KEY } from "@/components/EmailNachtrag"
 import { leseAttribution, erfasseFirstTouch } from "@/lib/attribution"
 import { PREIS_KLAUSEL_TEXT } from "@/lib/preistexte"
 import { waSalonFrageLink, waAnfrageLink } from "@/lib/whatsapp"
@@ -558,6 +559,12 @@ export default function AnfrageFormular({
       }
       melde("formular_erfolg", daten.wunsch_behandlung || "")
       setContactId(json.contactId || "")
+      // Ohne E-Mail: danach fragen, ob sie eine Bestätigung möchte (Danke-Seite / Fertig-Phase).
+      if (!daten.email.trim() && json.contactId) {
+        try {
+          sessionStorage.setItem(NACHTRAG_KEY, JSON.stringify({ contactId: json.contactId, phone: daten.phone }))
+        } catch {}
+      }
       if (hatMarketingZustimmung()) {
         try {
           nutzerHashes.current = await hasheNutzerdaten(daten.email, daten.phone)
@@ -991,8 +998,9 @@ export default function AnfrageFormular({
           {phase === "fertig" && (
             <div className="db-fertig">
               <div className="db-fertig-haken">✓</div>
-              <p className="db-fertig-titel">Danke, {daten.firstname || "und bis gleich"} 💛</p>
+              <p className="db-fertig-titel">Danke, {daten.firstname.trim().split(/\s+/)[0] || "und bis gleich"} 💛</p>
               <p className="db-fertig-text">{zusage}. Du hörst zeitnah von uns.</p>
+              <EmailNachtrag />
               <LeadErfolgTracking />
             </div>
           )}

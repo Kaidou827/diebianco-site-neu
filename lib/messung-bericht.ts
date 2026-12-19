@@ -241,6 +241,7 @@ function zeilenFuer(a: MessAuswertung): string[] {
     z.push(`  ${s.name}: ${s.anzahl}` + (s.verloren ? `  (danach ${s.verloren} weniger)` : ""))
   }
   z.push(`  Behandlung gewählt (Schritt 2 erreicht): ${f.schritt2}`)
+  if (f.felder.email_nachtrag) z.push(`  E-Mail nach dem Absenden nachgetragen: ${f.felder.email_nachtrag}`)
   if (a.behandlungen.length) z.push("  gewählt: " + a.behandlungen.map(([b, n]) => `${b} ${n}`).join(", "))
   const fehler = Object.entries(f.fehler).filter(([, n]) => n > 0)
   if (fehler.length) z.push("  Fehlermeldungen: " + fehler.map(([k, n]) => `${FEHLER_NAMEN[k] || k} ${n}`).join(", "))

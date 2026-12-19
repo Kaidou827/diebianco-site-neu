@@ -1,6 +1,7 @@
 import Link from "next/link"
 import SiteFooter from "@/components/SiteFooter"
 import LeadErfolgTracking from "@/components/LeadErfolgTracking"
+import EmailNachtrag from "@/components/EmailNachtrag"
 
 export default async function KontaktDankePage({
   searchParams,
@@ -21,6 +22,8 @@ export default async function KontaktDankePage({
           <p className="text-white/80 mb-8">
             Teresa meldet sich in naher Zukunft persönlich bei dir.
           </p>
+          {/* Nur wenn ohne E-Mail angefragt wurde: Bestätigung freiwillig nachtragen. */}
+          <EmailNachtrag />
           <p className="text-white/80 mb-8">
             Rückfragen? Ruf uns direkt an:{" "}
             <a href="tel:+491743091973" className="text-gold hover:text-white transition-colors">

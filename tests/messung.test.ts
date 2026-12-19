@@ -190,3 +190,9 @@ test("Prüfung: neue Fehlerarten werden angenommen", () => {
     assert.ok(pruefeMessDaten({ e: "formular_fehler", s: "/kontakt", q: "meta_ads", g: "mobil", d }))
   }
 })
+
+test("pruefeMessDaten: E-Mail-Nachtrag ist ein gültiges Feld-Detail", () => {
+  const d = pruefeMessDaten({ e: "formular_feld", s: "/kontakt/danke", q: "meta", g: "mobil", d: "email_nachtrag" })
+  assert.ok(d)
+  assert.equal(pruefeMessDaten({ e: "formular_feld", s: "/kontakt", q: "meta", g: "mobil", d: "irgendwas" }), null)
+})

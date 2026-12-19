@@ -57,7 +57,8 @@ export const FORMULAR_FELDER_REIHENFOLGE = ["firstname", "lastname", "phone", "e
 /** Feste Detail-Werte je Ereignis. Ereignisse ohne Eintrag tragen kein Detail. */
 const DETAIL_FEST: Partial<Record<MessEreignis, readonly string[]>> = {
   formular_start: ["behandlung", "kontaktfeld"],
-  formular_feld: FORMULAR_FELDER_REIHENFOLGE,
+  // „email_nachtrag" = E-Mail erst nach dem Absenden eingetragen (keine Stufe des Trichters).
+  formular_feld: [...FORMULAR_FELDER_REIHENFOLGE, "email_nachtrag"],
   formular_fehler: ["pflichtfeld", "telefon", "email", "server", "netz", "mail_versand", "hubspot"],
 }
 /** Ereignisse, deren Detail die gewählte Behandlung ist (Wert aus dem Formular-Schema). */
