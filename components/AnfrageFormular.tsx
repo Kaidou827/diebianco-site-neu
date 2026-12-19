@@ -41,7 +41,7 @@ import { leadWertProxy, pruefeTelefon } from "@/lib/lead-logic"
 import LeadErfolgTracking from "@/components/LeadErfolgTracking"
 import { leseAttribution, erfasseFirstTouch } from "@/lib/attribution"
 import { PREIS_KLAUSEL_TEXT } from "@/lib/preistexte"
-import { waSalonFrageLink } from "@/lib/whatsapp"
+import { waSalonFrageLink, waAnfrageLink } from "@/lib/whatsapp"
 import { salonTelefon, salonTelefonHref, googleBewertung } from "@/lib/site-info"
 import { pushDataLayer } from "@/lib/tracking"
 import { zaehle, FORMULAR_FELDER_REIHENFOLGE, type MessEreignis } from "@/lib/messung"
@@ -55,6 +55,8 @@ interface TurnstileRenderOptions {
   callback?: (token: string) => void
   "expired-callback"?: () => void
   "error-callback"?: () => void
+  appearance?: "always" | "execute" | "interaction-only"
+  language?: string
 }
 interface TurnstileApi {
   render: (el: HTMLElement, opts: TurnstileRenderOptions) => string
@@ -96,6 +98,10 @@ function TurnstileWidget({
     widgetIdRef.current = window.turnstile.render(el, {
       sitekey: siteKey,
       theme: dark ? "dark" : "light",
+      // Nur einblenden, wenn Cloudflare wirklich eine Rückfrage braucht. Sonst stand
+      // „Bestätigen Sie, dass Sie ein Mensch sind" (Sie-Form) mitten im Formular.
+      appearance: "interaction-only",
+      language: "de",
       callback: (token: string) => onToken(token),
       "expired-callback": () => {
         onExpire()
@@ -317,8 +323,10 @@ export default function AnfrageFormular({
 
   // Deep: Fortschritt erst NACH dem Kontakt-Schritt zeigen (davor wirkt "X/7"
   // abschreckend; der Lead ist ohnehin erst mit Welle 1 gesichert).
+  // Im Kontakt-Schritt ohne Kreise: Die Zeile mit der gewählten Behandlung zeigt den
+  // Stand, und der Absenden-Knopf rückt auf dem Handy ins erste Bild.
   const zeigeFortschritt =
-    (variante === "standard" || phase === "b" || phase === "fertig") && gesamtSchritte > 1
+    ((variante === "standard" && phase !== "kontakt") || phase === "b" || phase === "fertig") && gesamtSchritte > 1
 
   const gewaehlteBehandlung = BEHANDLUNG_FELD.optionen!.find((l) => optionWert(l) === daten.wunsch_behandlung) || ""
   const freiwilligesOffen = mehrOffen || Boolean(daten.nachricht || daten.wunschzeitraum || daten.whatsapp_ok)
@@ -419,7 +427,7 @@ export default function AnfrageFormular({
     } catch {}
 
     if (dankeUrl) {
-      const name = encodeURIComponent(daten.firstname.trim())
+      const name = encodeURIComponent(daten.firstname.trim().split(/\s+/)[0] || "")
       window.location.assign(`${dankeUrl}${dankeUrl.includes("?") ? "&" : "?"}name=${name}`)
       return
     }
@@ -469,11 +477,11 @@ export default function AnfrageFormular({
 
     // Eigene Prüfung statt der stillen Browser-Prüfung (form noValidate): Die
     // Kundin sieht immer, WAS fehlt, und wir zählen jeden Fehler mit.
+    // Pflicht sind nur Name und Handynummer. Die E-Mail ist freiwillig (nur für die
+    // Bestätigung); der Name steht in einem Feld, der Server trennt Vor- und Nachname.
     const leer = [
-      !daten.firstname.trim() && "Vorname",
-      !daten.lastname.trim() && "Nachname",
+      !daten.firstname.trim() && "Name",
       !daten.phone.trim() && "Handynummer",
-      !daten.email.trim() && "E-Mail",
     ].filter(Boolean) as string[]
     if (leer.length) {
       zeigeFehler(`Bitte noch ausfüllen: ${leer.join(", ")}.`)
@@ -490,7 +498,7 @@ export default function AnfrageFormular({
       melde("formular_fehler", "telefon")
       return
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(daten.email.trim())) {
+    if (daten.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(daten.email.trim())) {
       zeigeFehler("Die E-Mail-Adresse stimmt so nicht. Bitte prüfen (z. B. name@web.de).")
       melde("formular_fehler", "email")
       return
@@ -755,7 +763,7 @@ export default function AnfrageFormular({
 
               {gewaehlteBehandlung && !vorausgewaehlt && (
                 <div className="db-gewaehlt">
-                  <span><strong>{gewaehlteBehandlung}</strong> ausgewählt</span>
+                  <span>✓ <strong>{gewaehlteBehandlung}</strong></span>
                   <button type="button" className="db-aendern" onClick={() => setPhase("behandlung")}>
                     ändern
                   </button>
@@ -769,53 +777,51 @@ export default function AnfrageFormular({
                 </div>
               )}
 
-              <p className="db-legende">Wohin dürfen wir uns melden?</p>
-              <div className="db-namen">
-                <label className="db-label">
-                  Vorname *
-                  <input
-                    className="db-input"
-                    type="text"
-                    required
-                    autoComplete="given-name"
-                    data-feld="firstname"
-                    value={daten.firstname}
-                    onChange={(e) => set("firstname", e.target.value)}
-                  />
-                </label>
-                <label className="db-label">
-                  Nachname *
-                  <input
-                    className="db-input"
-                    type="text"
-                    required
-                    autoComplete="family-name"
-                    data-feld="lastname"
-                    value={daten.lastname}
-                    onChange={(e) => set("lastname", e.target.value)}
-                  />
-                </label>
+              <div className="db-kontakt-kopf">
+                <p className="db-legende">Wie erreicht Teresa dich?</p>
+                <p className="db-kontakt-sub">
+                  Fast geschafft. Teresa ruft dich an und ihr findet gemeinsam einen Termin. Unverbindlich.
+                </p>
               </div>
+              <label className="db-label">
+                Vor- und Nachname *
+                <input
+                  className="db-input"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  autoCapitalize="words"
+                  enterKeyHint="next"
+                  data-feld="firstname"
+                  value={daten.firstname}
+                  onChange={(e) => set("firstname", e.target.value)}
+                />
+              </label>
               <label className="db-label">
                 Handynummer *
                 <input
                   className="db-input"
                   type="tel"
+                  inputMode="tel"
                   required
                   autoComplete="tel"
+                  enterKeyHint="next"
                   data-feld="phone"
-                  placeholder="+49 …"
+                  placeholder="z. B. 0174 1234567"
                   value={daten.phone}
                   onChange={(e) => set("phone", e.target.value)}
                 />
               </label>
               <label className="db-label">
-                E-Mail *
+                <span>
+                  E-Mail <span className="db-optional">(optional, für deine Bestätigung)</span>
+                </span>
                 <input
                   className="db-input"
                   type="email"
-                  required
+                  inputMode="email"
                   autoComplete="email"
+                  enterKeyHint="done"
                   data-feld="email"
                   value={daten.email}
                   onChange={(e) => set("email", e.target.value)}
@@ -908,18 +914,6 @@ export default function AnfrageFormular({
                 </button>
               )}
 
-              <label className="db-check">
-                <input
-                  type="checkbox"
-                  checked={einwilligung}
-                  onChange={(e) => setEinwilligung(e.target.checked)}
-                />
-                <span>
-                  Ja, DIE BIANCO darf mir gelegentlich Tipps und Termin-Erinnerungen per E-Mail schicken.
-                  Abmeldung jederzeit möglich.
-                </span>
-              </label>
-
               {isTurnstileEnabled && (
                 <TurnstileWidget
                   siteKey={turnstileSiteKey}
@@ -941,9 +935,34 @@ export default function AnfrageFormular({
                 disabled={isSubmitting}
                 onClick={() => melde("formular_absenden")}
               >
-                {isSubmitting ? "Sende…" : variante === "standard" ? "Wunschtermin unverbindlich anfragen" : "Anfrage absenden →"}
+                {isSubmitting ? "Sende…" : "Unverbindlich anfragen →"}
               </button>
-              <p className="db-microcopy">Teresa meldet sich in naher Zukunft persönlich bei dir.</p>
+              <p className="db-microcopy">Teresa meldet sich persönlich bei dir.</p>
+
+              <a
+                className="db-wa-weg"
+                href={waAnfrageLink(gewaehlteBehandlung || undefined)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Lieber schreiben? <strong>Per WhatsApp anfragen</strong>
+              </a>
+
+              {/* Nur mit E-Mail sinnvoll: Die Einwilligung betrifft Post per E-Mail. */}
+              {daten.email.trim() && (
+                <label className="db-check">
+                  <input
+                    type="checkbox"
+                    checked={einwilligung}
+                    onChange={(e) => setEinwilligung(e.target.checked)}
+                  />
+                  <span>
+                    Ja, DIE BIANCO darf mir gelegentlich Tipps und Termin-Erinnerungen per E-Mail schicken.
+                    Abmeldung jederzeit möglich.
+                  </span>
+                </label>
+              )}
+
 
               {gewaehlteBehandlung && <FormularBeispiel behandlung={gewaehlteBehandlung} />}
 
@@ -1156,7 +1175,7 @@ const stil = `
 .db-optional { color: var(--db-taupe); font-weight: 400; }
 .db-input, .db-textarea { font-size: 16px; min-height: 48px; padding: 12px 14px; border: 1.5px solid var(--db-sand); border-radius: 10px; background: var(--db-weiss); color: var(--db-charcoal); width: 100%; }
 .db-textarea { resize: vertical; min-height: 96px; }
-.db-input::placeholder, .db-textarea::placeholder { color: var(--db-taupe); }
+.db-input::placeholder, .db-textarea::placeholder { color: var(--db-taupe); opacity: .6; }
 .db-input:focus, .db-textarea:focus, .db-option:focus-visible, .db-cta:focus-visible, .db-skip:focus-visible, .db-chip:focus-visible { outline: 2px solid var(--db-akzent); outline-offset: 2px; }
 .db-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .db-chip { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--db-sand); background: var(--db-weiss); color: var(--db-charcoal); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .15s; }
@@ -1169,6 +1188,12 @@ const stil = `
 .db-cta { background: var(--db-cta-bg); color: var(--db-cta-text); border: none; border-radius: 999px; min-height: 52px; padding: 14px 20px; font-size: 16px; font-weight: 600; cursor: pointer; transition: filter .15s, transform .1s; }
 .db-cta:hover { filter: brightness(0.96); }
 .db-cta:disabled { opacity: .6; cursor: default; transform: none; }
+.db-kontakt .db-gewaehlt { padding: 0 4px 0 12px; min-height: 0; background: transparent; }
+.db-kontakt-kopf { display: flex; flex-direction: column; gap: 4px; }
+.db-kontakt-sub { font-size: 14px; line-height: 1.45; color: var(--db-taupe); margin: 0; }
+.db-wa-weg { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-size: 14px; color: var(--db-charcoal); text-decoration: none; border: 1px solid var(--db-sand); border-radius: 999px; padding: 8px 16px; }
+.db-wa-weg strong { text-decoration: underline; text-underline-offset: 3px; }
+.db-dunkel .db-wa-weg { color: inherit; }
 .db-microcopy { font-size: 13px; color: var(--db-taupe); text-align: center; margin: 0; }
 .db-beispiel { margin: 4px 0 0; padding: 10px; background: var(--db-weiss); border: 1px solid var(--db-sand); border-radius: var(--db-radius); }
 .db-beispiel-bilder { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 320px; margin: 0 auto; }

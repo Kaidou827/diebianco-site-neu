@@ -10,6 +10,7 @@ import {
   prioritaetFuerBehandlung,
   pruefeTelefon,
   zeitraumLabel,
+  trenneName,
 } from "@/lib/lead-logic"
 import {
   aktualisiereKontakt,
@@ -117,8 +118,8 @@ function parseGanzzahl(wert: string | null | undefined): number {
 
 // ── Welle 1: Kontakt anlegen/aktualisieren + Aufgabe + Mails ─────────────────
 async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent = ""): Promise<NextResponse> {
-  const firstname = String(body.firstname || "").trim()
-  const lastname = String(body.lastname || "").trim()
+  // Das Formular hat ein Feld „Vor- und Nachname"; getrennt wird hier.
+  const { firstname, lastname } = trenneName(String(body.firstname || ""), String(body.lastname || ""))
   const phoneRoh = String(body.phone || "").trim()
   const email = String(body.email || "").trim()
   const extra = (body.extra || {}) as Record<string, unknown>
@@ -131,9 +132,10 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
   const einwilligungMarketing = Boolean(body.einwilligung_marketing)
   const tracking = (body.tracking || {}) as Record<string, unknown>
 
-  if (!firstname || !lastname || !phoneRoh || !email) {
+  // Pflicht: Name und Telefon. E-Mail und Nachname sind freiwillig.
+  if (!firstname || !phoneRoh) {
     return NextResponse.json(
-      { ok: false, message: "Vor- und Nachname, Telefon und E-Mail sind erforderlich." },
+      { ok: false, message: "Name und Handynummer sind erforderlich." },
       { status: 400 },
     )
   }
@@ -170,13 +172,13 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
   const properties: Record<string, string> = {
     firstname,
     phone: phoneE164 || phoneRoh,
-    email,
     hubspot_owner_id: OWNER_ID,
     prioritaet,
     lead_qualitaet: qualitaet,
     lead_wert_proxy: String(leadWert),
     quelle_seite: quelleSeite,
   }
+  if (email) properties.email = email
   if (lastname) properties.lastname = lastname
   if (wunschBehandlung) properties.wunsch_behandlung = wunschBehandlung
   if (wunschzeitraum) properties.wunschzeitraum = wunschzeitraum
@@ -221,7 +223,7 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
     if (!hubspotKonfiguriert()) throw new Error("HUBSPOT_PRIVATE_APP_TOKEN fehlt.")
     // 1. Primär per E-Mail. 2. Kein Treffer → Rückfalllinie Telefonnummer, damit
     //    eine erneute Anfrage mit ANDERER E-Mail keine Dublette erzeugt.
-    let vorhandeneId = await sucheKontaktId(email)
+    let vorhandeneId = email ? await sucheKontaktId(email) : null
     let perTelefonGefunden = false
     if (!vorhandeneId && phoneE164) {
       const perTel = await sucheKontaktIdPerTelefon(phoneE164)
@@ -258,7 +260,7 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
       // primäre E-Mail NICHT überschreiben (sonst ginge sie verloren) – stattdessen
       // Teresa auf die neue Adresse hinweisen. Nichts geht verloren.
       const altEmail = (alt.email || "").trim()
-      if (perTelefonGefunden && altEmail && altEmail.toLowerCase() !== email.toLowerCase()) {
+      if (perTelefonGefunden && email && altEmail && altEmail.toLowerCase() !== email.toLowerCase()) {
         delete properties.email
         abweichendeMailHinweis =
           `Über die Telefonnummer einem bestehenden Kontakt zugeordnet (als Wiederanfrage zusammengeführt). ` +
@@ -304,13 +306,13 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
   // Telefonnummer, die Teresa so vermutlich nicht erreicht (zu kurz/zu lang).
   if (!telefonPruefung.ok) {
     wiederHinweise.push(
-      `Telefonnummer wirkt unvollständig oder falsch (${phoneE164 || phoneRoh}) – bitte zusätzlich per E-Mail melden.`,
+      `Telefonnummer wirkt unvollständig oder falsch (${phoneE164 || phoneRoh})${email ? " – bitte zusätzlich per E-Mail melden." : " – keine E-Mail angegeben."}`,
     )
   }
 
   // Bei erkanntem Duplikat: keine zweite Aufgabe, keine zweite Mail.
   if (istDuplikat) {
-    console.warn(`Welle 1: Duplikat für ${email} innerhalb ${IDEMPOTENZ_MS / 1000}s – Aufgabe/Mail übersprungen.`)
+    console.warn(`Welle 1: Duplikat für ${email || "(ohne E-Mail, per Telefon)"} innerhalb ${IDEMPOTENZ_MS / 1000}s – Aufgabe/Mail übersprungen.`)
     return NextResponse.json({ ok: true, contactId: contactId ?? undefined, duplicate: true })
   }
 
@@ -398,8 +400,8 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
     )
   }
 
-  // ── Eingangsbestätigung an die Kundin (best effort) ──
-  try {
+  // ── Eingangsbestätigung an die Kundin (best effort, nur mit E-Mail) ──
+  if (email) try {
     await sendeMail({
       to: email,
       replyTo: MAIL_REPLYTO,

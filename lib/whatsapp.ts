@@ -28,6 +28,17 @@ export function waSalonFrageLink(behandlungLabel?: string): string {
 }
 
 /**
+ * Anfrage per WhatsApp statt Formular: Die Kundin schreibt den Salon an, bevor
+ * sie eine Anfrage geschickt hat (Ausweg im Kontakt-Schritt des Formulars).
+ */
+export function waAnfrageLink(behandlungLabel?: string): string {
+  const text = behandlungLabel && behandlungLabel !== "Weiß ich noch nicht"
+    ? `Hallo Teresa, ich interessiere mich für ${behandlungLabel} und hätte gern einen Termin.`
+    : "Hallo Teresa, ich hätte gern einen Termin bei euch."
+  return waLink(SALON_WA_NUMMER, text)
+}
+
+/**
  * Rückruf-Aufgabe: Teresa schreibt der Kundin (Terminbestätigung als Entwurf).
  * [Datum], [Uhrzeit], [Dauer] bleiben als Platzhalter stehen und werden von
  * Teresa im WhatsApp-Entwurf ersetzt. Leerer String, wenn keine gültige

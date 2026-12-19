@@ -132,3 +132,20 @@ test("Herkunft: Steuerzeichen und Überlänge aus URL-Werten werden entschärft"
   assert.equal(/[\r\n]/.test(h.anzeige), false)
   assert.equal(h.anzeige.length <= 80, true)
 })
+
+// ── trenneName (ein Feld „Vor- und Nachname") ───────────────────────────────
+import { trenneName } from "../lib/lead-logic"
+
+test("trenneName: letztes Wort ist der Nachname", () => {
+  assert.deepEqual(trenneName("Anna Schulz"), { firstname: "Anna", lastname: "Schulz" })
+  assert.deepEqual(trenneName("  Anna   Maria  Schulz "), { firstname: "Anna Maria", lastname: "Schulz" })
+})
+
+test("trenneName: ein Wort bleibt Vorname ohne Nachname", () => {
+  assert.deepEqual(trenneName("Anna"), { firstname: "Anna", lastname: "" })
+  assert.deepEqual(trenneName("  "), { firstname: "", lastname: "" })
+})
+
+test("trenneName: eigener Nachname (ältere Formulare) bleibt unverändert", () => {
+  assert.deepEqual(trenneName("Anna Maria", "Schulz"), { firstname: "Anna Maria", lastname: "Schulz" })
+})
