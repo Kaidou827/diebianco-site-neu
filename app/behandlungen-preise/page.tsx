@@ -103,7 +103,7 @@ export default function BehandlungenPreise() {
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2 border-b border-gray-100 last:border-0">
                   <p className="text-gray-800 text-sm md:text-base">Shades</p>
-                  <p className="text-ink font-medium mt-1 sm:mt-0">ab 45,00 €</p>
+                  <p className="text-ink font-medium mt-1 sm:mt-0">ab 80,00 €</p>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2 border-b border-gray-100 last:border-0">
                   <p className="text-gray-800 text-sm md:text-base">Glossing</p>
@@ -280,11 +280,11 @@ export default function BehandlungenPreise() {
               <div className="space-y-3 md:space-y-4">
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2 border-b border-gray-100 last:border-0">
                   <p className="text-gray-800 text-sm md:text-base">Augenbrauen färben</p>
-                  <p className="text-ink font-medium mt-1 sm:mt-0">20,00 €</p>
+                  <p className="text-ink font-medium mt-1 sm:mt-0">25,00 €</p>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2 border-b border-gray-100 last:border-0">
                   <p className="text-gray-800 text-sm md:text-base">Augenbrauen in Form zupfen</p>
-                  <p className="text-ink font-medium mt-1 sm:mt-0">20,00 €</p>
+                  <p className="text-ink font-medium mt-1 sm:mt-0">25,00 €</p>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2 border-b border-gray-100 last:border-0">
                   <p className="text-gray-800 text-sm md:text-base">Wimpern färben</p>
