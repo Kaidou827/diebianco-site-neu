@@ -67,8 +67,9 @@ const DETAIL_FEST: Partial<Record<MessEreignis, readonly string[]>> = {
   klick_anruf: ANRUF_ORTE,
   anruf_gesehen: ANRUF_ORTE,
   // „email_nachtrag"/„adresse_nachtrag" = erst nach dem Absenden eingetragen (keine Stufe des Trichters).
-  formular_feld: [...FORMULAR_FELDER_REIHENFOLGE, "email_nachtrag", "adresse_nachtrag"],
-  formular_fehler: ["pflichtfeld", "telefon", "email", "server", "netz", "mail_versand", "hubspot"],
+  // „adresse_schritt" = Adress-Schritt (Schritt 3) erreicht, „adresse_spaeter" = dort „Lieber später" gewählt.
+  formular_feld: [...FORMULAR_FELDER_REIHENFOLGE, "email_nachtrag", "adresse_schritt", "adresse_nachtrag", "adresse_spaeter"],
+  formular_fehler: ["pflichtfeld", "telefon", "email", "server", "netz", "mail_versand", "hubspot", "adresse"],
 }
 /** Ereignisse, deren Detail die gewählte Behandlung ist (Wert aus dem Formular-Schema). */
 const DETAIL_BEHANDLUNG: readonly MessEreignis[] = ["formular_schritt2", "formular_erfolg"]

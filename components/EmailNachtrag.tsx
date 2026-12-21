@@ -39,6 +39,8 @@ export const NACHTRAG_KEY = "db_mail_nachtrag"
 interface NachtragDaten {
   contactId: string
   token: string
+  /** Adresse schon im Formular (Schritt 3) gespeichert: dann nur noch E-Mail anbieten. */
+  adresseDa?: boolean
 }
 
 export default function EmailNachtrag({ hell = false }: { hell?: boolean }) {
@@ -64,6 +66,7 @@ export default function EmailNachtrag({ hell = false }: { hell?: boolean }) {
   }
 
   if (!daten || status === "weg") return null
+  const mitAdresse = !daten.adresseDa
 
   if (status === "fertig") {
     return (
@@ -126,7 +129,9 @@ export default function EmailNachtrag({ hell = false }: { hell?: boolean }) {
   return (
     <form className={`db-nachtrag${hell ? " db-nachtrag-hell" : ""}`} onSubmit={senden} noValidate>
       <style>{STIL}</style>
-      <p className="db-nachtrag-titel">Möchtest du noch etwas ergänzen?</p>
+      <p className="db-nachtrag-titel">
+        {mitAdresse ? "Möchtest du noch etwas ergänzen?" : "Möchtest du eine Bestätigung per E-Mail?"}
+      </p>
       <p className="db-nachtrag-text">Freiwillig. Deine Anfrage ist schon bei Teresa.</p>
       <label className="db-nachtrag-label">
         E-Mail <span>(dann schicken wir dir eine Bestätigung)</span>
@@ -140,43 +145,47 @@ export default function EmailNachtrag({ hell = false }: { hell?: boolean }) {
           onChange={(e) => setEmail(e.target.value)}
         />
       </label>
-      <label className="db-nachtrag-label">
-        Straße und Hausnummer
-        <input
-          className="db-nachtrag-input"
-          type="text"
-          autoComplete="street-address"
-          placeholder="z. B. Hauptstraße 12"
-          value={strasse}
-          onChange={(e) => setStrasse(e.target.value)}
-        />
-      </label>
-      <div className="db-nachtrag-zeile">
-        <label className="db-nachtrag-label db-nachtrag-plz">
-          PLZ
-          <input
-            className="db-nachtrag-input"
-            type="text"
-            inputMode="numeric"
-            autoComplete="postal-code"
-            maxLength={5}
-            placeholder="47802"
-            value={plz}
-            onChange={(e) => setPlz(e.target.value)}
-          />
-        </label>
-        <label className="db-nachtrag-label">
-          Ort
-          <input
-            className="db-nachtrag-input"
-            type="text"
-            autoComplete="address-level2"
-            placeholder="Krefeld"
-            value={ort}
-            onChange={(e) => setOrt(e.target.value)}
-          />
-        </label>
-      </div>
+      {mitAdresse && (
+        <>
+          <label className="db-nachtrag-label">
+            Straße und Hausnummer
+            <input
+              className="db-nachtrag-input"
+              type="text"
+              autoComplete="street-address"
+              placeholder="z. B. Hauptstraße 12"
+              value={strasse}
+              onChange={(e) => setStrasse(e.target.value)}
+            />
+          </label>
+          <div className="db-nachtrag-zeile">
+            <label className="db-nachtrag-label db-nachtrag-plz">
+              PLZ
+              <input
+                className="db-nachtrag-input"
+                type="text"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                maxLength={5}
+                placeholder="47802"
+                value={plz}
+                onChange={(e) => setPlz(e.target.value)}
+              />
+            </label>
+            <label className="db-nachtrag-label">
+              Ort
+              <input
+                className="db-nachtrag-input"
+                type="text"
+                autoComplete="address-level2"
+                placeholder="Krefeld"
+                value={ort}
+                onChange={(e) => setOrt(e.target.value)}
+              />
+            </label>
+          </div>
+        </>
+      )}
       {fehler && (
         <p className="db-nachtrag-fehler" role="alert">
           {fehler}

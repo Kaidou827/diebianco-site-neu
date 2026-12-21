@@ -196,6 +196,7 @@ const FEHLER_NAMEN: Record<string, string> = {
   netz: "Senden fehlgeschlagen",
   mail_versand: "Salon-Mail fehlgeschlagen",
   hubspot: "HubSpot nicht erreichbar",
+  adresse: "Adresse nicht gespeichert",
 }
 
 /** Warnzeilen, wenn auf dem Server etwas schiefging, das niemand sonst bemerkt (pure). */
@@ -269,7 +270,10 @@ function zeilenFuer(a: MessAuswertung): string[] {
   }
   z.push(`  Behandlung gewählt (Schritt 2 erreicht): ${f.schritt2}`)
   if (f.felder.email_nachtrag) z.push(`  E-Mail nach dem Absenden nachgetragen: ${f.felder.email_nachtrag}`)
-  if (f.felder.adresse_nachtrag) z.push(`  Adresse nach dem Absenden nachgetragen: ${f.felder.adresse_nachtrag}`)
+  if (f.felder.adresse_schritt || f.felder.adresse_nachtrag)
+    z.push(
+      `  Adress-Schritt erreicht: ${f.felder.adresse_schritt || 0}, Adresse gespeichert: ${f.felder.adresse_nachtrag || 0}, „Lieber später": ${f.felder.adresse_spaeter || 0}`,
+    )
   if (a.behandlungen.length) z.push("  gewählt: " + a.behandlungen.map(([b, n]) => `${b} ${n}`).join(", "))
   const fehler = Object.entries(f.fehler).filter(([, n]) => n > 0)
   if (fehler.length) z.push("  Fehlermeldungen: " + fehler.map(([k, n]) => `${FEHLER_NAMEN[k] || k} ${n}`).join(", "))

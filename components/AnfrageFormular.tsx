@@ -125,7 +125,7 @@ function TurnstileWidget({
   return <div ref={containerRef} className="db-turnstile" />
 }
 
-type Phase = "behandlung" | "kontakt" | "b" | "fertig"
+type Phase = "behandlung" | "kontakt" | "adresse" | "b" | "fertig"
 
 interface AnfrageFormularProps {
   variante?: "standard" | "deep"
@@ -266,6 +266,13 @@ export default function AnfrageFormular({
   // Adresse fragt components/EmailNachtrag erst nach dem Absenden ab.
   // Nach dem ersten Absende-Versuch leere/falsche Pflichtfelder rot markieren.
   const [versucht, setVersucht] = useState(false)
+  // Schritt 3 (Wunsch von Teresa, 21.12.2026): Adresse als eigener Schritt nach dem
+  // Absenden. Die Anfrage ist da schon gespeichert; die Adresse geht per Welle 3 nach.
+  const [adresse, setAdresse] = useState({ strasse: "", plz: "", ort: "" })
+  const [adresseVersucht, setAdresseVersucht] = useState(false)
+  const [adresseSendet, setAdresseSendet] = useState(false)
+  const nachtragRef = useRef<{ contactId: string; token: string } | null>(null)
+  const leadGemerkt = useRef(false)
 
   // Turnstile: Script-Bereitschaft + aktueller Token (Ref für synchronen Zugriff
   // beim Absenden, State nur fürs Re-Render des Widgets).
@@ -328,7 +335,7 @@ export default function AnfrageFormular({
   // Im Kontakt-Schritt ohne Kreise: Die Zeile mit der gewählten Behandlung zeigt den
   // Stand, und der Absenden-Knopf rückt auf dem Handy ins erste Bild.
   const zeigeFortschritt =
-    ((variante === "standard" && phase !== "kontakt") || phase === "b" || phase === "fertig") && gesamtSchritte > 1
+    ((variante === "standard" && phase !== "kontakt" && phase !== "adresse") || phase === "b" || phase === "fertig") && gesamtSchritte > 1
 
   const gewaehlteBehandlung = BEHANDLUNG_FELD.optionen!.find((l) => optionWert(l) === daten.wunsch_behandlung) || ""
   // Sichtbare Bestätigung je Feld: grüner Haken, sobald die Angabe passt.
@@ -337,10 +344,17 @@ export default function AnfrageFormular({
   const feldKlasse = (ok: boolean, pflicht: boolean, leer: boolean) =>
     `db-feld${ok ? " db-feld-gut" : versucht && (pflicht || !leer) ? " db-feld-fehlt" : ""}`
   const haken = <span className="db-feld-ok" aria-hidden="true">✓</span>
+  // Straße mit Hausnummer: mindestens ein Buchstabe und eine Ziffer.
+  const strasseOk = /[A-Za-zÄÖÜäöüß].*\d/.test(adresse.strasse.trim())
+  const plzOk = /^\d{5}$/.test(adresse.plz.trim())
+  const ortOk = adresse.ort.trim().length >= 2
+  const adrKlasse = (ok: boolean) => `db-feld${ok ? " db-feld-gut" : adresseVersucht ? " db-feld-fehlt" : ""}`
+  const setAdr = (k: "strasse" | "plz" | "ort", v: string) => setAdresse((a) => ({ ...a, [k]: v }))
   // Sind die Pflichtfelder nach einem Fehlversuch ausgefüllt, verschwindet die Meldung.
   useEffect(() => {
-    if (nameOk && telefonOk && fehler.startsWith("Bitte noch ausfüllen")) setFehler("")
-  }, [nameOk, telefonOk, fehler])
+    if (phase === "kontakt" && nameOk && telefonOk && fehler.startsWith("Bitte noch ausfüllen")) setFehler("")
+    if (phase === "adresse" && strasseOk && plzOk && ortOk && fehler.startsWith("Bitte noch ausfüllen")) setFehler("")
+  }, [phase, nameOk, telefonOk, strasseOk, plzOk, ortOk, fehler])
 
   useEffect(() => {
     const el = wurzelRef.current
@@ -420,9 +434,11 @@ export default function AnfrageFormular({
 
   const nutzerHashes = useRef<GehashteNutzerdaten>({})
 
-  const zumAbschluss = () => {
-    // Lead-Erfolgs-Event vorbereiten – LeadErfolgTracking feuert es einmalig
-    // (auf /kontakt/danke nach Redirect bzw. inline in der Fertig-Phase).
+  const merkeLeadEvent = () => {
+    // Lead-Erfolgs-Event vorbereiten – LeadErfolgTracking feuert es einmalig (im
+    // Adress-Schritt, sonst auf /kontakt/danke nach Redirect bzw. inline in der Fertig-Phase).
+    if (leadGemerkt.current) return
+    leadGemerkt.current = true
     try {
       const attr = leseAttribution()
       const payload = {
@@ -436,7 +452,10 @@ export default function AnfrageFormular({
       }
       sessionStorage.setItem("db_lead_event", JSON.stringify(payload))
     } catch {}
+  }
 
+  const zumAbschluss = () => {
+    merkeLeadEvent()
     if (dankeUrl) {
       const name = encodeURIComponent(daten.firstname.trim().split(/\s+/)[0] || "")
       window.location.assign(`${dankeUrl}${dankeUrl.includes("?") ? "&" : "?"}name=${name}`)
@@ -582,15 +601,16 @@ export default function AnfrageFormular({
         } catch {}
       }
       setZeitBeleg(new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }))
-      // Phase B nur, wenn ein Kontakt existiert (sonst könnten die PATCHes nicht
-      // zugeordnet werden) – bei HubSpot-Ausfall direkt sauber abschliessen.
-      if (json.contactId && phaseBFelder.length > 0) {
-        setPhase("b")
-        setBIndex(0)
+      // Die Anfrage zählt ab hier als Lead, auch wenn jemand im Adress-Schritt aufhört.
+      merkeLeadEvent()
+      if (json.contactId && json.nachtragToken) {
+        nachtragRef.current = { contactId: json.contactId, token: json.nachtragToken }
+        setPhase("adresse")
+        zaehle("formular_feld", "adresse_schritt")
         sanftInSicht()
-      } else {
-        zumAbschluss()
+        return
       }
+      weiterNachAnfrage(json.contactId || "")
     } catch (err) {
       console.error(err)
       zeigeFehler("Fehler beim Senden. Bitte erneut versuchen.")
@@ -598,6 +618,69 @@ export default function AnfrageFormular({
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  const weiterNachAnfrage = (kontakt: string) => {
+    // Phase B nur, wenn ein Kontakt existiert (sonst könnten die PATCHes nicht
+    // zugeordnet werden) – bei HubSpot-Ausfall direkt sauber abschliessen.
+    setFehler("")
+    if (kontakt && phaseBFelder.length > 0) {
+      setPhase("b")
+      setBIndex(0)
+      sanftInSicht()
+    } else {
+      zumAbschluss()
+    }
+  }
+
+  // Schritt 3: Adresse speichern (Welle 3). Scheitert das, geht es trotzdem weiter:
+  // Die Anfrage ist schon bei Teresa.
+  const sendeAdresse = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setAdresseVersucht(true)
+    if (!strasseOk || !plzOk || !ortOk) {
+      const fehlt = [!strasseOk && "Straße und Hausnummer", !plzOk && "PLZ (5 Ziffern)", !ortOk && "Ort"].filter(Boolean)
+      setFehler(`Bitte noch ausfüllen: ${fehlt.join(", ")}.`)
+      return
+    }
+    const n = nachtragRef.current
+    if (!n) return weiterNachAnfrage(contactId)
+    setAdresseSendet(true)
+    setFehler("")
+    try {
+      const res = await fetch("/api/anfrage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          welle: 3,
+          contactId: n.contactId,
+          token: n.token,
+          strasse: adresse.strasse.trim(),
+          plz: adresse.plz.trim(),
+          ort: adresse.ort.trim(),
+        }),
+      })
+      const json = (await res.json().catch(() => ({ ok: false }))) as { ok: boolean }
+      if (json.ok) {
+        zaehle("formular_feld", "adresse_nachtrag")
+        try {
+          const raw = sessionStorage.getItem(NACHTRAG_KEY)
+          if (raw) sessionStorage.setItem(NACHTRAG_KEY, JSON.stringify({ ...JSON.parse(raw), adresseDa: true }))
+        } catch {}
+      } else {
+        zaehle("formular_fehler", "adresse")
+      }
+    } catch {
+      zaehle("formular_fehler", "adresse")
+    } finally {
+      setAdresseSendet(false)
+    }
+    weiterNachAnfrage(n.contactId)
+  }
+
+  const adresseSpaeter = () => {
+    zaehle("formular_feld", "adresse_spaeter")
+    weiterNachAnfrage(nachtragRef.current?.contactId || contactId)
   }
 
   const beantworte = (feld: FeldDefinition, wert: string, wertLabel: string) => {
@@ -893,6 +976,82 @@ export default function AnfrageFormular({
             </form>
           )}
 
+          {phase === "adresse" && (
+            <form noValidate onSubmit={sendeAdresse} className="db-kontakt db-adresse">
+              <div className="db-kontakt-kopf">
+                <p className="db-adresse-ok">✓ Deine Anfrage ist bei Teresa.</p>
+                <p className="db-legende">Letzter Schritt: Wo wohnst du?</p>
+                <p className="db-kontakt-sub">Damit Teresa deinen Termin vorbereiten kann.</p>
+              </div>
+              <label className="db-label">
+                Straße und Hausnummer *
+                <span className={adrKlasse(strasseOk)}>
+                  <input
+                    className="db-input"
+                    type="text"
+                    autoComplete="street-address"
+                    autoCapitalize="words"
+                    enterKeyHint="next"
+                    placeholder="z. B. Hauptstraße 12"
+                    aria-invalid={adresseVersucht && !strasseOk}
+                    value={adresse.strasse}
+                    onChange={(e) => setAdr("strasse", e.target.value)}
+                  />
+                  {strasseOk && haken}
+                </span>
+              </label>
+              <div className="db-adresse-zeile">
+                <label className="db-label">
+                  PLZ *
+                  <span className={adrKlasse(plzOk)}>
+                    <input
+                      className="db-input"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      maxLength={5}
+                      enterKeyHint="next"
+                      placeholder="47802"
+                      aria-invalid={adresseVersucht && !plzOk}
+                      value={adresse.plz}
+                      onChange={(e) => setAdr("plz", e.target.value.replace(/\D/g, ""))}
+                    />
+                    {plzOk && haken}
+                  </span>
+                </label>
+                <label className="db-label">
+                  Ort *
+                  <span className={adrKlasse(ortOk)}>
+                    <input
+                      className="db-input"
+                      type="text"
+                      autoComplete="address-level2"
+                      autoCapitalize="words"
+                      enterKeyHint="done"
+                      placeholder="Krefeld"
+                      aria-invalid={adresseVersucht && !ortOk}
+                      value={adresse.ort}
+                      onChange={(e) => setAdr("ort", e.target.value)}
+                    />
+                    {ortOk && haken}
+                  </span>
+                </label>
+              </div>
+              {fehler && (
+                <div className="db-fehler" role="alert">
+                  {fehler}
+                </div>
+              )}
+              <button type="submit" className="db-cta" disabled={adresseSendet}>
+                {adresseSendet ? "Speichere…" : "Anfrage abschließen →"}
+              </button>
+              <button type="button" className="db-spaeter" onClick={adresseSpaeter}>
+                Lieber später angeben
+              </button>
+              <LeadErfolgTracking />
+            </form>
+          )}
+
           {phase === "b" && phaseBFelder[bIndex] && (
             <FeldFrage
               feld={phaseBFelder[bIndex]}
@@ -913,7 +1072,7 @@ export default function AnfrageFormular({
         </div>
 
         {/* Im Kontakt-Schritt steht die Meldung direkt über dem Absende-Knopf. */}
-        {fehler && phase !== "kontakt" && fehlerBox}
+        {fehler && phase !== "kontakt" && phase !== "adresse" && fehlerBox}
       </div>
 
       <style>{stil}</style>
@@ -1114,6 +1273,10 @@ const stil = `
 .db-dunkel .db-kontakt .db-input { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.55); color: #ffffff; }
 .db-kontakt-kopf { display: flex; flex-direction: column; gap: 4px; }
 .db-kontakt-sub { font-size: 14px; line-height: 1.45; color: var(--db-taupe); margin: 0; }
+.db-adresse-ok { font-size: 14px; font-weight: 600; color: #2f7d4f; margin: 0 0 4px; }
+.db-dunkel .db-adresse-ok { color: #8fd3a8; }
+.db-adresse-zeile { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; }
+.db-spaeter { background: none; border: none; min-height: 44px; font-size: 14px; color: var(--db-taupe); text-decoration: underline; cursor: pointer; align-self: center; }
 .db-wa-weg { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-size: 14px; color: var(--db-charcoal); text-decoration: none; border: 1px solid var(--db-sand); border-radius: 999px; padding: 8px 16px; }
 .db-wa-weg strong { text-decoration: underline; text-underline-offset: 3px; }
 .db-dunkel .db-wa-weg { color: inherit; }
