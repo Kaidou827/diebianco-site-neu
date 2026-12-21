@@ -224,7 +224,9 @@ export function trichterStufen(t: FormularTrichter): Array<{ name: string; anzah
   const stufen: Array<[string, number]> = [
     ["Formular gesehen", t.gesehen],
     ["Formular begonnen", t.start],
-    ...FORMULAR_FELDER_REIHENFOLGE.filter((f) => f !== "nachricht").map(
+    // Seit 21.12.2026 hat das Formular nur noch Name und Handy; Nachname und E-Mail
+    // wären immer 0 und würden falsche Abbrüche zeigen.
+    ...FORMULAR_FELDER_REIHENFOLGE.filter((f) => f === "firstname" || f === "phone").map(
       (f) => [`Feld ${FELD_NAMEN[f]} begonnen`, t.felder[f] || 0] as [string, number],
     ),
     ["Absenden geklickt", t.absenden],
@@ -267,6 +269,7 @@ function zeilenFuer(a: MessAuswertung): string[] {
   }
   z.push(`  Behandlung gewählt (Schritt 2 erreicht): ${f.schritt2}`)
   if (f.felder.email_nachtrag) z.push(`  E-Mail nach dem Absenden nachgetragen: ${f.felder.email_nachtrag}`)
+  if (f.felder.adresse_nachtrag) z.push(`  Adresse nach dem Absenden nachgetragen: ${f.felder.adresse_nachtrag}`)
   if (a.behandlungen.length) z.push("  gewählt: " + a.behandlungen.map(([b, n]) => `${b} ${n}`).join(", "))
   const fehler = Object.entries(f.fehler).filter(([, n]) => n > 0)
   if (fehler.length) z.push("  Fehlermeldungen: " + fehler.map(([k, n]) => `${FEHLER_NAMEN[k] || k} ${n}`).join(", "))

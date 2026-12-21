@@ -25,6 +25,7 @@ import {
 import { eingangsbestaetigung, salonBenachrichtigung } from "@/lib/email-texts"
 import { sendeMail, MAIL_EMPFAENGER, MAIL_REPLYTO } from "@/lib/mailer"
 import { waTerminBestaetigungLink } from "@/lib/whatsapp"
+import { erzeugeNachtragToken, pruefeNachtragToken } from "@/lib/nachtrag-token"
 import { berechneWiederkehr } from "@/lib/wiederkehr"
 import { normalisiereSeite, tagBerlin, zaehlerFeld, type MessQuelle } from "@/lib/messung"
 import { erhoeheZaehler, messungAktiv } from "@/lib/messung-speicher"
@@ -421,24 +422,34 @@ async function handleWelle1(body: Record<string, unknown>, ip: string, userAgent
 
   // Erfolg auch dann, wenn HubSpot ausfiel (Lead ist per Salon-Mail gesichert)
   // oder die Kundinnen-Mail scheiterte.
-  return NextResponse.json({ ok: true, contactId: contactId ?? undefined })
+  return NextResponse.json({
+    ok: true,
+    contactId: contactId ?? undefined,
+    nachtragToken: contactId ? erzeugeNachtragToken(contactId) || undefined : undefined,
+  })
 }
 
-// ── Welle 3: E-Mail nach dem Absenden nachtragen ─────────────────────────────
-// Wer ohne E-Mail angefragt hat, wird danach gefragt, ob sie eine Bestätigung
-// möchte. Damit niemand über eine fremde Kontakt-ID Mails auslösen oder Adressen
-// überschreiben kann: nur für Kontakte ohne E-Mail, ohne bisherige Bestätigung
-// und höchstens 60 Minuten nach dem Anlegen.
-const NACHTRAG_FENSTER_MS = 60 * 60 * 1000
-
+// ── Welle 3: freiwillige Angaben nach dem Absenden ──────────────────────────
+// Im Formular stehen nur Behandlung, Name und Handy (Wunsch von Teresa). Danach
+// fragt die Danke-Seite freiwillig nach E-Mail (für die Bestätigung) und
+// Adresse. Nur mit dem Schlüssel aus Welle 1 (lib/nachtrag-token.ts).
 async function handleWelle3(body: Record<string, unknown>): Promise<NextResponse> {
   const contactId = String(body.contactId || "").trim()
   const email = String(body.email || "").trim()
-  if (!contactId || !/^\d+$/.test(contactId)) {
-    return NextResponse.json({ ok: false, message: "Kontakt fehlt." }, { status: 400 })
+  const strasse = String(body.strasse || "").trim().slice(0, 120)
+  const plz = String(body.plz || "").trim().slice(0, 10)
+  const ort = String(body.ort || "").trim().slice(0, 80)
+  if (!contactId || !pruefeNachtragToken(contactId, String(body.token || ""))) {
+    return NextResponse.json({ ok: false, message: "Für diese Anfrage geht das nicht mehr." }, { status: 403 })
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
     return NextResponse.json({ ok: false, message: "Die E-Mail-Adresse stimmt so nicht. Bitte prüfen." }, { status: 400 })
+  }
+  if (plz && !/^\d{5}$/.test(plz)) {
+    return NextResponse.json({ ok: false, message: "Die Postleitzahl hat 5 Ziffern. Bitte prüfen." }, { status: 400 })
+  }
+  if (!email && !strasse && !plz && !ort) {
+    return NextResponse.json({ ok: false, message: "Bitte etwas eintragen oder „Nein, danke“ wählen." }, { status: 400 })
   }
   if (!hubspotKonfiguriert()) {
     return NextResponse.json({ ok: false, message: "Serverkonfiguration unvollständig." }, { status: 500 })
@@ -447,47 +458,56 @@ async function handleWelle3(body: Record<string, unknown>): Promise<NextResponse
   let alt: Record<string, string | null>
   try {
     alt = await leseKontakt(contactId, [
-      "email", "firstname", "phone", "createdate", "eingangsbestaetigung_gesendet",
-      "wunsch_behandlung", "wunschzeitraum", "whatsapp_ok",
+      "email", "firstname", "eingangsbestaetigung_gesendet", "wunsch_behandlung", "wunschzeitraum", "whatsapp_ok",
     ])
   } catch (err) {
     console.error("Welle 3: Kontakt nicht lesbar:", err)
     return NextResponse.json({ ok: false, message: "Konnte nicht gespeichert werden." }, { status: 502 })
   }
-  const angelegtMs = Date.parse(String(alt.createdate || ""))
-  const zuAlt = !Number.isFinite(angelegtMs) || Date.now() - angelegtMs > NACHTRAG_FENSTER_MS
-  // Die Handynummer aus dem Formular muss zum Kontakt passen (Schutz vor fremden IDs).
-  const ziffern = (t: string) => t.replace(/\D/g, "").slice(-9)
-  const telNeu = ziffern(normalisiereTelefonE164(String(body.phone || "")) || String(body.phone || ""))
-  const telefonPasst = telNeu.length >= 7 && telNeu === ziffern(String(alt.phone || ""))
-  if (!telefonPasst || (alt.email || "").trim() || (alt.eingangsbestaetigung_gesendet || "").trim() || zuAlt) {
-    return NextResponse.json({ ok: false, message: "Für diese Anfrage geht das nicht mehr." }, { status: 409 })
+
+  const updates: Record<string, string> = {}
+  if (strasse) updates.address = strasse
+  if (plz) updates.zip = plz
+  if (ort) updates.city = ort
+  // Eine vorhandene E-Mail am Kontakt nie überschreiben.
+  if (email && !(alt.email || "").trim()) updates.email = email
+  if (Object.keys(updates).length) {
+    try {
+      await aktualisiereKontakt(contactId, updates)
+    } catch (err) {
+      // Z. B. E-Mail gehört schon zu einem anderen Kontakt: ohne E-Mail erneut versuchen.
+      console.error("Welle 3: Speichern fehlgeschlagen:", err)
+      delete updates.email
+      if (Object.keys(updates).length) {
+        try {
+          await aktualisiereKontakt(contactId, updates)
+        } catch (err2) {
+          console.error("Welle 3: Adresse nicht gespeichert:", err2)
+          return NextResponse.json({ ok: false, message: "Konnte nicht gespeichert werden." }, { status: 502 })
+        }
+      }
+    }
   }
 
-  try {
-    await aktualisiereKontakt(contactId, { email })
-  } catch (err) {
-    // Z. B. Adresse gehört schon zu einem anderen Kontakt. Bestätigung trotzdem schicken.
-    console.error("Welle 3: E-Mail nicht am Kontakt gespeichert:", err)
-  }
-
-  try {
-    await sendeMail({
-      to: email,
-      replyTo: MAIL_REPLYTO,
-      inhalt: eingangsbestaetigung({
-        firstname: alt.firstname || "",
-        behandlung: alt.wunsch_behandlung || "",
-        wunschzeitraum: alt.wunschzeitraum || "",
-        whatsappOk: alt.whatsapp_ok || "",
-      }),
-    })
-    await aktualisiereKontakt(contactId, { eingangsbestaetigung_gesendet: String(Date.now()) }).catch((e) =>
-      console.error("Welle 3: eingangsbestaetigung_gesendet nicht gesetzt:", e),
-    )
-  } catch (mailErr) {
-    console.error("Welle 3: Bestätigung fehlgeschlagen:", mailErr)
-    return NextResponse.json({ ok: false, message: "Die Mail konnte gerade nicht verschickt werden." }, { status: 502 })
+  // Bestätigung nur einmal je Anfrage.
+  if (email && !(alt.eingangsbestaetigung_gesendet || "").trim()) {
+    try {
+      await sendeMail({
+        to: email,
+        replyTo: MAIL_REPLYTO,
+        inhalt: eingangsbestaetigung({
+          firstname: alt.firstname || "",
+          behandlung: alt.wunsch_behandlung || "",
+          wunschzeitraum: alt.wunschzeitraum || "",
+          whatsappOk: alt.whatsapp_ok || "",
+        }),
+      })
+      await aktualisiereKontakt(contactId, { eingangsbestaetigung_gesendet: String(Date.now()) }).catch((e) =>
+        console.error("Welle 3: eingangsbestaetigung_gesendet nicht gesetzt:", e),
+      )
+    } catch (mailErr) {
+      console.error("Welle 3: Bestätigung fehlgeschlagen:", mailErr)
+    }
   }
   return NextResponse.json({ ok: true })
 }

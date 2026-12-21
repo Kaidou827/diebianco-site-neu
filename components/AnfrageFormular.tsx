@@ -262,9 +262,8 @@ export default function AnfrageFormular({
   const [stapelOffen, setStapelOffen] = useState(false)
   const [sichtbar, setSichtbar] = useState(false)
   const [einwilligung, setEinwilligung] = useState(false)
-  // Freiwillige Angaben (Nachricht, Wunschzeit, WhatsApp) sind im Kontakt-Schritt zunächst
-  // eingeklappt: So folgt der Absenden-Knopf direkt auf die vier Pflichtfelder.
-  const [mehrOffen, setMehrOffen] = useState(false)
+  // Im Kontakt-Schritt nur Name und Handy (Wunsch von Teresa, 21.12.2026). E-Mail und
+  // Adresse fragt components/EmailNachtrag erst nach dem Absenden ab.
   // Nach dem ersten Absende-Versuch leere/falsche Pflichtfelder rot markieren.
   const [versucht, setVersucht] = useState(false)
 
@@ -335,7 +334,6 @@ export default function AnfrageFormular({
   // Sichtbare Bestätigung je Feld: grüner Haken, sobald die Angabe passt.
   const nameOk = daten.firstname.trim().length >= 2
   const telefonOk = pruefeTelefon(daten.phone).ok
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(daten.email.trim())
   const feldKlasse = (ok: boolean, pflicht: boolean, leer: boolean) =>
     `db-feld${ok ? " db-feld-gut" : versucht && (pflicht || !leer) ? " db-feld-fehlt" : ""}`
   const haken = <span className="db-feld-ok" aria-hidden="true">✓</span>
@@ -343,7 +341,6 @@ export default function AnfrageFormular({
   useEffect(() => {
     if (nameOk && telefonOk && fehler.startsWith("Bitte noch ausfüllen")) setFehler("")
   }, [nameOk, telefonOk, fehler])
-  const freiwilligesOffen = mehrOffen || Boolean(daten.nachricht || daten.wunschzeitraum || daten.whatsapp_ok)
 
   useEffect(() => {
     const el = wurzelRef.current
@@ -565,7 +562,7 @@ export default function AnfrageFormular({
           turnstileTimeout: turnstileTimeout || undefined,
         }),
       })
-      const json = (await res.json()) as { ok: boolean; contactId?: string; message?: string }
+      const json = (await res.json()) as { ok: boolean; contactId?: string; nachtragToken?: string; message?: string }
       if (!json.ok) {
         zeigeFehler(json.message || "Konnte nicht gespeichert werden.")
         melde("formular_fehler", "server")
@@ -573,10 +570,10 @@ export default function AnfrageFormular({
       }
       melde("formular_erfolg", daten.wunsch_behandlung || "")
       setContactId(json.contactId || "")
-      // Ohne E-Mail: danach fragen, ob sie eine Bestätigung möchte (Danke-Seite / Fertig-Phase).
-      if (!daten.email.trim() && json.contactId) {
+      // Freiwillige Angaben (E-Mail, Adresse) fragen wir erst danach ab (Danke-Seite / Fertig-Phase).
+      if (json.contactId && json.nachtragToken) {
         try {
-          sessionStorage.setItem(NACHTRAG_KEY, JSON.stringify({ contactId: json.contactId, phone: daten.phone }))
+          sessionStorage.setItem(NACHTRAG_KEY, JSON.stringify({ contactId: json.contactId, token: json.nachtragToken }))
         } catch {}
       }
       if (hatMarketingZustimmung()) {
@@ -842,112 +839,7 @@ export default function AnfrageFormular({
                   {telefonOk && haken}
                 </span>
               </label>
-              <label className="db-label">
-                <span>
-                  E-Mail <span className="db-optional">(optional, für deine Bestätigung)</span>
-                </span>
-                <span className={feldKlasse(emailOk, false, !daten.email.trim())}>
-                  <input
-                    className="db-input"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    enterKeyHint="done"
-                    data-feld="email"
-                    placeholder="z. B. anna@web.de"
-                    aria-invalid={versucht && Boolean(daten.email.trim()) && !emailOk}
-                    value={daten.email}
-                    onChange={(e) => set("email", e.target.value)}
-                  />
-                  {emailOk && haken}
-                </span>
-              </label>
 
-              {freiwilligesOffen ? (
-                <>
-                  <label className="db-label">
-                    Nachricht <span className="db-optional">(optional)</span>
-                    <textarea
-                      className="db-textarea"
-                      rows={3}
-                      data-feld="nachricht"
-                      value={daten.nachricht}
-                      onChange={(e) => set("nachricht", e.target.value)}
-                      placeholder="Was sollen wir wissen? (z. B. Anlass, Wunsch, Fragen)"
-                    />
-                  </label>
-
-                  {variante === "standard" && !preisrahmenAktiv && ZEITRAUM_FELD?.optionen && (
-                    <div className="db-label">
-                      <span>Wann passt es dir? <span className="db-optional">(optional)</span></span>
-                      <div className="db-chips">
-                        {ZEITRAUM_FELD.optionen.map((label) => {
-                          const wert = optionWert(label)
-                          const aktiv = daten.wunschzeitraum === wert
-                          return (
-                            <button
-                              key={label}
-                              type="button"
-                              className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
-                              onClick={() => set("wunschzeitraum", aktiv ? "" : wert)}
-                            >
-                              {label}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {preisrahmenAktiv && (
-                    <div className="db-label">
-                      <span>Wann möchtest du kommen? <span className="db-optional">(optional)</span></span>
-                      <div className="db-chips">
-                        {KOMMEN_OPTIONEN.map((o) => {
-                          const aktiv = daten.wunschzeitraum === o.value
-                          return (
-                            <button
-                              key={o.value}
-                              type="button"
-                              className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
-                              onClick={() => set("wunschzeitraum", aktiv ? "" : o.value)}
-                            >
-                              {o.label}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {WHATSAPP_FELD?.optionen && (
-                    <div className="db-label">
-                      <span>{WHATSAPP_FELD.frage} <span className="db-optional">(optional)</span></span>
-                      <div className="db-chips">
-                        {WHATSAPP_FELD.optionen.map((label) => {
-                          const wert = optionWert(label)
-                          const aktiv = daten.whatsapp_ok === wert
-                          return (
-                            <button
-                              key={label}
-                              type="button"
-                              className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
-                              onClick={() => set("whatsapp_ok", aktiv ? "" : wert)}
-                            >
-                              {label}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <button type="button" className="db-mehr-angaben" onClick={() => setMehrOffen(true)}>
-                  <span aria-hidden="true">+</span> Nachricht oder Wunschzeit hinzufügen{" "}
-                  <span className="db-optional">(optional)</span>
-                </button>
-              )}
 
               {isTurnstileEnabled && (
                 <TurnstileWidget
@@ -983,20 +875,6 @@ export default function AnfrageFormular({
                 Lieber schreiben? <strong>Per WhatsApp anfragen</strong>
               </a>
 
-              {/* Nur mit E-Mail sinnvoll: Die Einwilligung betrifft Post per E-Mail. */}
-              {daten.email.trim() && (
-                <label className="db-check">
-                  <input
-                    type="checkbox"
-                    checked={einwilligung}
-                    onChange={(e) => setEinwilligung(e.target.checked)}
-                  />
-                  <span>
-                    Ja, DIE BIANCO darf mir gelegentlich Tipps und Termin-Erinnerungen per E-Mail schicken.
-                    Abmeldung jederzeit möglich.
-                  </span>
-                </label>
-              )}
 
 
               {gewaehlteBehandlung && <FormularBeispiel behandlung={gewaehlteBehandlung} />}
