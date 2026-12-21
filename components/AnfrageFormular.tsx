@@ -265,6 +265,8 @@ export default function AnfrageFormular({
   // Freiwillige Angaben (Nachricht, Wunschzeit, WhatsApp) sind im Kontakt-Schritt zunächst
   // eingeklappt: So folgt der Absenden-Knopf direkt auf die vier Pflichtfelder.
   const [mehrOffen, setMehrOffen] = useState(false)
+  // Nach dem ersten Absende-Versuch leere/falsche Pflichtfelder rot markieren.
+  const [versucht, setVersucht] = useState(false)
 
   // Turnstile: Script-Bereitschaft + aktueller Token (Ref für synchronen Zugriff
   // beim Absenden, State nur fürs Re-Render des Widgets).
@@ -330,6 +332,17 @@ export default function AnfrageFormular({
     ((variante === "standard" && phase !== "kontakt") || phase === "b" || phase === "fertig") && gesamtSchritte > 1
 
   const gewaehlteBehandlung = BEHANDLUNG_FELD.optionen!.find((l) => optionWert(l) === daten.wunsch_behandlung) || ""
+  // Sichtbare Bestätigung je Feld: grüner Haken, sobald die Angabe passt.
+  const nameOk = daten.firstname.trim().length >= 2
+  const telefonOk = pruefeTelefon(daten.phone).ok
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(daten.email.trim())
+  const feldKlasse = (ok: boolean, pflicht: boolean, leer: boolean) =>
+    `db-feld${ok ? " db-feld-gut" : versucht && (pflicht || !leer) ? " db-feld-fehlt" : ""}`
+  const haken = <span className="db-feld-ok" aria-hidden="true">✓</span>
+  // Sind die Pflichtfelder nach einem Fehlversuch ausgefüllt, verschwindet die Meldung.
+  useEffect(() => {
+    if (nameOk && telefonOk && fehler.startsWith("Bitte noch ausfüllen")) setFehler("")
+  }, [nameOk, telefonOk, fehler])
   const freiwilligesOffen = mehrOffen || Boolean(daten.nachricht || daten.wunschzeitraum || daten.whatsapp_ok)
 
   useEffect(() => {
@@ -473,6 +486,7 @@ export default function AnfrageFormular({
 
   const sendeWelle1 = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setVersucht(true)
     const form = e.currentTarget
     const honeypot = (form.querySelector('input[name="website"]') as HTMLInputElement | null)?.value || ""
 
@@ -792,47 +806,61 @@ export default function AnfrageFormular({
               </div>
               <label className="db-label">
                 Vor- und Nachname *
-                <input
-                  className="db-input"
-                  type="text"
-                  required
-                  autoComplete="name"
-                  autoCapitalize="words"
-                  enterKeyHint="next"
-                  data-feld="firstname"
-                  value={daten.firstname}
-                  onChange={(e) => set("firstname", e.target.value)}
-                />
+                <span className={feldKlasse(nameOk, true, !daten.firstname.trim())}>
+                  <input
+                    className="db-input"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    autoCapitalize="words"
+                    enterKeyHint="next"
+                    data-feld="firstname"
+                    placeholder="z. B. Anna Schulz"
+                    aria-invalid={versucht && !nameOk}
+                    value={daten.firstname}
+                    onChange={(e) => set("firstname", e.target.value)}
+                  />
+                  {nameOk && haken}
+                </span>
               </label>
               <label className="db-label">
                 Handynummer *
-                <input
-                  className="db-input"
-                  type="tel"
-                  inputMode="tel"
-                  required
-                  autoComplete="tel"
-                  enterKeyHint="next"
-                  data-feld="phone"
-                  placeholder="z. B. 0174 1234567"
-                  value={daten.phone}
-                  onChange={(e) => set("phone", e.target.value)}
-                />
+                <span className={feldKlasse(telefonOk, true, !daten.phone.trim())}>
+                  <input
+                    className="db-input"
+                    type="tel"
+                    inputMode="tel"
+                    required
+                    autoComplete="tel"
+                    enterKeyHint="next"
+                    data-feld="phone"
+                    placeholder="z. B. 0174 1234567"
+                    aria-invalid={versucht && !telefonOk}
+                    value={daten.phone}
+                    onChange={(e) => set("phone", e.target.value)}
+                  />
+                  {telefonOk && haken}
+                </span>
               </label>
               <label className="db-label">
                 <span>
                   E-Mail <span className="db-optional">(optional, für deine Bestätigung)</span>
                 </span>
-                <input
-                  className="db-input"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  enterKeyHint="done"
-                  data-feld="email"
-                  value={daten.email}
-                  onChange={(e) => set("email", e.target.value)}
-                />
+                <span className={feldKlasse(emailOk, false, !daten.email.trim())}>
+                  <input
+                    className="db-input"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    enterKeyHint="done"
+                    data-feld="email"
+                    placeholder="z. B. anna@web.de"
+                    aria-invalid={versucht && Boolean(daten.email.trim()) && !emailOk}
+                    value={daten.email}
+                    onChange={(e) => set("email", e.target.value)}
+                  />
+                  {emailOk && haken}
+                </span>
               </label>
 
               {freiwilligesOffen ? (
@@ -1197,6 +1225,15 @@ const stil = `
 .db-cta:hover { filter: brightness(0.96); }
 .db-cta:disabled { opacity: .6; cursor: default; transform: none; }
 .db-kontakt .db-gewaehlt { padding: 0 4px 0 12px; min-height: 0; background: transparent; }
+/* Kontakt-Schritt: Felder klar erkennbar (weiß mit kräftigem Rand) und mit Haken bei richtiger Angabe. */
+.db-kontakt .db-label { font-size: 15px; font-weight: 600; }
+.db-feld { position: relative; display: block; }
+.db-kontakt .db-input { background: #ffffff; border: 2px solid rgba(91,83,70,.55); min-height: 54px; font-size: 17px; padding: 12px 46px 12px 14px; border-radius: 12px; box-shadow: inset 0 1px 2px rgba(0,0,0,.05); transition: border-color .15s, box-shadow .15s; }
+.db-kontakt .db-input:focus { outline: none; border-color: rgb(var(--db-ink)); box-shadow: 0 0 0 4px rgba(212,198,166,.55); }
+.db-feld-gut .db-input, .db-kontakt .db-feld-gut .db-input:focus { border-color: #2f7d4f; }
+.db-feld-fehlt .db-input { border-color: #b3261e; background: #fff7f6; }
+.db-feld-ok { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 999px; background: #2f7d4f; color: #ffffff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; pointer-events: none; animation: db-rein .2s ease; }
+.db-dunkel .db-kontakt .db-input { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.55); color: #ffffff; }
 .db-kontakt-kopf { display: flex; flex-direction: column; gap: 4px; }
 .db-kontakt-sub { font-size: 14px; line-height: 1.45; color: var(--db-taupe); margin: 0; }
 .db-wa-weg { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-size: 14px; color: var(--db-charcoal); text-decoration: none; border: 1px solid var(--db-sand); border-radius: 999px; padding: 8px 16px; }

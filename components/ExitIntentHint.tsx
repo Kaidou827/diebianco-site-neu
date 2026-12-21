@@ -65,7 +65,7 @@ export default function ExitIntentHint() {
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <a
-          href="tel:+491743091973"
+          href="tel:+491743091973" data-anruf-ort="popup"
           className="inline-flex items-center rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/10"
         >
           +49 174 3091973

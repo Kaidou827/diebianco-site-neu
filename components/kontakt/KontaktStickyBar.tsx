@@ -72,7 +72,7 @@ export default function KontaktStickyBar() {
 
         {offen && (
           <a
-            href={salonTelefonHref}
+            href={salonTelefonHref} data-anruf-ort="leiste"
             aria-label={`Jetzt anrufen: ${salonTelefon}`}
             className="relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border border-gold/50 text-gold"
           >

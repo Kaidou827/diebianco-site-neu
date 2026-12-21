@@ -196,3 +196,18 @@ test("pruefeMessDaten: E-Mail-Nachtrag ist ein gültiges Feld-Detail", () => {
   assert.ok(d)
   assert.equal(pruefeMessDaten({ e: "formular_feld", s: "/kontakt", q: "meta", g: "mobil", d: "irgendwas" }), null)
 })
+
+test("Anruf-Knöpfe: Ort als Detail, Auswertung je Ort", () => {
+  assert.ok(pruefeMessDaten({ e: "anruf_gesehen", s: "/kontakt", q: "meta_ads", g: "mobil", d: "leiste" }))
+  assert.ok(pruefeMessDaten({ e: "klick_anruf", s: "/kontakt", q: "meta_ads", g: "mobil", d: "" }))
+  assert.equal(pruefeMessDaten({ e: "klick_anruf", s: "/kontakt", q: "meta_ads", g: "mobil", d: "quatsch" }), null)
+  const a = werteAus("2026-12-21", {
+    "anruf_gesehen|/kontakt|meta_ads|mobil|leiste": 40,
+    "klick_anruf|/kontakt|meta_ads|mobil|leiste": 2,
+    "anruf_gesehen|/|google|mobil|fussbereich": 5,
+    "klick_anruf|/|google|mobil|": 1,
+  })
+  assert.equal(a.klicks.anruf, 3)
+  assert.deepEqual(a.anrufJeOrt[0], ["leiste", { gesehen: 40, klicks: 2 }])
+  assert.deepEqual(Object.fromEntries(a.anrufJeOrt).ohne_angabe, { gesehen: 0, klicks: 1 })
+})
