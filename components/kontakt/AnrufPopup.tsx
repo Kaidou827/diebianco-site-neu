@@ -75,7 +75,7 @@ export default function AnrufPopup() {
         <p className="mt-2 text-taupe">Ruf uns an – Teresa und ihr Team beraten dich gerne persönlich.</p>
         <div className="mt-5 flex flex-col gap-3">
           <a
-            href={salonTelefonHref}
+            href={salonTelefonHref} data-anruf-ort="popup"
             className="flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gold px-6 font-semibold text-ink hover:bg-gold/85"
           >
             <Phone className="h-5 w-5" />

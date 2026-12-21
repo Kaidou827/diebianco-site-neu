@@ -10,7 +10,7 @@ function zumFormular() {
 }
 
 /**
- * Meldet, ob gerade der Kontakt-Schritt des Formulars auf dem Bildschirm ist.
+ * Meldet, ob gerade der Kontakt- oder Adress-Schritt des Formulars auf dem Bildschirm ist.
  * Dann wäre die Leiste nur im Weg: Ihr Knopf sieht aus wie „Absenden", springt
  * aber bloß an den Anfang des Formulars. Das Formular trägt seinen Schritt in
  * `data-db-phase` (components/AnfrageFormular.tsx).
@@ -25,7 +25,7 @@ function useKontaktSchrittSichtbar(): boolean {
     let imBild = false
     const pruefe = () => {
       const phase = bereich.querySelector("[data-db-phase]")?.getAttribute("data-db-phase")
-      setAktiv(imBild && phase === "kontakt")
+      setAktiv(imBild && (phase === "kontakt" || phase === "adresse"))
     }
     const io = new IntersectionObserver((eintraege) => {
       imBild = Boolean(eintraege[0]?.isIntersecting)
@@ -72,7 +72,7 @@ export default function KontaktStickyBar() {
 
         {offen && (
           <a
-            href={salonTelefonHref}
+            href={salonTelefonHref} data-anruf-ort="leiste"
             aria-label={`Jetzt anrufen: ${salonTelefon}`}
             className="relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border border-gold/50 text-gold"
           >

@@ -125,7 +125,7 @@ function TurnstileWidget({
   return <div ref={containerRef} className="db-turnstile" />
 }
 
-type Phase = "behandlung" | "kontakt" | "b" | "fertig"
+type Phase = "behandlung" | "kontakt" | "adresse" | "b" | "fertig"
 
 interface AnfrageFormularProps {
   variante?: "standard" | "deep"
@@ -262,9 +262,17 @@ export default function AnfrageFormular({
   const [stapelOffen, setStapelOffen] = useState(false)
   const [sichtbar, setSichtbar] = useState(false)
   const [einwilligung, setEinwilligung] = useState(false)
-  // Freiwillige Angaben (Nachricht, Wunschzeit, WhatsApp) sind im Kontakt-Schritt zunächst
-  // eingeklappt: So folgt der Absenden-Knopf direkt auf die vier Pflichtfelder.
-  const [mehrOffen, setMehrOffen] = useState(false)
+  // Im Kontakt-Schritt nur Name und Handy (Wunsch von Teresa, 21.12.2026). E-Mail und
+  // Adresse fragt components/EmailNachtrag erst nach dem Absenden ab.
+  // Nach dem ersten Absende-Versuch leere/falsche Pflichtfelder rot markieren.
+  const [versucht, setVersucht] = useState(false)
+  // Schritt 3 (Wunsch von Teresa, 21.12.2026): Adresse als eigener Schritt nach dem
+  // Absenden. Die Anfrage ist da schon gespeichert; die Adresse geht per Welle 3 nach.
+  const [adresse, setAdresse] = useState({ strasse: "", plz: "", ort: "" })
+  const [adresseVersucht, setAdresseVersucht] = useState(false)
+  const [adresseSendet, setAdresseSendet] = useState(false)
+  const nachtragRef = useRef<{ contactId: string; token: string } | null>(null)
+  const leadGemerkt = useRef(false)
 
   // Turnstile: Script-Bereitschaft + aktueller Token (Ref für synchronen Zugriff
   // beim Absenden, State nur fürs Re-Render des Widgets).
@@ -327,10 +335,26 @@ export default function AnfrageFormular({
   // Im Kontakt-Schritt ohne Kreise: Die Zeile mit der gewählten Behandlung zeigt den
   // Stand, und der Absenden-Knopf rückt auf dem Handy ins erste Bild.
   const zeigeFortschritt =
-    ((variante === "standard" && phase !== "kontakt") || phase === "b" || phase === "fertig") && gesamtSchritte > 1
+    ((variante === "standard" && phase !== "kontakt" && phase !== "adresse") || phase === "b" || phase === "fertig") && gesamtSchritte > 1
 
   const gewaehlteBehandlung = BEHANDLUNG_FELD.optionen!.find((l) => optionWert(l) === daten.wunsch_behandlung) || ""
-  const freiwilligesOffen = mehrOffen || Boolean(daten.nachricht || daten.wunschzeitraum || daten.whatsapp_ok)
+  // Sichtbare Bestätigung je Feld: grüner Haken, sobald die Angabe passt.
+  const nameOk = daten.firstname.trim().length >= 2
+  const telefonOk = pruefeTelefon(daten.phone).ok
+  const feldKlasse = (ok: boolean, pflicht: boolean, leer: boolean) =>
+    `db-feld${ok ? " db-feld-gut" : versucht && (pflicht || !leer) ? " db-feld-fehlt" : ""}`
+  const haken = <span className="db-feld-ok" aria-hidden="true">✓</span>
+  // Straße mit Hausnummer: mindestens ein Buchstabe und eine Ziffer.
+  const strasseOk = /[A-Za-zÄÖÜäöüß].*\d/.test(adresse.strasse.trim())
+  const plzOk = /^\d{5}$/.test(adresse.plz.trim())
+  const ortOk = adresse.ort.trim().length >= 2
+  const adrKlasse = (ok: boolean) => `db-feld${ok ? " db-feld-gut" : adresseVersucht ? " db-feld-fehlt" : ""}`
+  const setAdr = (k: "strasse" | "plz" | "ort", v: string) => setAdresse((a) => ({ ...a, [k]: v }))
+  // Sind die Pflichtfelder nach einem Fehlversuch ausgefüllt, verschwindet die Meldung.
+  useEffect(() => {
+    if (phase === "kontakt" && nameOk && telefonOk && fehler.startsWith("Bitte noch ausfüllen")) setFehler("")
+    if (phase === "adresse" && strasseOk && plzOk && ortOk && fehler.startsWith("Bitte noch ausfüllen")) setFehler("")
+  }, [phase, nameOk, telefonOk, strasseOk, plzOk, ortOk, fehler])
 
   useEffect(() => {
     const el = wurzelRef.current
@@ -410,9 +434,11 @@ export default function AnfrageFormular({
 
   const nutzerHashes = useRef<GehashteNutzerdaten>({})
 
-  const zumAbschluss = () => {
-    // Lead-Erfolgs-Event vorbereiten – LeadErfolgTracking feuert es einmalig
-    // (auf /kontakt/danke nach Redirect bzw. inline in der Fertig-Phase).
+  const merkeLeadEvent = () => {
+    // Lead-Erfolgs-Event vorbereiten – LeadErfolgTracking feuert es einmalig (im
+    // Adress-Schritt, sonst auf /kontakt/danke nach Redirect bzw. inline in der Fertig-Phase).
+    if (leadGemerkt.current) return
+    leadGemerkt.current = true
     try {
       const attr = leseAttribution()
       const payload = {
@@ -426,7 +452,10 @@ export default function AnfrageFormular({
       }
       sessionStorage.setItem("db_lead_event", JSON.stringify(payload))
     } catch {}
+  }
 
+  const zumAbschluss = () => {
+    merkeLeadEvent()
     if (dankeUrl) {
       const name = encodeURIComponent(daten.firstname.trim().split(/\s+/)[0] || "")
       window.location.assign(`${dankeUrl}${dankeUrl.includes("?") ? "&" : "?"}name=${name}`)
@@ -473,6 +502,7 @@ export default function AnfrageFormular({
 
   const sendeWelle1 = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setVersucht(true)
     const form = e.currentTarget
     const honeypot = (form.querySelector('input[name="website"]') as HTMLInputElement | null)?.value || ""
 
@@ -551,7 +581,7 @@ export default function AnfrageFormular({
           turnstileTimeout: turnstileTimeout || undefined,
         }),
       })
-      const json = (await res.json()) as { ok: boolean; contactId?: string; message?: string }
+      const json = (await res.json()) as { ok: boolean; contactId?: string; nachtragToken?: string; message?: string }
       if (!json.ok) {
         zeigeFehler(json.message || "Konnte nicht gespeichert werden.")
         melde("formular_fehler", "server")
@@ -559,10 +589,10 @@ export default function AnfrageFormular({
       }
       melde("formular_erfolg", daten.wunsch_behandlung || "")
       setContactId(json.contactId || "")
-      // Ohne E-Mail: danach fragen, ob sie eine Bestätigung möchte (Danke-Seite / Fertig-Phase).
-      if (!daten.email.trim() && json.contactId) {
+      // Freiwillige Angaben (E-Mail, Adresse) fragen wir erst danach ab (Danke-Seite / Fertig-Phase).
+      if (json.contactId && json.nachtragToken) {
         try {
-          sessionStorage.setItem(NACHTRAG_KEY, JSON.stringify({ contactId: json.contactId, phone: daten.phone }))
+          sessionStorage.setItem(NACHTRAG_KEY, JSON.stringify({ contactId: json.contactId, token: json.nachtragToken }))
         } catch {}
       }
       if (hatMarketingZustimmung()) {
@@ -571,15 +601,16 @@ export default function AnfrageFormular({
         } catch {}
       }
       setZeitBeleg(new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }))
-      // Phase B nur, wenn ein Kontakt existiert (sonst könnten die PATCHes nicht
-      // zugeordnet werden) – bei HubSpot-Ausfall direkt sauber abschliessen.
-      if (json.contactId && phaseBFelder.length > 0) {
-        setPhase("b")
-        setBIndex(0)
+      // Die Anfrage zählt ab hier als Lead, auch wenn jemand im Adress-Schritt aufhört.
+      merkeLeadEvent()
+      if (json.contactId && json.nachtragToken) {
+        nachtragRef.current = { contactId: json.contactId, token: json.nachtragToken }
+        setPhase("adresse")
+        zaehle("formular_feld", "adresse_schritt")
         sanftInSicht()
-      } else {
-        zumAbschluss()
+        return
       }
+      weiterNachAnfrage(json.contactId || "")
     } catch (err) {
       console.error(err)
       zeigeFehler("Fehler beim Senden. Bitte erneut versuchen.")
@@ -587,6 +618,69 @@ export default function AnfrageFormular({
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  const weiterNachAnfrage = (kontakt: string) => {
+    // Phase B nur, wenn ein Kontakt existiert (sonst könnten die PATCHes nicht
+    // zugeordnet werden) – bei HubSpot-Ausfall direkt sauber abschliessen.
+    setFehler("")
+    if (kontakt && phaseBFelder.length > 0) {
+      setPhase("b")
+      setBIndex(0)
+      sanftInSicht()
+    } else {
+      zumAbschluss()
+    }
+  }
+
+  // Schritt 3: Adresse speichern (Welle 3). Scheitert das, geht es trotzdem weiter:
+  // Die Anfrage ist schon bei Teresa.
+  const sendeAdresse = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setAdresseVersucht(true)
+    if (!strasseOk || !plzOk || !ortOk) {
+      const fehlt = [!strasseOk && "Straße und Hausnummer", !plzOk && "PLZ (5 Ziffern)", !ortOk && "Ort"].filter(Boolean)
+      setFehler(`Bitte noch ausfüllen: ${fehlt.join(", ")}.`)
+      return
+    }
+    const n = nachtragRef.current
+    if (!n) return weiterNachAnfrage(contactId)
+    setAdresseSendet(true)
+    setFehler("")
+    try {
+      const res = await fetch("/api/anfrage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          welle: 3,
+          contactId: n.contactId,
+          token: n.token,
+          strasse: adresse.strasse.trim(),
+          plz: adresse.plz.trim(),
+          ort: adresse.ort.trim(),
+        }),
+      })
+      const json = (await res.json().catch(() => ({ ok: false }))) as { ok: boolean }
+      if (json.ok) {
+        zaehle("formular_feld", "adresse_nachtrag")
+        try {
+          const raw = sessionStorage.getItem(NACHTRAG_KEY)
+          if (raw) sessionStorage.setItem(NACHTRAG_KEY, JSON.stringify({ ...JSON.parse(raw), adresseDa: true }))
+        } catch {}
+      } else {
+        zaehle("formular_fehler", "adresse")
+      }
+    } catch {
+      zaehle("formular_fehler", "adresse")
+    } finally {
+      setAdresseSendet(false)
+    }
+    weiterNachAnfrage(n.contactId)
+  }
+
+  const adresseSpaeter = () => {
+    zaehle("formular_feld", "adresse_spaeter")
+    weiterNachAnfrage(nachtragRef.current?.contactId || contactId)
   }
 
   const beantworte = (feld: FeldDefinition, wert: string, wertLabel: string) => {
@@ -792,134 +886,43 @@ export default function AnfrageFormular({
               </div>
               <label className="db-label">
                 Vor- und Nachname *
-                <input
-                  className="db-input"
-                  type="text"
-                  required
-                  autoComplete="name"
-                  autoCapitalize="words"
-                  enterKeyHint="next"
-                  data-feld="firstname"
-                  value={daten.firstname}
-                  onChange={(e) => set("firstname", e.target.value)}
-                />
+                <span className={feldKlasse(nameOk, true, !daten.firstname.trim())}>
+                  <input
+                    className="db-input"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    autoCapitalize="words"
+                    enterKeyHint="next"
+                    data-feld="firstname"
+                    placeholder="z. B. Anna Schulz"
+                    aria-invalid={versucht && !nameOk}
+                    value={daten.firstname}
+                    onChange={(e) => set("firstname", e.target.value)}
+                  />
+                  {nameOk && haken}
+                </span>
               </label>
               <label className="db-label">
                 Handynummer *
-                <input
-                  className="db-input"
-                  type="tel"
-                  inputMode="tel"
-                  required
-                  autoComplete="tel"
-                  enterKeyHint="next"
-                  data-feld="phone"
-                  placeholder="z. B. 0174 1234567"
-                  value={daten.phone}
-                  onChange={(e) => set("phone", e.target.value)}
-                />
-              </label>
-              <label className="db-label">
-                <span>
-                  E-Mail <span className="db-optional">(optional, für deine Bestätigung)</span>
+                <span className={feldKlasse(telefonOk, true, !daten.phone.trim())}>
+                  <input
+                    className="db-input"
+                    type="tel"
+                    inputMode="tel"
+                    required
+                    autoComplete="tel"
+                    enterKeyHint="next"
+                    data-feld="phone"
+                    placeholder="z. B. 0174 1234567"
+                    aria-invalid={versucht && !telefonOk}
+                    value={daten.phone}
+                    onChange={(e) => set("phone", e.target.value)}
+                  />
+                  {telefonOk && haken}
                 </span>
-                <input
-                  className="db-input"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  enterKeyHint="done"
-                  data-feld="email"
-                  value={daten.email}
-                  onChange={(e) => set("email", e.target.value)}
-                />
               </label>
 
-              {freiwilligesOffen ? (
-                <>
-                  <label className="db-label">
-                    Nachricht <span className="db-optional">(optional)</span>
-                    <textarea
-                      className="db-textarea"
-                      rows={3}
-                      data-feld="nachricht"
-                      value={daten.nachricht}
-                      onChange={(e) => set("nachricht", e.target.value)}
-                      placeholder="Was sollen wir wissen? (z. B. Anlass, Wunsch, Fragen)"
-                    />
-                  </label>
-
-                  {variante === "standard" && !preisrahmenAktiv && ZEITRAUM_FELD?.optionen && (
-                    <div className="db-label">
-                      <span>Wann passt es dir? <span className="db-optional">(optional)</span></span>
-                      <div className="db-chips">
-                        {ZEITRAUM_FELD.optionen.map((label) => {
-                          const wert = optionWert(label)
-                          const aktiv = daten.wunschzeitraum === wert
-                          return (
-                            <button
-                              key={label}
-                              type="button"
-                              className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
-                              onClick={() => set("wunschzeitraum", aktiv ? "" : wert)}
-                            >
-                              {label}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {preisrahmenAktiv && (
-                    <div className="db-label">
-                      <span>Wann möchtest du kommen? <span className="db-optional">(optional)</span></span>
-                      <div className="db-chips">
-                        {KOMMEN_OPTIONEN.map((o) => {
-                          const aktiv = daten.wunschzeitraum === o.value
-                          return (
-                            <button
-                              key={o.value}
-                              type="button"
-                              className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
-                              onClick={() => set("wunschzeitraum", aktiv ? "" : o.value)}
-                            >
-                              {o.label}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {WHATSAPP_FELD?.optionen && (
-                    <div className="db-label">
-                      <span>{WHATSAPP_FELD.frage} <span className="db-optional">(optional)</span></span>
-                      <div className="db-chips">
-                        {WHATSAPP_FELD.optionen.map((label) => {
-                          const wert = optionWert(label)
-                          const aktiv = daten.whatsapp_ok === wert
-                          return (
-                            <button
-                              key={label}
-                              type="button"
-                              className={`db-chip${aktiv ? " db-chip-aktiv" : ""}`}
-                              onClick={() => set("whatsapp_ok", aktiv ? "" : wert)}
-                            >
-                              {label}
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <button type="button" className="db-mehr-angaben" onClick={() => setMehrOffen(true)}>
-                  <span aria-hidden="true">+</span> Nachricht oder Wunschzeit hinzufügen{" "}
-                  <span className="db-optional">(optional)</span>
-                </button>
-              )}
 
               {isTurnstileEnabled && (
                 <TurnstileWidget
@@ -955,20 +958,6 @@ export default function AnfrageFormular({
                 Lieber schreiben? <strong>Per WhatsApp anfragen</strong>
               </a>
 
-              {/* Nur mit E-Mail sinnvoll: Die Einwilligung betrifft Post per E-Mail. */}
-              {daten.email.trim() && (
-                <label className="db-check">
-                  <input
-                    type="checkbox"
-                    checked={einwilligung}
-                    onChange={(e) => setEinwilligung(e.target.checked)}
-                  />
-                  <span>
-                    Ja, DIE BIANCO darf mir gelegentlich Tipps und Termin-Erinnerungen per E-Mail schicken.
-                    Abmeldung jederzeit möglich.
-                  </span>
-                </label>
-              )}
 
 
               {gewaehlteBehandlung && <FormularBeispiel behandlung={gewaehlteBehandlung} />}
@@ -984,6 +973,82 @@ export default function AnfrageFormular({
                   </ul>
                 </div>
               )}
+            </form>
+          )}
+
+          {phase === "adresse" && (
+            <form noValidate onSubmit={sendeAdresse} className="db-kontakt db-adresse">
+              <div className="db-kontakt-kopf">
+                <p className="db-adresse-ok">✓ Deine Anfrage ist bei Teresa.</p>
+                <p className="db-legende">Damit wir dich im Salon schon kennen</p>
+                <p className="db-kontakt-sub">Deine Anschrift kommt auf deine Kundenkarte. Wir geben sie nicht weiter.</p>
+              </div>
+              <label className="db-label">
+                Straße und Hausnummer *
+                <span className={adrKlasse(strasseOk)}>
+                  <input
+                    className="db-input"
+                    type="text"
+                    autoComplete="street-address"
+                    autoCapitalize="words"
+                    enterKeyHint="next"
+                    placeholder="z. B. Hauptstraße 12"
+                    aria-invalid={adresseVersucht && !strasseOk}
+                    value={adresse.strasse}
+                    onChange={(e) => setAdr("strasse", e.target.value)}
+                  />
+                  {strasseOk && haken}
+                </span>
+              </label>
+              <div className="db-adresse-zeile">
+                <label className="db-label">
+                  PLZ *
+                  <span className={adrKlasse(plzOk)}>
+                    <input
+                      className="db-input"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      maxLength={5}
+                      enterKeyHint="next"
+                      placeholder="47802"
+                      aria-invalid={adresseVersucht && !plzOk}
+                      value={adresse.plz}
+                      onChange={(e) => setAdr("plz", e.target.value.replace(/\D/g, ""))}
+                    />
+                    {plzOk && haken}
+                  </span>
+                </label>
+                <label className="db-label">
+                  Ort *
+                  <span className={adrKlasse(ortOk)}>
+                    <input
+                      className="db-input"
+                      type="text"
+                      autoComplete="address-level2"
+                      autoCapitalize="words"
+                      enterKeyHint="done"
+                      placeholder="Krefeld"
+                      aria-invalid={adresseVersucht && !ortOk}
+                      value={adresse.ort}
+                      onChange={(e) => setAdr("ort", e.target.value)}
+                    />
+                    {ortOk && haken}
+                  </span>
+                </label>
+              </div>
+              {fehler && (
+                <div className="db-fehler" role="alert">
+                  {fehler}
+                </div>
+              )}
+              <button type="submit" className="db-cta" disabled={adresseSendet}>
+                {adresseSendet ? "Speichere…" : "Anfrage abschließen →"}
+              </button>
+              <button type="button" className="db-spaeter" onClick={adresseSpaeter}>
+                Lieber später angeben
+              </button>
+              <LeadErfolgTracking />
             </form>
           )}
 
@@ -1007,7 +1072,7 @@ export default function AnfrageFormular({
         </div>
 
         {/* Im Kontakt-Schritt steht die Meldung direkt über dem Absende-Knopf. */}
-        {fehler && phase !== "kontakt" && fehlerBox}
+        {fehler && phase !== "kontakt" && phase !== "adresse" && fehlerBox}
       </div>
 
       <style>{stil}</style>
@@ -1197,8 +1262,21 @@ const stil = `
 .db-cta:hover { filter: brightness(0.96); }
 .db-cta:disabled { opacity: .6; cursor: default; transform: none; }
 .db-kontakt .db-gewaehlt { padding: 0 4px 0 12px; min-height: 0; background: transparent; }
+/* Kontakt-Schritt: Felder klar erkennbar (weiß mit kräftigem Rand) und mit Haken bei richtiger Angabe. */
+.db-kontakt .db-label { font-size: 15px; font-weight: 600; }
+.db-feld { position: relative; display: block; }
+.db-kontakt .db-input { background: #ffffff; border: 2px solid rgba(91,83,70,.55); min-height: 54px; font-size: 17px; padding: 12px 46px 12px 14px; border-radius: 12px; box-shadow: inset 0 1px 2px rgba(0,0,0,.05); transition: border-color .15s, box-shadow .15s; }
+.db-kontakt .db-input:focus { outline: none; border-color: rgb(var(--db-ink)); box-shadow: 0 0 0 4px rgba(212,198,166,.55); }
+.db-feld-gut .db-input, .db-kontakt .db-feld-gut .db-input:focus { border-color: #2f7d4f; }
+.db-feld-fehlt .db-input { border-color: #b3261e; background: #fff7f6; }
+.db-feld-ok { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 999px; background: #2f7d4f; color: #ffffff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; pointer-events: none; animation: db-rein .2s ease; }
+.db-dunkel .db-kontakt .db-input { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.55); color: #ffffff; }
 .db-kontakt-kopf { display: flex; flex-direction: column; gap: 4px; }
 .db-kontakt-sub { font-size: 14px; line-height: 1.45; color: var(--db-taupe); margin: 0; }
+.db-adresse-ok { font-size: 14px; font-weight: 600; color: #2f7d4f; margin: 0 0 4px; }
+.db-dunkel .db-adresse-ok { color: #8fd3a8; }
+.db-adresse-zeile { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; }
+.db-spaeter { background: none; border: none; min-height: 44px; font-size: 14px; color: var(--db-taupe); text-decoration: underline; cursor: pointer; align-self: center; }
 .db-wa-weg { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font-size: 14px; color: var(--db-charcoal); text-decoration: none; border: 1px solid var(--db-sand); border-radius: 999px; padding: 8px 16px; }
 .db-wa-weg strong { text-decoration: underline; text-underline-offset: 3px; }
 .db-dunkel .db-wa-weg { color: inherit; }

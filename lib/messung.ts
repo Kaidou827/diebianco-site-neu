@@ -31,6 +31,7 @@ export const MESS_EREIGNISSE = [
   "scroll_50",
   "scroll_90",
   "klick_anruf",
+  "anruf_gesehen",
   "klick_whatsapp",
   "klick_termin",
   "formular_gesehen",
@@ -54,12 +55,21 @@ export type MessGeraet = (typeof MESS_GERAETE)[number]
 /** Felder des Kontakt-Schritts in der Reihenfolge des Formulars. */
 export const FORMULAR_FELDER_REIHENFOLGE = ["firstname", "lastname", "phone", "email", "nachricht"] as const
 
+/**
+ * Wo ein Anruf-Knopf sitzt. „" = ältere Seitenversion ohne Angabe.
+ * Gesetzt über data-anruf-ort, sonst aus der Lage abgeleitet (lib/anruf-ort.ts).
+ */
+export const ANRUF_ORTE = ["leiste", "popup", "hinweis", "formular", "fussbereich", "danke", "seite", ""] as const
+
 /** Feste Detail-Werte je Ereignis. Ereignisse ohne Eintrag tragen kein Detail. */
 const DETAIL_FEST: Partial<Record<MessEreignis, readonly string[]>> = {
   formular_start: ["behandlung", "kontaktfeld"],
-  // „email_nachtrag" = E-Mail erst nach dem Absenden eingetragen (keine Stufe des Trichters).
-  formular_feld: [...FORMULAR_FELDER_REIHENFOLGE, "email_nachtrag"],
-  formular_fehler: ["pflichtfeld", "telefon", "email", "server", "netz", "mail_versand", "hubspot"],
+  klick_anruf: ANRUF_ORTE,
+  anruf_gesehen: ANRUF_ORTE,
+  // „email_nachtrag"/„adresse_nachtrag" = erst nach dem Absenden eingetragen (keine Stufe des Trichters).
+  // „adresse_schritt" = Adress-Schritt (Schritt 3) erreicht, „adresse_spaeter" = dort „Lieber später" gewählt.
+  formular_feld: [...FORMULAR_FELDER_REIHENFOLGE, "email_nachtrag", "adresse_schritt", "adresse_nachtrag", "adresse_spaeter"],
+  formular_fehler: ["pflichtfeld", "telefon", "email", "server", "netz", "mail_versand", "hubspot", "adresse"],
 }
 /** Ereignisse, deren Detail die gewählte Behandlung ist (Wert aus dem Formular-Schema). */
 const DETAIL_BEHANDLUNG: readonly MessEreignis[] = ["formular_schritt2", "formular_erfolg"]

@@ -26,7 +26,7 @@ export default async function KontaktDankePage({
           <EmailNachtrag />
           <p className="text-white/80 mb-8">
             Rückfragen? Ruf uns direkt an:{" "}
-            <a href="tel:+491743091973" className="text-gold hover:text-white transition-colors">
+            <a href="tel:+491743091973" data-anruf-ort="danke" className="text-gold hover:text-white transition-colors">
               +49 174 3091973
             </a>
           </p>

@@ -16,7 +16,8 @@ export default function GlobalFloatingCtas() {
     "/dienstleistungen/blond-spezialisten",
   ]
   // Auf den Jobs-Seiten stört der Salon-CTA – die haben ihre eigene „Jetzt bewerben"-Bar.
-  if (eigeneCtaSeiten.includes(pathname) || pathname.startsWith("/jobs")) return null
+  // Auf der Danke-Seite verdeckte die Leiste den Knopf „Speichern“ der freiwilligen Angaben.
+  if (eigeneCtaSeiten.includes(pathname) || pathname.startsWith("/jobs") || pathname === "/kontakt/danke") return null
 
   return (
     <div className="fixed inset-x-0 bottom-4 z-[70] pointer-events-none px-4">

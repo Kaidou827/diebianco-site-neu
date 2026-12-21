@@ -30,6 +30,8 @@ export interface MessAuswertung {
   scroll50: number
   scroll90: number
   klicks: { anruf: number; whatsapp: number; termin: number }
+  /** Anruf-Knöpfe je Ort: wie oft mindestens 1 Sekunde im Bild, wie oft geklickt. */
+  anrufJeOrt: Array<[string, { gesehen: number; klicks: number }]>
   formular: FormularTrichter
   formularJeSeite: Array<[string, FormularTrichter]>
   formularJeQuelle: Array<[string, { start: number; erfolg: number }]>
@@ -64,6 +66,8 @@ export function werteAus(zeitraum: string, zaehler: Record<string, number>): Mes
   const trichterJeSeite: Record<string, FormularTrichter> = {}
   const quelleStartErfolg: Record<string, { start: number; erfolg: number }> = {}
   const gesamt = leererTrichter()
+  const anrufOrte: Record<string, { gesehen: number; klicks: number }> = {}
+  const anrufOrt = (ort: string) => (anrufOrte[ort || "ohne_angabe"] ||= { gesehen: 0, klicks: 0 })
   const a: MessAuswertung = {
     zeitraum,
     aufrufe: 0,
@@ -73,6 +77,7 @@ export function werteAus(zeitraum: string, zaehler: Record<string, number>): Mes
     scroll50: 0,
     scroll90: 0,
     klicks: { anruf: 0, whatsapp: 0, termin: 0 },
+    anrufJeOrt: [],
     formular: gesamt,
     formularJeSeite: [],
     formularJeQuelle: [],
@@ -100,6 +105,10 @@ export function werteAus(zeitraum: string, zaehler: Record<string, number>): Mes
         break
       case "klick_anruf":
         a.klicks.anruf += n
+        anrufOrt(d.detail).klicks += n
+        break
+      case "anruf_gesehen":
+        anrufOrt(d.detail).gesehen += n
         break
       case "klick_whatsapp":
         a.klicks.whatsapp += n
@@ -148,6 +157,7 @@ export function werteAus(zeitraum: string, zaehler: Record<string, number>): Mes
   a.formularJeSeite = Object.entries(trichterJeSeite)
     .filter(([, t]) => t.start > 0 || t.erfolg > 0)
     .sort((x, y) => y[1].start - x[1].start || x[0].localeCompare(y[0]))
+  a.anrufJeOrt = Object.entries(anrufOrte).sort((x, y) => y[1].gesehen - x[1].gesehen || y[1].klicks - x[1].klicks)
   a.formularJeQuelle = Object.entries(quelleStartErfolg).sort((x, y) => y[1].start - x[1].start)
   return a
 }
@@ -158,6 +168,16 @@ const FELD_NAMEN: Record<string, string> = {
   phone: "Handynummer",
   email: "E-Mail",
   nachricht: "Nachricht (freiwillig)",
+}
+const ANRUF_ORT_NAMEN: Record<string, string> = {
+  leiste: "feste Leiste unten",
+  popup: "Hinweis-Fenster",
+  hinweis: "„Jetzt erreichbar“ auf der Seite",
+  formular: "im Formular",
+  fussbereich: "Fußbereich",
+  danke: "Danke-Seite",
+  seite: "sonst auf der Seite",
+  ohne_angabe: "ohne Ortsangabe (alte Version)",
 }
 const QUELLEN_NAMEN: Record<string, string> = {
   google_ads: "Google Ads",
@@ -176,6 +196,7 @@ const FEHLER_NAMEN: Record<string, string> = {
   netz: "Senden fehlgeschlagen",
   mail_versand: "Salon-Mail fehlgeschlagen",
   hubspot: "HubSpot nicht erreichbar",
+  adresse: "Adresse nicht gespeichert",
 }
 
 /** Warnzeilen, wenn auf dem Server etwas schiefging, das niemand sonst bemerkt (pure). */
@@ -204,7 +225,9 @@ export function trichterStufen(t: FormularTrichter): Array<{ name: string; anzah
   const stufen: Array<[string, number]> = [
     ["Formular gesehen", t.gesehen],
     ["Formular begonnen", t.start],
-    ...FORMULAR_FELDER_REIHENFOLGE.filter((f) => f !== "nachricht").map(
+    // Seit 21.12.2026 hat das Formular nur noch Name und Handy; Nachname und E-Mail
+    // wären immer 0 und würden falsche Abbrüche zeigen.
+    ...FORMULAR_FELDER_REIHENFOLGE.filter((f) => f === "firstname" || f === "phone").map(
       (f) => [`Feld ${FELD_NAMEN[f]} begonnen`, t.felder[f] || 0] as [string, number],
     ),
     ["Absenden geklickt", t.absenden],
@@ -233,6 +256,11 @@ function zeilenFuer(a: MessAuswertung): string[] {
     `Scrolltiefe: ${a.scroll50} bis zur Hälfte (${prozent(a.scroll50, a.aufrufe)}), ${a.scroll90} fast bis zum Ende (${prozent(a.scroll90, a.aufrufe)})`,
   )
   z.push(`Klicks: Anruf ${a.klicks.anruf}, WhatsApp ${a.klicks.whatsapp}, Richtung Formular ${a.klicks.termin}`)
+  if (a.anrufJeOrt.length) {
+    z.push("  Anruf-Knöpfe (gesehen = mind. 1 Sekunde im Bild / geklickt):")
+    for (const [ort, w] of a.anrufJeOrt)
+      z.push(`    ${ANRUF_ORT_NAMEN[ort] || ort}: ${w.gesehen} gesehen, ${w.klicks} geklickt`)
+  }
   z.push("")
   z.push(
     `Formular: ${f.start} begonnen, ${f.erfolg} abgeschickt, ${Math.max(0, f.start - f.erfolg)} abgebrochen (${prozent(Math.max(0, f.start - f.erfolg), f.start)} der begonnenen)`,
@@ -242,6 +270,10 @@ function zeilenFuer(a: MessAuswertung): string[] {
   }
   z.push(`  Behandlung gewählt (Schritt 2 erreicht): ${f.schritt2}`)
   if (f.felder.email_nachtrag) z.push(`  E-Mail nach dem Absenden nachgetragen: ${f.felder.email_nachtrag}`)
+  if (f.felder.adresse_schritt || f.felder.adresse_nachtrag)
+    z.push(
+      `  Adress-Schritt erreicht: ${f.felder.adresse_schritt || 0}, Adresse gespeichert: ${f.felder.adresse_nachtrag || 0}, „Lieber später": ${f.felder.adresse_spaeter || 0}`,
+    )
   if (a.behandlungen.length) z.push("  gewählt: " + a.behandlungen.map(([b, n]) => `${b} ${n}`).join(", "))
   const fehler = Object.entries(f.fehler).filter(([, n]) => n > 0)
   if (fehler.length) z.push("  Fehlermeldungen: " + fehler.map(([k, n]) => `${FEHLER_NAMEN[k] || k} ${n}`).join(", "))

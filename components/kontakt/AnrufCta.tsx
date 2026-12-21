@@ -20,7 +20,7 @@ export default function AnrufCta() {
   if (offen === null) {
     return (
       <a
-        href={salonTelefonHref}
+        href={salonTelefonHref} data-anruf-ort="hinweis"
         className="inline-flex min-h-[44px] items-center gap-2 text-sm text-taupe hover:text-ink transition-colors"
       >
         <Phone className="h-4 w-4 text-ink" />
@@ -32,7 +32,7 @@ export default function AnrufCta() {
   if (offen) {
     return (
       <a
-        href={salonTelefonHref}
+        href={salonTelefonHref} data-anruf-ort="hinweis"
         className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ink hover:text-black transition-colors"
       >
         <span className="relative flex h-2.5 w-2.5">
