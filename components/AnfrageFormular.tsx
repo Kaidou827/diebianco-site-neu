@@ -980,8 +980,8 @@ export default function AnfrageFormular({
             <form noValidate onSubmit={sendeAdresse} className="db-kontakt db-adresse">
               <div className="db-kontakt-kopf">
                 <p className="db-adresse-ok">✓ Deine Anfrage ist bei Teresa.</p>
-                <p className="db-legende">Letzter Schritt: deine Anschrift</p>
-                <p className="db-kontakt-sub">Für deine Kundenkarte, damit Teresa alles für deinen Termin vorbereiten kann.</p>
+                <p className="db-legende">Damit wir dich im Salon schon kennen</p>
+                <p className="db-kontakt-sub">Deine Anschrift kommt auf deine Kundenkarte. Wir geben sie nicht weiter.</p>
               </div>
               <label className="db-label">
                 Straße und Hausnummer *
