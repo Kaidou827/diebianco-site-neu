@@ -209,3 +209,13 @@ test("Anruf-Knöpfe: Ort als Detail, Auswertung je Ort", () => {
   assert.deepEqual(a.anrufJeOrt[0], ["leiste", { gesehen: 40, klicks: 2 }])
   assert.deepEqual(Object.fromEntries(a.anrufJeOrt).ohne_angabe, { gesehen: 0, klicks: 1 })
 })
+
+test("Auswertung: WhatsApp-Klicks je Ort", () => {
+  const a = werteAus("2026-12-28", {
+    "klick_whatsapp|/kontakt|meta_ads|mobil|formular": 4,
+    "klick_whatsapp|/kontakt|meta_ads|mobil|leiste": 1,
+    "klick_whatsapp|/kontakt|meta_ads|mobil": 2,
+  })
+  assert.equal(a.klicks.whatsapp, 7)
+  assert.deepEqual(a.whatsappJeOrt, [["formular", 4], ["ohne_angabe", 2], ["leiste", 1]])
+})

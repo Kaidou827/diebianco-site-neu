@@ -65,6 +65,8 @@ export const ANRUF_ORTE = ["leiste", "popup", "hinweis", "formular", "fussbereic
 const DETAIL_FEST: Partial<Record<MessEreignis, readonly string[]>> = {
   formular_start: ["behandlung", "kontaktfeld"],
   klick_anruf: ANRUF_ORTE,
+  // WhatsApp-Knöpfe mit denselben Orten (z. B. „formular" = Knopf im Kontakt-Schritt).
+  klick_whatsapp: ANRUF_ORTE,
   anruf_gesehen: ANRUF_ORTE,
   // „email_nachtrag"/„adresse_nachtrag" = erst nach dem Absenden eingetragen (keine Stufe des Trichters).
   // „adresse_schritt" = Adress-Schritt (Schritt 3) erreicht, „adresse_spaeter" = dort „Lieber später" gewählt.

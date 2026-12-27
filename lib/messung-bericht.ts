@@ -32,6 +32,8 @@ export interface MessAuswertung {
   klicks: { anruf: number; whatsapp: number; termin: number }
   /** Anruf-Knöpfe je Ort: wie oft mindestens 1 Sekunde im Bild, wie oft geklickt. */
   anrufJeOrt: Array<[string, { gesehen: number; klicks: number }]>
+  /** WhatsApp-Klicks je Ort (gleiche Orte wie die Anruf-Knöpfe). */
+  whatsappJeOrt: Array<[string, number]>
   formular: FormularTrichter
   formularJeSeite: Array<[string, FormularTrichter]>
   formularJeQuelle: Array<[string, { start: number; erfolg: number }]>
@@ -67,6 +69,7 @@ export function werteAus(zeitraum: string, zaehler: Record<string, number>): Mes
   const quelleStartErfolg: Record<string, { start: number; erfolg: number }> = {}
   const gesamt = leererTrichter()
   const anrufOrte: Record<string, { gesehen: number; klicks: number }> = {}
+  const waOrte: Record<string, number> = {}
   const anrufOrt = (ort: string) => (anrufOrte[ort || "ohne_angabe"] ||= { gesehen: 0, klicks: 0 })
   const a: MessAuswertung = {
     zeitraum,
@@ -78,6 +81,7 @@ export function werteAus(zeitraum: string, zaehler: Record<string, number>): Mes
     scroll90: 0,
     klicks: { anruf: 0, whatsapp: 0, termin: 0 },
     anrufJeOrt: [],
+    whatsappJeOrt: [],
     formular: gesamt,
     formularJeSeite: [],
     formularJeQuelle: [],
@@ -112,6 +116,7 @@ export function werteAus(zeitraum: string, zaehler: Record<string, number>): Mes
         break
       case "klick_whatsapp":
         a.klicks.whatsapp += n
+        plus(waOrte, d.detail || "ohne_angabe", n)
         break
       case "klick_termin":
         a.klicks.termin += n
@@ -157,6 +162,7 @@ export function werteAus(zeitraum: string, zaehler: Record<string, number>): Mes
   a.formularJeSeite = Object.entries(trichterJeSeite)
     .filter(([, t]) => t.start > 0 || t.erfolg > 0)
     .sort((x, y) => y[1].start - x[1].start || x[0].localeCompare(y[0]))
+  a.whatsappJeOrt = sortiert(waOrte)
   a.anrufJeOrt = Object.entries(anrufOrte).sort((x, y) => y[1].gesehen - x[1].gesehen || y[1].klicks - x[1].klicks)
   a.formularJeQuelle = Object.entries(quelleStartErfolg).sort((x, y) => y[1].start - x[1].start)
   return a
@@ -261,6 +267,10 @@ function zeilenFuer(a: MessAuswertung): string[] {
     for (const [ort, w] of a.anrufJeOrt)
       z.push(`    ${ANRUF_ORT_NAMEN[ort] || ort}: ${w.gesehen} gesehen, ${w.klicks} geklickt`)
   }
+  if (a.whatsappJeOrt.length)
+    z.push(
+      "  WhatsApp-Klicks nach Ort: " + a.whatsappJeOrt.map(([o, n]) => `${ANRUF_ORT_NAMEN[o] || o} ${n}`).join(", "),
+    )
   z.push("")
   z.push(
     `Formular: ${f.start} begonnen, ${f.erfolg} abgeschickt, ${Math.max(0, f.start - f.erfolg)} abgebrochen (${prozent(Math.max(0, f.start - f.erfolg), f.start)} der begonnenen)`,
