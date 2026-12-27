@@ -41,7 +41,7 @@ export default function KlickTracking() {
         zaehle("klick_anruf", anrufOrt(a))
       } else if (/wa\.me|whatsapp/i.test(href)) {
         pushDataLayer("whatsapp_click", { link_url: href, link_text: (a.textContent || "").trim().slice(0, 80) })
-        zaehle("klick_whatsapp")
+        zaehle("klick_whatsapp", anrufOrt(a))
       } else if (/^\/kontakt(?:[?#]|$)|#kontakt-formular$/.test(href)) {
         zaehle("klick_termin")
       }
